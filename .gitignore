@@ -1,0 +1,45 @@
+# Cachés y salidas locales
+.dart_tool/
+.idea/
+.gradle/
+*.iml
+/build/
+/.cache/
+/.tmp/
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+*~
+
+# Configuración local y variables de entorno
+local.properties
+.env
+.env.*
+!.env.example
+
+# Credenciales y claves privadas
+.credentials/
+credentials.local.json
+secrets.local.json
+key.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+id_rsa
+id_ecdsa
+id_ed25519
+private.key
+private.pem
+*.key.pem
+*-private.key
+*-private.pem
+
+# Datos de ejecución y archivos personales
+/.local/
+*.local.db
+*.local.sqlite
+*.local.sqlite3
+/evidencias/local/
+/Aplicacion/local_drop/test/local/
