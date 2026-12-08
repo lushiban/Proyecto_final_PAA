@@ -2,8 +2,8 @@
 
 **Versión:** 0.2 ratificada en G0 · **Fecha:** 07/12/2026\
 **Destino:** `spec/plan.md`\
-**Estado:** planificación cerrada mediante aprobación humana G0 del 07/12/2026. G1 pendiente.\
-**Rama de planificación verificada en esta integración:** `planificacion_de_proyecto`.\
+**Estado:** G0 ratificada y publicada. G1 autorizada el 07/12/2026 (Ecuador) para infraestructura inicial y CI/CD de INC-01.\
+**Rama G0:** `planificacion_de_proyecto`. **Rama de trabajo INC-01:** `chore/ci-infrastructure`.\
 **Base normativa:** SDD v1.3, BDD vigente, arquitectura v1.2, API v1.1 y seguridad v1.0.
 
 ## 1. Propósito y estrategia
@@ -54,7 +54,7 @@ Límites: 0–500 MiB/archivo, 1–10 archivos/1 GiB por lote, 10 pendientes má
 
 ## 4. Puertas de autorización y viabilidad
 
-**G0 aprobada por el usuario el 07/12/2026. G1 pendiente en TASK-01-01. G2–G5 pendientes de sus dependencias, pruebas y decisiones humanas.** [Acta G0](../evidencias/planificacion/aprobacion-g0.md).
+**G0 aprobada y publicada. G1 aprobada por el usuario el 07/12/2026 (Ecuador), limitada a INC-01. G2–G5 pendientes de sus dependencias, pruebas y decisiones humanas.** [Acta G0](../evidencias/planificacion/aprobacion-g0.md) · [Acta G1](../evidencias/ci/TASK-01-01/acta-g1.md).
 
 | Puerta | Requisitos para cerrarla | Si no se alcanza |
 | --- | --- | --- |
@@ -65,11 +65,11 @@ Límites: 0–500 MiB/archivo, 1–10 archivos/1 GiB por lote, 10 pendientes má
 | G4 — MVP verificable | Completar AC-01–22 y RNF, pruebas negativas, integración física, operación offline, cobertura y revisión humana; no dejar requisitos obligatorios sin verificar. | Reportar brechas y riesgos; no declarar MVP terminado. |
 | G5 — Entrega académica | MCP utilizado y cinco tools verificadas, Skill activado y mejora demostrada, investigación aplicada, evidencias/bitácora, revisión/CI, documentación y candidato a release aprobados; publicación autorizada y comprobación posterior para cerrar INC-15. | Registrar resultados reales y corregir o re-evaluar; no afirmar cumplimiento sin evidencia. |
 
-G0 no exige repetir las auditorías ya cerradas. G2 permite integrar sobre contratos ratificados cuando se demuestran las garantías críticas del adaptador; no equivale al cierre técnico completo de ADR-06, que incluye validaciones finales de plataforma y release. Módulos puros independientes pueden avanzar tras G1. G3 puede solaparse con verificadores independientes. Las excepciones requieren autorización.
+G0 no exige repetir las auditorías ya cerradas. G2 permite integrar sobre contratos ratificados cuando se demuestran las garantías críticas del adaptador; no equivale al cierre técnico completo de ADR-06, que incluye validaciones finales de plataforma y release. La autorización G1 vigente cubre INC-01. El trabajo de otros incrementos requiere ampliación expresa de alcance y sus puertas aplicables. G3 puede solaparse con verificadores independientes. Las excepciones requieren autorización.
 
 ## 5. Incrementos y dependencias
 
-INC-00 queda cerrado documentalmente. INC-01–15 esperan sus autorizaciones y dependencias. Las pruebas descritas son resultados esperados. Los IDs INC no sustituyen los IDs SDD. Dependencias indican condiciones mínimas de inicio; las pruebas, documentación, revisión y CI se realizan de forma transversal.
+INC-00 queda cerrado documentalmente. INC-01 está autorizado con permisos específicos para acciones sensibles. INC-02–15 esperan autorización y dependencias. Las pruebas descritas son resultados esperados. Los IDs INC no sustituyen los IDs SDD. Dependencias indican condiciones mínimas de inicio; las pruebas, documentación, revisión y CI se realizan de forma transversal.
 
 | ID | Incremento | Depende de | Resultado verificable y trazabilidad principal |
 | --- | --- | --- | --- |
@@ -124,19 +124,19 @@ El diagrama representa dependencias de cierre y no todas las posibilidades de so
 
 ## 6. Contenido de los incrementos y criterios de salida
 
-### INC-00 — Cierre documental (fase actual)
+### INC-00 — Cierre documental (completado)
 
 - Cotejar informes de cierre de arquitectura, API y seguridad y conservar sus evidencias; no repetir auditorías generales.
 - Verificar contratos ratificados API v1.1 y seguridad v1.0 (19 rutas, 38 CT y 40 ST), ALPN/gate T y pendientes técnicos. No aprobar por anticipado viabilidad.
 - Alinear propuesta con recuperación obligatoria y límites si todavía presenta alcance antiguo; no modificar la SDD sin aprobación formal. Resolver contradicciones concretas de estados, eventos concurrentes, vencimientos y publicación antes de implementar cada contrato.
 - Revisar el plan y el backlog existente; reconciliar índice BDD, dependencias, pruebas y trazabilidad. Aprobación humana G0 y ruta Git de transición; conservar evidencias.
-- Salida registrada: G0 aprobado. Las instalaciones, los prototipos, CI y el desarrollo esperan G1 y los permisos aplicables.
+- Salida registrada: G0 aprobado y publicado. INC-01 se desarrolla en una rama separada conforme a la autorización G1.
 
 ### INC-01 — Base técnica y automatización temprana
 
-- Autorizar explícitamente la transición a desarrollo; actualizar AGENTS.md. Inspeccionar rama, árbol, índice, workflow y configuración reales. Preservar el proyecto Flutter existente; verificar SDK, licencias, capacidad Windows/Android y disponibilidad de equipos. No crear segunda app.
-- Definir estructura mínima de capas, test harness, fixtures pequeños y convenciones de pruebas; retirar plantilla por un cambio acotado y probado, sin romper análisis. Fijar versiones verificadas de herramientas y dependencias y registrar lockfile cuando corresponda.
-- Proponer CI con análisis, formato verificado, pruebas y compilación APK en runner compatible; build Windows en runner Windows con SDK/Visual Studio compatibles. Desde la incorporación de Python, añadir checks de MCP independientes. Usar permisos mínimos, sin secretos en logs y sin ejecutar código no confiable con credenciales privilegiadas. Artefactos y cobertura con retención acordada. Las pruebas físicas se registran aparte.
+- Registrar la autorización G1 limitada a infraestructura inicial y CI/CD en AGENTS.md. Inspeccionar rama, árbol, índice, workflow y configuración reales. Preservar el proyecto Flutter existente; verificar SDK, licencias, capacidad Windows/Android y disponibilidad de equipos. No crear segunda app.
+- Para la primera CI usar el esqueleto, test y lockfile actuales. Verificar versiones de herramientas. Las capas, los fixtures nuevos y los cambios de dependencias esperan su autorización correspondiente.
+- Preparar análisis, formato, pruebas, cobertura y APK en Ubuntu. Preparar compilación Windows en runner Windows con SDK y Visual Studio compatibles. Desde la incorporación de Python, añadir checks de MCP independientes. Usar permisos mínimos, sin secretos en logs y sin ejecutar código no confiable con credenciales privilegiadas. Artefactos y cobertura con retención acordada. Las pruebas físicas se registran aparte.
 - Configurar protección de `main` y checks requeridos por autorización humana; no afirmar que están activos hasta inspeccionar settings y PR real. Si la protección depende del acceso/plan del repo, escalar al responsable, no simularla. Integrar documentación por PR y CI verde conforme a la política acordada, sin push directo.
 - Salida: primer PR con CI ejecutada y evidencias; comandos locales y builds reales registrados (o bloqueo preciso de entorno, no falso verde). Verificación temprana de ambos destinos y reproducción desde checkout limpio.
 
@@ -261,7 +261,7 @@ ARQ-01 → TASK-02-03/04 y TASK-04-06; ARQ-08 → TASK-02-04, TASK-08-07/09; ARQ
 
 Ruta crítica propuesta: INC-00 → INC-01 → (INC-02/03) → INC-04 → INC-05 → INC-06 → INC-07 → INC-08 → INC-10 → INC-14 → INC-15. INC-09 es otra dependencia de cierre de INC-10. INC-11/12/13 también bloquean G5; no son tareas opcionales de última hora.
 
-Después de G1, se pueden ejecutar en paralelo: dominio y spikes; descubrimiento y recuperación una vez disponibles sus contratos/puertos; verificadores MCP puros y motor Dart; documentación de investigación e instrumentación desde el primer flujo. Evitar agentes editando el mismo coordinador, modelo o contrato. Registrar autoría y revisión por tarea, usar ramas pequeñas y dependencias explícitas, y coordinar archivos compartidos antes de editar. El usuario desarrolla y aprueba. La revisión asistida queda identificada como tal. Confirmar con el profesor si exige revisión externa en modalidad individual.
+Con autorización de cada incremento, el plan permite trabajo paralelo en dominio y pruebas de viabilidad, descubrimiento y recuperación, verificadores MCP y motor Dart, e investigación e instrumentación. La autorización actual cubre INC-01. Evitar agentes editando el mismo coordinador, modelo o contrato. Registrar autoría y revisión por tarea, usar ramas pequeñas y dependencias explícitas, y coordinar archivos compartidos antes de editar. El usuario desarrolla y aprueba. La revisión asistida queda identificada como tal. Confirmar con el profesor si exige revisión externa en modalidad individual.
 
 No se fija duración en días ni fechas de defensa sin calendario confirmado y capacidad del equipo. Revisar carga y riesgos al cerrar cada incremento. Si falta tiempo, priorizar el flujo obligatorio, adelantar CI/MCP y reducir experimentos complementarios previa revisión; nunca eliminar requisitos aprobados por decisión del agente. Cualquier reducción del MVP debe seguir cambio formal de alcance con responsable y profesor cuando corresponda.
 
@@ -313,7 +313,7 @@ Comandos previstos, **solo después de autorización**, desde `Aplicacion/local_
 
 ## 10. Organización Git, CI y revisión humana
 
-Durante planificación permanecer en `planificacion_de_proyecto`. Confirmar cómo integrar la línea base documental por PR con checks aplicables; no crear cambios de rama o integrar automáticamente. En implementación, proponer ramas por tarea desde base autorizada y actualizada; integrar por PR a `main` protegida con CI verde y revisión humana. Ejemplos no ejecutables: `feat/domain-validation`, `spike/tls-identity`, `feat/secure-transfer`, `feat/checkpoint-recovery`, `feat/mcp-integrity`. No convertir todos los incrementos en una sola rama larga ni mezclar cambios de auditoría con implementación.
+La línea base G0 está publicada en `planificacion_de_proyecto`. La infraestructura inicial se prepara en `chore/ci-infrastructure` desde el commit G0. El PR documental y el de infraestructura quedan sujetos a autorización. En implementación, proponer ramas por tarea desde base autorizada y actualizada; integrar por PR a `main` protegida con CI verde y revisión humana. Ejemplos no ejecutables: `feat/domain-validation`, `spike/tls-identity`, `feat/secure-transfer`, `feat/checkpoint-recovery`, `feat/mcp-integrity`. No convertir todos los incrementos en una sola rama larga ni mezclar cambios de auditoría con implementación.
 
 Antes de editar: estado Git y diff inicial, documentos, alcance y pruebas. Después: revisar diff e índice, archivos explícitos, evidencia y comando de verificación. `git add`, commits, push, PR, merge, cambios de settings, tags y publicación requieren autorización conforme a AGENTS.md. Nunca force push, reset destructivo, limpiar cambios ajenos o desactivar controles. Si falla CI, identificar causa y corregir; no hacer merge de un check fallido.
 
@@ -366,5 +366,5 @@ Cierre de incremento: criterios de salida alcanzados, pruebas pertinentes y fall
 [El backlog v0.2](tasks.md) conserva 89 IDs en 16 incrementos. El índice BDD conserva los primeros 121 IDs por título y añade los 22 de las revisiones posteriores. Los IDs BDD del backlog son localizadores, no etiquetas Gherkin.
 
 1. Conservar [el informe de integración](../evidencias/planificacion/informe-integracion-g0.md) y el acta de TASK-00-06. La preparación del PR documental se registra por separado y se rige por la política Git del repositorio.
-2. Revisar TASK-01-01 y decidir G1. Las tareas de entorno, CI, spikes y dominio siguen sujetas a G1, sus dependencias y sus autorizaciones específicas.
+2. G1 consta ratificada en TASK-01-01. Completar TASK-01-02 antes de ejecutar el workflow y verificar sus artefactos. Aplicar los checkpoints de revisión independiente, aprobación humana y permisos Git/GitHub.
 3. Mantener G2 como autorización de integración dependiente tras las pruebas críticas y completar SPK-SEC-07 en candidato y artefacto final.

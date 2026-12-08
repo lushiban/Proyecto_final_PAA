@@ -1,0 +1,157 @@
+name: LocalDrop CI
+
+on:
+  pull_request:
+    branches: [planificacion_de_proyecto, main]
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.47.1'
+  FLUTTER_REVISION: '6655482ec06e547f90abf8ae7590466f4415978d'
+  FLUTTER_SUPPRESS_ANALYTICS: 'true'
+
+defaults:
+  run:
+    working-directory: Aplicacion/local_drop
+
+jobs:
+  ubuntu:
+    name: Ubuntu analysis, tests and APK
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up pinned Flutter SDK
+        env:
+          FLUTTER_ARCHIVE_SHA256: 'a1d8166c0309267cb7dc99f1424eecf08b86946ad3b50723c6f59945964aea45'
+        run: |
+          archive="$RUNNER_TEMP/flutter-linux.tar.xz"
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" \
+            --output "$archive"
+          printf '%s  %s\n' "$FLUTTER_ARCHIVE_SHA256" "$archive" | sha256sum --check --strict -
+          tar -xJf "$archive" -C "$RUNNER_TEMP"
+          test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = "$FLUTTER_REVISION"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Resolve locked dependencies
+        run: |
+          flutter --no-version-check config --jdk-dir="$JAVA_HOME"
+          flutter --no-version-check --version
+          java -version
+          flutter --no-version-check pub get --enforce-lockfile
+          git diff --exit-code -- pubspec.yaml pubspec.lock
+
+      - name: Check Dart formatting
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Analyze
+        run: flutter --no-version-check analyze --no-pub
+
+      - name: Test with coverage
+        run: flutter --no-version-check test --no-pub --coverage
+
+      - name: Upload coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: localdrop-coverage-lcov
+          path: Aplicacion/local_drop/coverage/lcov.info
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Prepare Android toolchain on the runner
+        run: |
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?Android SDK not found}}"
+          sdkmanager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$sdkmanager"
+          # stdin cerrado: si faltan licencias, el job debe fallar.
+          "$sdkmanager" --sdk_root="$sdk_root" --install \
+            'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358' </dev/null
+          test -f "$sdk_root/platforms/android-36/android.jar"
+          test -f "$sdk_root/build-tools/36.0.0/source.properties"
+          test -f "$sdk_root/ndk/28.2.13676358/source.properties"
+
+      - name: Build debug APK
+        run: flutter --no-version-check build apk --debug --no-pub
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: localdrop-android-debug-apk
+          path: Aplicacion/local_drop/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  windows:
+    name: Windows x64 build
+    runs-on: windows-2025
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pinned Flutter SDK
+        shell: pwsh
+        env:
+          FLUTTER_ARCHIVE_SHA256: '4cbf94fde1f5f8d6b9fc50b2483b57cf2077f61712282c2f4cf92560168f442b'
+        run: |
+          if ($env:RUNNER_ARCH -ne 'X64') { throw 'El runner Windows debe ser x64' }
+          $archive = Join-Path $env:RUNNER_TEMP 'flutter-windows.zip'
+          $url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_$($env:FLUTTER_VERSION)-stable.zip"
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          if ((Get-FileHash -Algorithm SHA256 -LiteralPath $archive).Hash -ne $env:FLUTTER_ARCHIVE_SHA256) {
+            throw 'SHA-256 del SDK Flutter incorrecto'
+          }
+          Expand-Archive -LiteralPath $archive -DestinationPath $env:RUNNER_TEMP
+          $flutterRoot = Join-Path $env:RUNNER_TEMP 'flutter'
+          $revision = git -C $flutterRoot rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $revision -ne $env:FLUTTER_REVISION) {
+            throw 'Revisión Flutter incorrecta'
+          }
+          Add-Content -LiteralPath $env:GITHUB_PATH -Value (Join-Path $flutterRoot 'bin')
+
+      - name: Resolve locked dependencies
+        shell: pwsh
+        run: |
+          flutter --no-version-check --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter --no-version-check pub get --enforce-lockfile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code -- pubspec.yaml pubspec.lock
+
+      - name: Build Windows x64 debug
+        shell: pwsh
+        run: flutter --no-version-check build windows --debug --no-pub
+
+      - name: Package the complete Windows build
+        shell: pwsh
+        run: |
+          $bundle = 'build/windows/x64/runner/Debug'
+          foreach ($entry in @('local_drop.exe', 'flutter_windows.dll', 'data')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $bundle $entry))) {
+              throw "Falta un componente del build Windows: $entry"
+            }
+          }
+          $archive = Join-Path $env:RUNNER_TEMP 'localdrop-windows-x64-debug.zip'
+          tar.exe -a -cf $archive -C $bundle .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload Windows x64 build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: localdrop-windows-x64-debug
+          path: ${{ runner.temp }}/localdrop-windows-x64-debug.zip
+          if-no-files-found: error
+          retention-days: 7
