@@ -1,0 +1,91 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:local_drop/domain/transfer.dart';
+
+void main() {
+  group('L-AC-06 / L-RF-06: metadata', () {
+    const emptyHash =
+        'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+
+    test('accepts empty and 50 MiB inclusive', () {
+      expect(
+        TransferMetadata(name: 'empty.bin', size: 0, sha256: emptyHash).size,
+        0,
+      );
+      expect(
+        TransferMetadata(
+          name: 'full.bin',
+          size: 52428800,
+          sha256: emptyHash,
+        ).size,
+        52428800,
+      );
+    });
+
+    test('rejects larger size, path, controls and malformed SHA-256', () {
+      expect(
+        () => TransferMetadata(name: 'a', size: 52428801, sha256: emptyHash),
+        throwsArgumentError,
+      );
+      expect(
+        () => TransferMetadata(name: '../a', size: 1, sha256: emptyHash),
+        throwsArgumentError,
+      );
+      expect(
+        () => TransferMetadata(name: 'a\\b', size: 1, sha256: emptyHash),
+        throwsArgumentError,
+      );
+      expect(
+        () => TransferMetadata(
+          name: 'bad${String.fromCharCode(0)}name',
+          size: 1,
+          sha256: emptyHash,
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => TransferMetadata(name: 'a', size: 1, sha256: 'nope'),
+        throwsArgumentError,
+      );
+    });
+  });
+
+  group('L-AC-03 / L-AC-09: one operation', () {
+    const hash =
+        'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+    final meta = TransferMetadata(name: 'a.bin', size: 0, sha256: hash);
+
+    test('pending content forbidden; acceptance permits one start', () {
+      final coordinator = SingleTransferCoordinator();
+      expect(
+        coordinator.offer('id-1', TransferDirection.androidToWindows, meta),
+        isTrue,
+      );
+      expect(
+        coordinator.offer('id-2', TransferDirection.androidToWindows, meta),
+        isFalse,
+      );
+      expect(() => coordinator.begin('id-1'), throwsStateError);
+      coordinator.accept('id-1');
+      coordinator.begin('id-1');
+      expect(() => coordinator.begin('id-1'), throwsStateError);
+      coordinator.verifying('id-1');
+      coordinator.complete('id-1');
+      expect(coordinator.state, TransferState.completed);
+      expect(
+        coordinator.offer('id-2', TransferDirection.androidToWindows, meta),
+        isTrue,
+      );
+      expect(() => coordinator.accept('id-1'), throwsStateError);
+    });
+
+    test('rejected offer cannot be reused', () {
+      final coordinator = SingleTransferCoordinator();
+      expect(
+        coordinator.offer('id-1', TransferDirection.windowsToAndroid, meta),
+        isTrue,
+      );
+      coordinator.reject('id-1');
+      expect(() => coordinator.begin('id-1'), throwsStateError);
+    });
+  });
+}

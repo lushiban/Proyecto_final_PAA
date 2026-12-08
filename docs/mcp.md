@@ -1,3 +1,5 @@
+> **Nota de alcance 08/12/2026.** Diseño histórico de cinco tools; B2 definirá el MCP mínimo según el MVP ratificado. No es contrato activo de A1–A4 ni implementación comprobada. [MVP ratificado](mvp_entrega.md). El contenido siguiente se conserva como histórico hasta su actualización en el paquete correspondiente.
+
 # LocalDrop — Diseño del servidor MCP de diagnóstico y verificación
 
 ## 1. Propósito y alcance
@@ -304,3 +306,14 @@ Consultadas en la elaboración de v0.1 el 07/12/2026; se conservan en v0.2 sin u
 - [M06] MCP. [Security Best Practices](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices), revisión 2026-07-28.
 - [M07] `docs/investigacion.md` v0.2, INV-04 y anexo de seguridad agentic (fuente interna); `AGENTS.md` §§10–11.
 - [M08] OpenAI. [Model Context Protocol en Codex](https://developers.openai.com/codex/mcp), documentación de configuración y uso local.
+# MCP ejecutado para el MVP (08/12/2026)
+
+Se implementó un servidor local de diagnóstico **stdio**, separado del runtime Flutter, con el [SDK oficial Python MCP 2.3.0](https://py.sdk.modelcontextprotocol.io/). Código: [`tools/localdrop_diagnostics/server.py`](../tools/localdrop_diagnostics/server.py). Expone **una** herramienta real, `verify_file_integrity(case_id, expected_sha256)`, para el caso sintético allowlisted `demo`. Lee como máximo 50 MiB de `evidencias/mcp/fixtures/`, rechaza identificadores desconocidos y enlaces simbólicos, y devuelve tamaño, hash y `PASS`/`FAIL`/`ERROR`. No acepta rutas arbitrarias, no escribe, no usa red, shell, claves ni SQLite activa. Esto reduce explícitamente el contrato histórico de cinco tools que se conserva debajo; las otras cuatro **no están implementadas** en el MVP.
+
+Desde la raíz del repo, con `uv` y Python 3.14 instalados:
+
+```powershell
+uv run --no-project --python 3.14 --with mcp==2.3.0 python tools/localdrop_diagnostics/client_probe.py
+```
+
+La primera ejecución puede descargar dependencias de desarrollo. La prueba usa [`client_probe.py`](../tools/localdrop_diagnostics/client_probe.py), un cliente compatible del mismo SDK que lanza el servidor por stdio, negocia `initialize`, ejecuta `tools/list` y tres `tools/call` con aserciones. La ejecución real local terminó con código 0 y resultados `PASS`, `FAIL` y `ERROR`; [transcript sanitizado](../evidencias/mcp/sesion-mvp.md). El resultado `PASS` acredita únicamente la integridad del fixture frente al hash esperado, no una transferencia física, CI o autenticación de pares. El servidor no se registró como herramienta permanente del cliente Codex; la sesión de prueba sí utilizó el protocolo MCP real.

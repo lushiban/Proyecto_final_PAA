@@ -1,0 +1,2 @@
+LocalDrop synthetic MCP fixture
+Android to Windows and Windows to Android

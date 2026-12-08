@@ -1,0 +1,425 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
+import '../domain/transfer.dart';
+import 'file_store.dart';
+import 'history_store.dart';
+
+class LiteHost {
+  LiteHost(this.files, this.history, {DateTime Function()? now})
+    : _now = now ?? DateTime.now;
+
+  final LocalFileStore files;
+  final HistoryStore history;
+  final DateTime Function() _now;
+  final coordinator = SingleTransferCoordinator();
+  final _changes = StreamController<void>.broadcast();
+  HttpServer? _server;
+  PreparedFile? _offeredSource;
+  String? _token;
+  DateTime? _expires;
+  DateTime? _offeredAt;
+  DateTime? _acceptedAt;
+  DateTime? _startedAt;
+  int _failedAuth = 0;
+  int _receivedBytes = 0;
+
+  Stream<void> get changes => _changes.stream;
+  String? get token => _token;
+  int? get port => _server?.port;
+  bool get running => _server != null;
+  DateTime? get expires => _expires;
+  int get receivedBytes => _receivedBytes;
+
+  static String _randomHex(int count) {
+    final rng = Random.secure();
+    return List<int>.generate(
+      count,
+      (_) => rng.nextInt(256),
+    ).map((value) => value.toRadixString(16).padLeft(2, '0')).join();
+  }
+
+  Future<void> start({
+    required InternetAddress address,
+    required int port,
+    required String certificatePath,
+    required String keyPath,
+  }) async {
+    if (_server != null) throw StateError('Host already running');
+    final context = SecurityContext()
+      ..useCertificateChain(certificatePath)
+      ..usePrivateKey(keyPath);
+    final server = await HttpServer.bindSecure(address, port, context);
+    server.autoCompress = false;
+    _token = _randomHex(32);
+    _expires = _now().toUtc().add(const Duration(minutes: 10));
+    _failedAuth = 0;
+    _server = server;
+    server.listen(_handle);
+    _changes.add(null);
+  }
+
+  Future<void> stop() async {
+    _token = null;
+    _expires = null;
+    final server = _server;
+    _server = null;
+    await server?.close(force: true);
+    await _offeredSource?.dispose();
+    _offeredSource = null;
+    if (coordinator.busy) coordinator.interrupt(coordinator.id!);
+    _changes.add(null);
+  }
+
+  void acceptCurrent() {
+    final id = coordinator.id;
+    if (id == null ||
+        coordinator.direction != TransferDirection.androidToWindows) {
+      throw StateError('No upload awaiting decision');
+    }
+    coordinator.accept(id);
+    _acceptedAt = _now().toUtc();
+    _changes.add(null);
+  }
+
+  void rejectCurrent() {
+    final id = coordinator.id;
+    if (id == null ||
+        coordinator.direction != TransferDirection.androidToWindows) {
+      throw StateError('No upload awaiting decision');
+    }
+    coordinator.reject(id);
+    _changes.add(null);
+  }
+
+  Future<void> offerDownload(PreparedFile file) async {
+    if (_server == null || _token == null) throw StateError('Host not running');
+    final id = _randomHex(16);
+    if (!coordinator.offer(
+      id,
+      TransferDirection.windowsToAndroid,
+      file.metadata,
+    )) {
+      throw StateError('Host occupied');
+    }
+    _offeredSource = file;
+    _offeredAt = _now().toUtc();
+    _changes.add(null);
+  }
+
+  bool _authorized(HttpRequest request) {
+    final token = _token;
+    final expiry = _expires;
+    if (token == null ||
+        expiry == null ||
+        !_now().toUtc().isBefore(expiry) ||
+        _failedAuth >= 20) {
+      return false;
+    }
+    final header = request.headers.value(HttpHeaders.authorizationHeader);
+    if (header == null || !header.startsWith('Bearer ')) {
+      _failedAuth++;
+      return false;
+    }
+    final supplied = header.substring(7);
+    var difference = supplied.length ^ token.length;
+    for (var i = 0; i < token.length; i++) {
+      difference |=
+          token.codeUnitAt(i) ^
+          (i < supplied.length ? supplied.codeUnitAt(i) : 0);
+    }
+    if (difference != 0) _failedAuth++;
+    return difference == 0;
+  }
+
+  Future<Map<String, dynamic>> _body(HttpRequest request) async {
+    final contentLength = request.contentLength;
+    if (contentLength < 0 || contentLength > 8192) {
+      throw const FormatException('JSON size');
+    }
+    var length = 0;
+    final bytes = <int>[];
+    await for (final chunk in request) {
+      length += chunk.length;
+      if (length > 8192) throw const FormatException('JSON size');
+      bytes.addAll(chunk);
+    }
+    final decoded = jsonDecode(utf8.decode(bytes));
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('JSON object');
+    }
+    return decoded;
+  }
+
+  Future<void> _reply(
+    HttpRequest request,
+    int status, [
+    Map<String, Object?>? body,
+  ]) async {
+    request.response.headers.set(HttpHeaders.cacheControlHeader, 'no-store');
+    request.response.statusCode = status;
+    if (body != null) {
+      request.response.headers.contentType = ContentType.json;
+      request.response.write(jsonEncode(body));
+    }
+    await request.response.close();
+  }
+
+  Map<String, Object?> _current() => {
+    'id': coordinator.id,
+    'direction': coordinator.direction!.name,
+    'name': coordinator.metadata!.name,
+    'size': coordinator.metadata!.size,
+    'sha256': coordinator.metadata!.sha256,
+    'state': coordinator.state!.name,
+  };
+
+  void _expireOffer() {
+    final state = coordinator.state;
+    final now = _now().toUtc();
+    if ((state == TransferState.pending &&
+            _offeredAt != null &&
+            now.difference(_offeredAt!) > const Duration(seconds: 60)) ||
+        (state == TransferState.accepted &&
+            _acceptedAt != null &&
+            now.difference(_acceptedAt!) > const Duration(seconds: 30))) {
+      coordinator.expire(coordinator.id!);
+      _changes.add(null);
+    }
+  }
+
+  Future<void> _handle(HttpRequest request) async {
+    try {
+      if (!_authorized(request)) {
+        await _reply(request, HttpStatus.unauthorized);
+        return;
+      }
+      _expireOffer();
+      final path = request.uri.path;
+      final method = request.method;
+      if (method == 'GET' && path == '/lite/v1/session') {
+        await _reply(request, HttpStatus.ok, {'version': 1});
+      } else if (method == 'POST' && path == '/lite/v1/transfers') {
+        final json = await _body(request);
+        if (json.length != 3 ||
+            json['name'] is! String ||
+            json['size'] is! int ||
+            json['sha256'] is! String) {
+          throw const FormatException('Invalid metadata');
+        }
+        final metadata = TransferMetadata(
+          name: json['name'] as String,
+          size: json['size'] as int,
+          sha256: json['sha256'] as String,
+        );
+        final id = _randomHex(16);
+        if (!coordinator.offer(
+          id,
+          TransferDirection.androidToWindows,
+          metadata,
+        )) {
+          await _reply(request, HttpStatus.conflict);
+          return;
+        }
+        _offeredAt = _now().toUtc();
+        _changes.add(null);
+        await _reply(request, HttpStatus.accepted, {
+          'id': id,
+          'state': 'pending',
+        });
+      } else if (method == 'GET' && path == '/lite/v1/transfers/current') {
+        if (coordinator.id == null || !coordinator.busy) {
+          await _reply(request, HttpStatus.noContent);
+        } else {
+          await _reply(request, HttpStatus.ok, _current());
+        }
+      } else if (path.startsWith('/lite/v1/transfers/')) {
+        await _transferRequest(request);
+      } else {
+        await _reply(request, HttpStatus.notFound);
+      }
+    } on FormatException {
+      await _reply(request, HttpStatus.badRequest);
+    } on ArgumentError {
+      await _reply(request, HttpStatus.badRequest);
+    } on StateError {
+      try {
+        await _reply(request, HttpStatus.conflict);
+      } catch (_) {}
+    } catch (_) {
+      try {
+        await _reply(request, HttpStatus.internalServerError);
+      } catch (_) {}
+    }
+  }
+
+  Future<void> _transferRequest(HttpRequest request) async {
+    final segments = request.uri.pathSegments;
+    if (segments.length != 5 ||
+        segments[0] != 'lite' ||
+        segments[1] != 'v1' ||
+        segments[2] != 'transfers' ||
+        segments[3] != coordinator.id) {
+      await _reply(request, HttpStatus.notFound);
+      return;
+    }
+    final id = segments[3];
+    final action = segments[4];
+    if (request.method == 'POST' && action == 'decision') {
+      if (coordinator.direction != TransferDirection.windowsToAndroid ||
+          coordinator.state != TransferState.pending) {
+        await _reply(request, HttpStatus.conflict);
+        return;
+      }
+      final json = await _body(request);
+      if (json.length != 1 || json['accept'] is! bool) {
+        throw const FormatException('Decision');
+      }
+      if (json['accept'] == true) {
+        coordinator.accept(id);
+        _acceptedAt = _now().toUtc();
+      } else {
+        coordinator.reject(id);
+        await _offeredSource?.dispose();
+        _offeredSource = null;
+      }
+      _changes.add(null);
+      await _reply(request, HttpStatus.noContent);
+    } else if (request.method == 'PUT' && action == 'content') {
+      if (coordinator.direction != TransferDirection.androidToWindows ||
+          coordinator.state != TransferState.accepted) {
+        await _reply(request, HttpStatus.conflict);
+        return;
+      }
+      final metadata = coordinator.metadata!;
+      if (request.contentLength != metadata.size) {
+        await _reply(request, HttpStatus.badRequest);
+        return;
+      }
+      coordinator.begin(id);
+      _startedAt = _now().toUtc();
+      _receivedBytes = 0;
+      _changes.add(null);
+      try {
+        final received = await files.receive(
+          request
+              .map((chunk) {
+                _receivedBytes += chunk.length;
+                _changes.add(null);
+                return chunk;
+              })
+              .timeout(const Duration(seconds: 30)),
+          metadata,
+          canPublish: () =>
+              coordinator.state == TransferState.transferring &&
+              _token != null &&
+              _expires != null &&
+              _now().toUtc().isBefore(_expires!),
+        );
+        if (coordinator.state != TransferState.transferring) {
+          throw StateError('Transfer cancelled before confirmation');
+        }
+        coordinator.verifying(id);
+        await history.add(
+          TransferRecord(
+            operationId: id,
+            direction: TransferDirection.androidToWindows.name,
+            name: metadata.name,
+            size: metadata.size,
+            sha256: metadata.sha256,
+            status: 'completed',
+            bytes: metadata.size,
+            startedAt: _startedAt!,
+            finishedAt: _now().toUtc(),
+            localPath: received.path,
+            error: null,
+          ),
+        );
+        coordinator.complete(id);
+        _changes.add(null);
+        await _reply(request, HttpStatus.ok, {
+          'id': id,
+          'sha256': metadata.sha256,
+        });
+      } catch (_) {
+        if (coordinator.busy) coordinator.fail(id);
+        _changes.add(null);
+        try {
+          await _reply(request, HttpStatus.unprocessableEntity);
+        } catch (_) {}
+      }
+    } else if (request.method == 'GET' && action == 'content') {
+      if (coordinator.direction != TransferDirection.windowsToAndroid ||
+          coordinator.state != TransferState.accepted ||
+          _offeredSource == null) {
+        await _reply(request, HttpStatus.conflict);
+        return;
+      }
+      final source = _offeredSource!;
+      coordinator.begin(id);
+      _startedAt = _now().toUtc();
+      _changes.add(null);
+      request.response.headers.set(HttpHeaders.cacheControlHeader, 'no-store');
+      request.response.headers.contentType = ContentType.binary;
+      request.response.contentLength = source.metadata.size;
+      try {
+        await request.response.addStream(source.file.openRead());
+        await request.response.close();
+        if (coordinator.state == TransferState.transferring) {
+          coordinator.verifying(id);
+        }
+        _changes.add(null);
+      } catch (_) {
+        if (coordinator.busy) coordinator.fail(id);
+        _changes.add(null);
+      }
+    } else if (request.method == 'POST' && action == 'receipt') {
+      if (coordinator.direction != TransferDirection.windowsToAndroid ||
+          coordinator.state != TransferState.verifying) {
+        await _reply(request, HttpStatus.conflict);
+        return;
+      }
+      final json = await _body(request);
+      if (json.length != 2 ||
+          json['status'] != 'saved' ||
+          json['sha256'] != coordinator.metadata!.sha256) {
+        throw const FormatException('Invalid receipt');
+      }
+      final metadata = coordinator.metadata!;
+      await history.add(
+        TransferRecord(
+          operationId: id,
+          direction: TransferDirection.windowsToAndroid.name,
+          name: metadata.name,
+          size: metadata.size,
+          sha256: metadata.sha256,
+          status: 'completed',
+          bytes: metadata.size,
+          startedAt: _startedAt!,
+          finishedAt: _now().toUtc(),
+          localPath: null,
+          error: null,
+        ),
+      );
+      coordinator.complete(id);
+      await _offeredSource?.dispose();
+      _offeredSource = null;
+      _changes.add(null);
+      await _reply(request, HttpStatus.noContent);
+    } else if (request.method == 'POST' && action == 'cancel') {
+      if (!coordinator.busy) {
+        await _reply(request, HttpStatus.conflict);
+        return;
+      }
+      coordinator.cancel(id);
+      await _offeredSource?.dispose();
+      _offeredSource = null;
+      _changes.add(null);
+      await _reply(request, HttpStatus.noContent);
+    } else {
+      await _reply(request, HttpStatus.notFound);
+    }
+  }
+}
