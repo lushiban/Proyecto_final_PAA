@@ -2,9 +2,9 @@
 
 # LocalDrop — Inventario de alcance retirado, simplificado y pospuesto
 
-**Fecha:** 8 de diciembre de 2026 (Ecuador)  
-**Estado:** propuesta de cambio de alcance para ratificación humana; no acredita aprobación del profesor ni cambios en Git.  
-**Destino sugerido:** `docs/cambio_alcance.md`  
+**Fecha:** 8 de diciembre de 2026 (Ecuador)
+**Estado:** ratificado por el responsable el 08/12/2026; no acredita aprobación del profesor.
+**Destino sugerido:** `docs/cambio_alcance.md`
 **Documento complementario:** `LocalDrop_02_MVP_funcional_y_plan_de_ejecucion.md`.
 
 ## 1. Motivo y decisión de producto

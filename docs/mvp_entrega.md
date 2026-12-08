@@ -2,9 +2,9 @@
 
 # LocalDrop — MVP funcional reducido y plan de ejecución
 
-**Fecha:** 8 de diciembre de 2026 (Ecuador)  
-**Estado:** propuesta de nueva línea base para ratificación humana antes de implementar.  
-**Destino sugerido:** `docs/mvp_entrega.md` (base para actualizar SDD, BDD, arquitectura y backlog).  
+**Fecha:** 8 de diciembre de 2026 (Ecuador)
+**Estado:** línea base ratificada por el responsable el 08/12/2026; no acredita aprobación del profesor.
+**Destino sugerido:** `docs/mvp_entrega.md` (base para actualizar SDD, BDD, arquitectura y backlog).
 **Documento complementario:** `LocalDrop_01_Alcance_retirado_y_pospuesto.md`.
 
 ## 1. Objetivo de entrega
