@@ -54,7 +54,7 @@ La autorización G1 del 07/12/2026 comprende solo INC-01. INC-02, INC-03, MCP y 
 | Incremento | Tareas | Condición inicial |
 | --- | ---: | --- |
 | INC-00 — Cierre de planificación | 6 | Cierre documental ratificado en G0 |
-| INC-01 — Base de desarrollo y CI | 5 | G1 registrada. TASK-01-02 verificada localmente. Workflow propuesto y ejecución en GitHub Actions pendiente. |
+| INC-01 — Base de desarrollo y CI | 5 | Verificación técnica de TASK-01-01–05 documentada; cierre pendiente de revisión, aprobación e integración del PR documental. |
 | INC-02 — Pruebas de viabilidad críticas | 6 | Bloqueado por fase y dependencias |
 | INC-03 — Dominio y puertos | 6 | Bloqueado por fase y dependencias |
 | INC-04 — Persistencia, identidad local y archivos | 6 | Bloqueado por fase y dependencias |
@@ -190,14 +190,14 @@ La autorización G1 del 07/12/2026 comprende solo INC-01. INC-02, INC-03, MCP y 
 
 #### TASK-01-05 — Protección de main y revisión PR
 
-- **Tipo / estado / puerta:** HUM · En progreso — Ruleset `28986466` (`LocalDrop main protection`) creado y verificado en `main` bajo Opción A (07/12/2026 Ecuador); pendientes comprobación experimental de bloqueo de PR fallido, integración a `main` y cierre · INC-01 autorizado.
+- **Tipo / estado / puerta:** HUM · Verificación técnica ratificada por el responsable; cierre documental listo para revisión, pendiente de integración del PR de evidencias · INC-01 autorizado, aún no cerrado.
 - **Dependencias:** TASK-01-03.
 - **Alcance previsto:** GitHub settings, evidencias/ci/.
 - **Trazabilidad:** RNF-12.
 - **BDD:** sin asignación primaria; usar pruebas técnicas/documentales de esta ficha y dependencias, sin declarar cobertura implícita.
 - **Método de revisión/verificación:** Aprobar checks obligatorios, protección y revisión; demostrar PR fallido bloqueado sin alterar main.
 - **Aceptación:** Settings y PR reales comprobados; CI inicial de ambas plataformas cerrada tras 01-04.
-- **Evidencia prevista:** [Configuración de protección de main](../evidencias/ci/TASK-01-05/configuracion-proteccion-main.md); pendientes demostración de bloqueo, diff/PR hacia `main` y cierre autorizado. Responsable/revisor: `lushiban` (modalidad individual declarada, sin segundo colaborador en GitHub).
+- **Evidencia:** [Configuración de protección de main](../evidencias/ci/TASK-01-05/configuracion-proteccion-main.md), [resultado efectivo](../evidencias/ci/TASK-01-05/resultado-proteccion-main.md) e [informe de consolidación](../evidencias/ci/TASK-01-05/informe-cierre-inc-01.md). PR #2 y #4 integrados; PR #5 cerrado sin merge tras acreditar bloqueo por check obligatorio fallido. Responsable: `lushiban`; revisión independiente previa reutilizada por igualdad exacta del árbol. Aprobación formal externa académica, si corresponde, pendiente de confirmación con el profesor.
 
 ### INC-02 — Pruebas de viabilidad críticas
 
