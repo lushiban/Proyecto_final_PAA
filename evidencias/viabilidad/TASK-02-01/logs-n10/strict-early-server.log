@@ -1,0 +1,9 @@
+role=server READY port=46523 backend=OpenSSL 3.5.10 1 Dec 2026
+role=server conn=1 result=AUTH peer=11111111-1111-4111-8111-111111111111.localdrop.invalid verify=0 profile_san=1 pin_der=1 alpn=localdrop-t/1 tls=TLSv1.3 reused=0 early=0
+role=server conn=1 result=DATA marker=P reused=0 early=0 tickets_sent=2
+role=server conn=2 policy=STRICT_SAME_CTX
+role=server ticket_decrypt_status=4 policy=IGNORE
+role=server conn=2 early_read_rc=2 early_delivered=0
+role=server conn=2 result=AUTH peer=11111111-1111-4111-8111-111111111111.localdrop.invalid verify=0 profile_san=1 pin_der=1 alpn=localdrop-t/1 tls=TLSv1.3 reused=0 early=1
+role=server conn=2 result=DATA marker=P reused=0 early=1 tickets_sent=0
+role=server total_tickets_sent=2 total_tickets_received=0

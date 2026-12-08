@@ -1,3 +1,5 @@
+> **Nota de alcance 08/12/2026.** Diseño histórico de cinco tools; B2 definirá el MCP mínimo según el MVP ratificado. No es contrato activo de A1–A4 ni implementación comprobada. [MVP ratificado](mvp_entrega.md). El contenido siguiente se conserva como histórico hasta su actualización en el paquete correspondiente.
+
 # LocalDrop — Diseño del servidor MCP de diagnóstico y verificación
 
 ## 1. Propósito y alcance

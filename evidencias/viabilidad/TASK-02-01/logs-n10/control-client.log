@@ -1,0 +1,9 @@
+role=client backend=OpenSSL 3.5.10 1 Dec 2026
+role=client conn=1 result=AUTH peer=22222222-2222-4222-8222-222222222222.localdrop.invalid verify=0 profile_san=1 pin_der=1 alpn=localdrop-t/1 tls=TLSv1.3 reused=0 early=0
+role=client conn=1 result=DATA marker=R reused=0 early=0 tickets_received=2
+role=client conn=1 saved_session=1 resumable=1
+role=client conn=2 resume_offer=1 set_session=1
+role=client conn=2 early_attempt=1 early_write=1 bytes=1 ssl_error=0 openssl_error=0 session_max_early=1024
+role=client conn=2 result=AUTH peer=22222222-2222-4222-8222-222222222222.localdrop.invalid verify=0 profile_san=1 pin_der=1 alpn=localdrop-t/1 tls=TLSv1.3 reused=1 early=2
+role=client conn=2 result=DATA marker=R reused=1 early=2 tickets_received=1
+role=client total_tickets_sent=0 total_tickets_received=3

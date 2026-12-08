@@ -1,3 +1,5 @@
+> **Nota de alcance 08/12/2026.** Diseño histórico del Skill para protocolo anterior; B3 deberá ajustarlo y evaluar activación con el MVP. No se atribuye activación ni mejora. [MVP ratificado](mvp_entrega.md). El contenido siguiente se conserva como histórico hasta su actualización en el paquete correspondiente.
+
 # LocalDrop — Diseño y evaluación del Agent Skill propio
 
 **Estado:** borrador de instrucciones y protocolo de evaluación; pendiente de revisión humana, instalación/activación y resultados reales.

@@ -1,0 +1,3 @@
+# Evidencia N10 conservada
+
+Se copiaron del worktree `spike/mtls-identity` únicamente el informe de seguimiento y diez logs de texto saneados. No se copiaron claves, certificados, tickets serializados, binarios, fixtures ni scripts que contienen rutas personales. Los enlaces del informe a código y `resultados.md` remiten a la ubicación histórica del spike y pueden no resolver desde esta copia; ese worktree se preserva sin alterar. Resultado: N10 PASS conductual local para ofertas efectivas; motivo interno del rechazo no demostrado. La matriz inicial INCONCLUSIVE sigue histórica. No se repitió N10 en A1.

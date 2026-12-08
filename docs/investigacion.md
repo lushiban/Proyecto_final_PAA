@@ -1,3 +1,5 @@
+> **Nota de alcance 08/12/2026.** Plan histórico de investigación; B4 aplicará INV-L01 (stream frente a lectura completa) y conservará mTLS como INV-L02, sin presentar mediciones inexistentes. [MVP ratificado](mvp_entrega.md). El contenido siguiente se conserva como histórico hasta su actualización en el paquete correspondiente.
+
 # LocalDrop — Investigación aplicada
 
 ## 1. Tema, propósito y alcance
