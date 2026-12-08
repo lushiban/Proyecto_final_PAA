@@ -1,0 +1,11 @@
+# Tamaños, canonización y fixtures
+
+- Bloques de 2 097 152 B. Archivo máximo de 524 288 000 B → 250 bloques. Para cada archivo, cero no tiene bloques; para N>0, k = ceil(N/B), i entre 0 y k−1, offset i×B y longitud min(B,N−offset).
+- Un lote de hasta diez archivos añade a ceil(suma/B) como máximo nueve redondeos: 512 + 9 = 521. Se alcanza con [524287991, 522190849, 27262977, 1, 1, 1, 1, 1, 1, 1], suma 1 073 741 824 B.
+- Cota del manifiesto JCS: 521×67 = 34 907 B para hashes por bloque, 10×1024×2 = 20 480 B de nombres, 10×512 = 5120 B para estructura, UUID, tamaños, ordinales y hashes completos y 1024 B de cabecera. Total **61 531 B**. En los nombres admisibles, JCS preserva Unicode. Comillas pueden ocupar dos bytes al escaparse; barras invertidas y controles están prohibidos como caracteres de nombre. Los hashes en hex minúsculo ocupan 64 B cada uno.
+- El wrapper JCS agrega 148 B, cota **61 679 B**. Un fixture de diez nombres que maximizan escapes dentro de la política, con 521 hashes sintéticos, dio **57 369 B** de manifiesto y **57 517 B** de oferta compacta. La misma oferta totalmente sobreescapada mide **273 867 B**, por encima de 256 KiB. El cliente emite JCS compacto; otra representación solo es admisible dentro del límite previo al parseo. Se conservan 64 KiB canónicos y 256 KiB de cuerpo.
+- Fixtures por bytes: ASCII 1024; 130 × á más .txt = 264; chino 1024; emojis 1024; compuesto 6 y descompuesto 7, con digests distintos; 1025 rechazado. Se prueban ruta y control C1 como negativos adicionales.
+- Fixture del manifiesto histórico: 650 B JCS y SHA-256 `a92d2f8009a949c9b08dc40440d59a65edb9788f600c3eb7fb2797901f7835c9`. Se reproducen los hashes de abc y vacío, orden RFC 8785 por unidades UTF-16, primitivos ECMAScript y preservación Unicode. El validador local de fixtures no certifica una biblioteca Dart JCS. [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785.html).
+- Lectura teórica de 500 MiB durante 30 s: 16,67 MiB/s antes de hash y transporte. Presencia: 256/10×3 = 76,8 instalaciones en promedio con una interfaz por instalación. Son cálculos; requieren ensayos de campo para efectos de temporización y saturación.
+
+Reproducir con [el validador API](validar-api.cjs). [Resultados con hash de archivos](resultado-validacion-v0.4.json).

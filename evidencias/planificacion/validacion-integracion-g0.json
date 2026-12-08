@@ -1,0 +1,663 @@
+{
+  "scope": "Integración documental en checkout local. G0 y G1 pendientes de decisión humana. Sin ejecución funcional ni validación física.",
+  "git": {
+    "before": {
+      "branch": "planificacion_de_proyecto",
+      "head": "687411afd95a6419bf50011c4e14a16d3791d9e4",
+      "indexSha256": "969f00861b3437c9187080ba591b7e62888b8606552c94c06a4f285ee0beb307",
+      "staged": "",
+      "status": "## planificacion_de_proyecto...origin/planificacion_de_proyecto\n M AGENTS.md\n M docs/api.md\n M docs/arquitectura.md\n M docs/bitacora_ia.md\n M docs/investigacion.md\n M docs/mcp.md\n M docs/propuesta.md\n M docs/seguridad.md\n M spec/escenarios.feature\n M spec/spec.md\n?? .agents/\n?? .codex-attachments/\n?? docs/agent_skill.md\n?? evidencias/api/\n?? evidencias/arquitectura/\n?? evidencias/bdd/\n?? evidencias/seguridad/\n?? spec/plan.md\n?? spec/tasks.md"
+    },
+    "after": {
+      "branch": "planificacion_de_proyecto",
+      "head": "687411afd95a6419bf50011c4e14a16d3791d9e4",
+      "indexSha256": "969f00861b3437c9187080ba591b7e62888b8606552c94c06a4f285ee0beb307",
+      "staged": "",
+      "status": "## planificacion_de_proyecto...origin/planificacion_de_proyecto\n M AGENTS.md\n M README.md\n M docs/api.md\n M docs/arquitectura.md\n M docs/bitacora_ia.md\n M docs/investigacion.md\n M docs/mcp.md\n M docs/propuesta.md\n M docs/retrospectiva.md\n M docs/seguridad.md\n M spec/escenarios.feature\n M spec/spec.md\n?? .agents/\n?? .codex-attachments/\n?? docs/agent_skill.md\n?? evidencias/api/\n?? evidencias/arquitectura/\n?? evidencias/bdd/\n?? evidencias/planificacion/\n?? evidencias/seguridad/\n?? spec/plan.md\n?? spec/tasks.md",
+      "diffCheck": "sin incidencias",
+      "stagedDiffCheck": "sin incidencias",
+      "note": "Git avisó sobre normalización de LF a CRLF en copias de trabajo; las comprobaciones de whitespace no reportaron errores."
+    }
+  },
+  "suppliedDocuments": {
+    "docs/propuesta.md": {
+      "original_sha256": "05cf47fbc206da496ebce6268ba1c5df8d77638ea21d0a42b6fe7b3386d7404b",
+      "candidato_sha256": "6f7cb2223cff5e66016f31c4f642fa7ecbe1f2dc5c9a996562e11f1865c0897d",
+      "estado": "candidato modificado",
+      "localSha256": "05cf47fbc206da496ebce6268ba1c5df8d77638ea21d0a42b6fe7b3386d7404b",
+      "readCandidateSha256": "6f7cb2223cff5e66016f31c4f642fa7ecbe1f2dc5c9a996562e11f1865c0897d",
+      "repoFinalSha256": "28075da797a96d25233c71ec7a880cbb72ff1c5371ee378ff14a0b4d5b3d0ff7",
+      "exactCandidate": false
+    },
+    "docs/seguridad.md": {
+      "original_sha256": "b50c3d1061dd7b0664cd476a20a669c58b3a7aa306d21d789223a7eeae5ebcd1",
+      "candidato_sha256": "b50c3d1061dd7b0664cd476a20a669c58b3a7aa306d21d789223a7eeae5ebcd1",
+      "estado": "sin cambios",
+      "localSha256": "b50c3d1061dd7b0664cd476a20a669c58b3a7aa306d21d789223a7eeae5ebcd1",
+      "readCandidateSha256": "b50c3d1061dd7b0664cd476a20a669c58b3a7aa306d21d789223a7eeae5ebcd1",
+      "repoFinalSha256": "b50c3d1061dd7b0664cd476a20a669c58b3a7aa306d21d789223a7eeae5ebcd1",
+      "exactCandidate": true
+    },
+    "docs/agent_skill.md": {
+      "original_sha256": "a2455fedbcb879498a3e5d9fbbccddace76545b5c2f9a80647d03ed75c25dc91",
+      "candidato_sha256": "30d31691d0453a38fcfabd56b48450a16525157fe129d79224aaf4f1de3c7311",
+      "estado": "candidato modificado",
+      "localSha256": "a2455fedbcb879498a3e5d9fbbccddace76545b5c2f9a80647d03ed75c25dc91",
+      "readCandidateSha256": "30d31691d0453a38fcfabd56b48450a16525157fe129d79224aaf4f1de3c7311",
+      "repoFinalSha256": "58395ce45b4e8b0ac895ab87344f421b0efe7d22e975743ae1223f9cacc6bd77",
+      "exactCandidate": false
+    },
+    "docs/api.md": {
+      "original_sha256": "85c91e5e803ea7be0218de18a063f2903fc11e62d2050ab04021e37cbc976cb5",
+      "candidato_sha256": "85c91e5e803ea7be0218de18a063f2903fc11e62d2050ab04021e37cbc976cb5",
+      "estado": "sin cambios",
+      "localSha256": "85c91e5e803ea7be0218de18a063f2903fc11e62d2050ab04021e37cbc976cb5",
+      "readCandidateSha256": "85c91e5e803ea7be0218de18a063f2903fc11e62d2050ab04021e37cbc976cb5",
+      "repoFinalSha256": "85c91e5e803ea7be0218de18a063f2903fc11e62d2050ab04021e37cbc976cb5",
+      "exactCandidate": true
+    },
+    "docs/arquitectura.md": {
+      "original_sha256": "c9d3689e40322f23715530ab64660bc8495d482688830efbf08bd73e7077a938",
+      "candidato_sha256": "c9d3689e40322f23715530ab64660bc8495d482688830efbf08bd73e7077a938",
+      "estado": "sin cambios",
+      "localSha256": "c9d3689e40322f23715530ab64660bc8495d482688830efbf08bd73e7077a938",
+      "readCandidateSha256": "c9d3689e40322f23715530ab64660bc8495d482688830efbf08bd73e7077a938",
+      "repoFinalSha256": "c9d3689e40322f23715530ab64660bc8495d482688830efbf08bd73e7077a938",
+      "exactCandidate": true
+    },
+    "docs/bitacora_ia.md": {
+      "original_sha256": "0e51aca3b655bba24ddcddcee5e3c4fff1cf61255a16094d65e805fb3f3bb9dc",
+      "candidato_sha256": "3697e10686cdcfa948cae5793074152256fe6c991d5cdd3617c3433e6eb1106d",
+      "estado": "solo apéndice",
+      "localSha256": "0e51aca3b655bba24ddcddcee5e3c4fff1cf61255a16094d65e805fb3f3bb9dc",
+      "readCandidateSha256": "3697e10686cdcfa948cae5793074152256fe6c991d5cdd3617c3433e6eb1106d",
+      "repoFinalSha256": "d33c0bca086204b66f5499c1c6bb5775869c8cb85008696dd0d35662a16cbf62",
+      "exactCandidate": false
+    },
+    "docs/investigacion.md": {
+      "original_sha256": "0a140e5b4684797f10026a4cd808479e8824829fe1096358b8fa4d783751bb58",
+      "candidato_sha256": "422f782ed23e84d5f3612fb853f5d8e579f6197ac32f99a72ce514b9dfd4625c",
+      "estado": "candidato modificado",
+      "localSha256": "0a140e5b4684797f10026a4cd808479e8824829fe1096358b8fa4d783751bb58",
+      "readCandidateSha256": "422f782ed23e84d5f3612fb853f5d8e579f6197ac32f99a72ce514b9dfd4625c",
+      "repoFinalSha256": "d2cc420dc79342a5bc99760d70c8e117958d385376da9d36043c0bdad252ee26",
+      "exactCandidate": false
+    },
+    "docs/mcp.md": {
+      "original_sha256": "0e8ed3c1f0286ab84e353880e0c3b4f5bb5d041d0773cbb0c5861b513a2f21b1",
+      "candidato_sha256": "476a7f417c689e86f8382b2cbce89992374a6a19828caef7787335e102ed198d",
+      "estado": "candidato modificado",
+      "localSha256": "0e8ed3c1f0286ab84e353880e0c3b4f5bb5d041d0773cbb0c5861b513a2f21b1",
+      "readCandidateSha256": "476a7f417c689e86f8382b2cbce89992374a6a19828caef7787335e102ed198d",
+      "repoFinalSha256": "5f41d160db45f1745653ab98221654d8e1d8ab7e9614d01c3c62bca79a34a6bd",
+      "exactCandidate": false
+    },
+    "AGENTS.md": {
+      "original_sha256": "2d98419564bc8beae96e83cfb07dfb65f67a0baa0a933843ab4f87b1ecf5a756",
+      "candidato_sha256": "92c06043f548bed411bac804fc55b2aa8750c124d9382e851d2889c621483b31",
+      "estado": "candidato modificado",
+      "localSha256": "2d98419564bc8beae96e83cfb07dfb65f67a0baa0a933843ab4f87b1ecf5a756",
+      "readCandidateSha256": "92c06043f548bed411bac804fc55b2aa8750c124d9382e851d2889c621483b31",
+      "repoFinalSha256": "e3d1d5bcd1f90d2beca025411141c38d212151abefd06a140bf9abc7df73b52e",
+      "exactCandidate": false
+    },
+    "spec/spec.md": {
+      "original_sha256": "ead4b45c13634a11f9eef44269927310b7d5bfe2adb4132ea29ed99923caa1a9",
+      "candidato_sha256": "ead4b45c13634a11f9eef44269927310b7d5bfe2adb4132ea29ed99923caa1a9",
+      "estado": "sin cambios",
+      "localSha256": "ead4b45c13634a11f9eef44269927310b7d5bfe2adb4132ea29ed99923caa1a9",
+      "readCandidateSha256": "ead4b45c13634a11f9eef44269927310b7d5bfe2adb4132ea29ed99923caa1a9",
+      "repoFinalSha256": "ead4b45c13634a11f9eef44269927310b7d5bfe2adb4132ea29ed99923caa1a9",
+      "exactCandidate": true
+    },
+    "spec/tasks.md": {
+      "original_sha256": "6798bb465a41df4737b64b7e8bb958b7544769b71dfaf564e2811a23f12767e5",
+      "candidato_sha256": "bab32ad6f654ced75863f9cd5cb8d19b2387cbc1acfe0d131b1414f0e5207fac",
+      "estado": "candidato modificado",
+      "localSha256": "6798bb465a41df4737b64b7e8bb958b7544769b71dfaf564e2811a23f12767e5",
+      "readCandidateSha256": "bab32ad6f654ced75863f9cd5cb8d19b2387cbc1acfe0d131b1414f0e5207fac",
+      "repoFinalSha256": "9d2b40985885bcf1f5b82cd8b5d0267d61a55bf77ff6068f46f8d158d4ec0b2b",
+      "exactCandidate": false
+    },
+    "spec/escenarios.feature": {
+      "original_sha256": "29eaac1a34b1e53dec05b325e485628c2be08647f1584b37b09ccd2b5813475d",
+      "candidato_sha256": "29eaac1a34b1e53dec05b325e485628c2be08647f1584b37b09ccd2b5813475d",
+      "estado": "sin cambios",
+      "localSha256": "29eaac1a34b1e53dec05b325e485628c2be08647f1584b37b09ccd2b5813475d",
+      "readCandidateSha256": "29eaac1a34b1e53dec05b325e485628c2be08647f1584b37b09ccd2b5813475d",
+      "repoFinalSha256": "beff9b33283921ab1882a749aab5f496b8a9227f3f8f235ecdd5b67765cf3fca",
+      "exactCandidate": false
+    },
+    "spec/plan.md": {
+      "original_sha256": "4b54a8f07f8d89968764be40497666fb5c7463a04ff50e2a45936e2756366434",
+      "candidato_sha256": "63743d9cf1e361e97c9b3e4d4dbb2d365a3c016756908b0f8e5ad617c893a647",
+      "estado": "candidato modificado",
+      "localSha256": "4b54a8f07f8d89968764be40497666fb5c7463a04ff50e2a45936e2756366434",
+      "readCandidateSha256": "63743d9cf1e361e97c9b3e4d4dbb2d365a3c016756908b0f8e5ad617c893a647",
+      "repoFinalSha256": "468c1d6909d067abf8dad5d173c34bf4ff46910a723e6c237d577883980ff311",
+      "exactCandidate": false
+    }
+  },
+  "scopeChanges": {
+    "files": [
+      "AGENTS.md",
+      "README.md",
+      "docs/agent_skill.md",
+      "docs/bitacora_ia.md",
+      "docs/investigacion.md",
+      "docs/mcp.md",
+      "docs/propuesta.md",
+      "docs/retrospectiva.md",
+      "spec/escenarios.feature",
+      "spec/plan.md",
+      "spec/tasks.md"
+    ],
+    "existingFilesChecked": 234,
+    "existingFilesUnchanged": 223,
+    "historicalEvidenceUnchanged": 86,
+    "appendOnlyLog": true,
+    "candidateAppendUnique": true,
+    "bddHeaderOnly": true,
+    "originalBddIdsCarried": 121,
+    "bddIdsAdded": 22
+  },
+  "evidenceHashes": {
+    "integracion-copias.md": "ca21dd5fff375ada35c6964e7509c61b4ab3c1ff78a560cdaada935206e9fea5",
+    "validacion-copias.json": "a1ab9e6bab6d7e58a6fe11e2f074de20a94e7f2c13cb97bab49477d12dd7b7d6",
+    "informe-integracion-g0.md": "c1fa62538f096e06421f76a59968b7c4efca22ba528298dcdbd2cc9afe8fca23",
+    "verificar-g0.cjs": "e7429424eab3bbcfba82477d4cc98c8d820162fc3393186f51c56928c63e7ad5"
+  },
+  "checks": {
+    "gherkin": {
+      "versions": {
+        "node": "v24.20.0",
+        "gherkin": "43.0.0",
+        "messages": "35.0.0"
+      },
+      "input": {
+        "feature": "spec/escenarios.feature",
+        "featureSha256": "beff9b33283921ab1882a749aab5f496b8a9227f3f8f235ecdd5b67765cf3fca",
+        "specification": "spec/spec.md",
+        "specSha256": "ead4b45c13634a11f9eef44269927310b7d5bfe2adb4132ea29ed99923caa1a9"
+      },
+      "parser": "válido",
+      "compiler": "válido",
+      "syntaxErrors": [],
+      "language": "en",
+      "features": 1,
+      "rules": 16,
+      "backgrounds": 0,
+      "scenarios": 97,
+      "outlines": 46,
+      "scenarioDefinitions": 143,
+      "examples": 46,
+      "exampleRows": 175,
+      "compiledCases": 272,
+      "steps": 785,
+      "stepsByKeyword": {
+        "Given": 143,
+        "When": 166,
+        "Then": 166,
+        "And": 310
+      },
+      "tags": 863,
+      "distinctTags": 105,
+      "scenariosWithEightOrMoreSteps": 15,
+      "repeatedCompiledNameGroups": 0,
+      "checks": "sin incidencias",
+      "issues": [],
+      "coverage": {
+        "HU": {
+          "defined": 13,
+          "tagged": 13,
+          "missing": []
+        },
+        "RF": {
+          "defined": 27,
+          "tagged": 27,
+          "missing": []
+        },
+        "RNF": {
+          "defined": 14,
+          "tagged": 12,
+          "missing": [
+            "RNF-11",
+            "RNF-12"
+          ]
+        },
+        "RN": {
+          "defined": 18,
+          "tagged": 18,
+          "missing": []
+        },
+        "FL": {
+          "defined": 8,
+          "tagged": 8,
+          "missing": []
+        },
+        "AC": {
+          "defined": 22,
+          "tagged": 22,
+          "missing": []
+        }
+      }
+    },
+    "mermaid": {
+      "mermaid": "11.16.0",
+      "jsdom": "30.1.2",
+      "files": {
+        "docs\\seguridad.md": [
+          {
+            "line": 55,
+            "type": "flowchart-v2",
+            "valid": true
+          },
+          {
+            "line": 145,
+            "type": "sequence",
+            "valid": true
+          }
+        ],
+        "docs\\agent_skill.md": [
+          {
+            "line": 32,
+            "type": "flowchart-v2",
+            "valid": true
+          }
+        ],
+        "spec\\plan.md": [
+          {
+            "line": 93,
+            "type": "flowchart-v2",
+            "valid": true
+          }
+        ],
+        "docs\\arquitectura.md": [
+          {
+            "line": 59,
+            "type": "flowchart-v2",
+            "valid": true
+          },
+          {
+            "line": 87,
+            "type": "flowchart-v2",
+            "valid": true
+          },
+          {
+            "line": 136,
+            "type": "flowchart-v2",
+            "valid": true
+          },
+          {
+            "line": 202,
+            "type": "flowchart-v2",
+            "valid": true
+          },
+          {
+            "line": 324,
+            "type": "sequence",
+            "valid": true
+          },
+          {
+            "line": 391,
+            "type": "stateDiagram",
+            "valid": true
+          },
+          {
+            "line": 446,
+            "type": "sequence",
+            "valid": true
+          },
+          {
+            "line": 504,
+            "type": "er",
+            "valid": true
+          }
+        ],
+        "docs\\investigacion.md": [
+          {
+            "line": 610,
+            "type": "sequence",
+            "valid": true
+          },
+          {
+            "line": 635,
+            "type": "sequence",
+            "valid": true
+          },
+          {
+            "line": 769,
+            "type": "flowchart-v2",
+            "valid": true
+          },
+          {
+            "line": 824,
+            "type": "flowchart-v2",
+            "valid": true
+          },
+          {
+            "line": 990,
+            "type": "flowchart-v2",
+            "valid": true
+          }
+        ],
+        "docs\\api.md": [
+          {
+            "line": 274,
+            "type": "sequence",
+            "valid": true
+          },
+          {
+            "line": 362,
+            "type": "sequence",
+            "valid": true
+          },
+          {
+            "line": 444,
+            "type": "sequence",
+            "valid": true
+          }
+        ],
+        "docs\\mcp.md": [
+          {
+            "line": 41,
+            "type": "flowchart-v2",
+            "valid": true
+          },
+          {
+            "line": 56,
+            "type": "sequence",
+            "valid": true
+          }
+        ]
+      },
+      "negativeControl": "rejected"
+    },
+    "api": {
+      "jsonFenceLines": [
+        99,
+        210,
+        257,
+        265,
+        335,
+        357,
+        551,
+        704,
+        710,
+        716,
+        722,
+        728,
+        734,
+        740,
+        746,
+        752,
+        758
+      ],
+      "presenceBytes": 144,
+      "qrBytes": 235,
+      "fixtureCanonicalBytes": 650,
+      "digest": "a92d2f8009a949c9b08dc40440d59a65edb9788f600c3eb7fb2797901f7835c9",
+      "abc": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+      "empty": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "typesAndCrossChecks": true,
+      "negativeCases": [
+        "duplicate",
+        "lone surrogate",
+        "exponent lexeme",
+        "invalid UTF-8"
+      ],
+      "jcsLocalChecks": [
+        "UTF-16 key order",
+        "preserve Unicode forms",
+        "ECMAScript escapes"
+      ],
+      "sizes": [
+        524287991,
+        522190849,
+        27262977,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "blockCounts": [
+        250,
+        250,
+        14,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "verifiedBound": 61531,
+      "offerUpper": 61679,
+      "nameFixtures": [
+        {
+          "name": "ascii",
+          "bytes": 1024,
+          "accepted": true,
+          "canonicalSHA256": "5d4bab61b013484cea047fc30c6db76ebf931e25a1ab3cc61a9b0775bf276851"
+        },
+        {
+          "name": "tildes",
+          "bytes": 264,
+          "accepted": true,
+          "canonicalSHA256": "8ce378d0998dd920c2ac21af08a19d1e7acb1a081555a566544f2d2ec53b9f8a"
+        },
+        {
+          "name": "chino",
+          "bytes": 1024,
+          "accepted": true,
+          "canonicalSHA256": "12a9b7dcb7795c532e8dde7ec7d96405811b8faa8d94c3b62e56e7a9329e6484"
+        },
+        {
+          "name": "emoji",
+          "bytes": 1024,
+          "accepted": true,
+          "canonicalSHA256": "4d4180cd6db1710e0fbfa4f330177693600718d0ddd6621d5b0d4469522b388e"
+        },
+        {
+          "name": "compuesto",
+          "bytes": 6,
+          "accepted": true,
+          "canonicalSHA256": "16ed1e6a0c4829108214c9b4f0ddd60935c0d3eaa28810343b0f617566adcc15"
+        },
+        {
+          "name": "descompuesto",
+          "bytes": 7,
+          "accepted": true,
+          "canonicalSHA256": "26b26093c3984ac537806e4c935ae18d8b04ab48a42ea1c99dd37d6b7a484415"
+        },
+        {
+          "name": "fuera",
+          "bytes": 1025,
+          "accepted": false,
+          "canonicalSHA256": "9d1d1879bc31224c97e493cfab5d1d83e86c1cae36f0cf98cf98bcc5e5df7f03"
+        }
+      ],
+      "syntheticCanonicalBytes": 57369,
+      "wrapperCanonicalBytes": 57517,
+      "heavilyEscapedWrapperBytes": 273867,
+      "paddingUnbounded": true,
+      "segmentFixtures": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2097151,
+          1,
+          2097151
+        ],
+        [
+          2097152,
+          1,
+          2097152
+        ],
+        [
+          2097153,
+          2,
+          1
+        ],
+        [
+          524288000,
+          250,
+          2097152
+        ]
+      ],
+      "unicodeName": {
+        "utf16": 134,
+        "utf8": 264
+      },
+      "rates": [
+        512,
+        76.8
+      ],
+      "startSecondsMinMiBPerSec": 16.666666666666668
+    },
+    "transcript": {
+      "node": "v24.20.0",
+      "legacyDigest": "b435aaf8740d7c0d0b1a47da21b0765d729ed785e7ad6749f95c68444552057e",
+      "manualDigest": "f35ebe0baddebf8c45483e8e07d8c018b20bdedc29d3c9163d10b259dd9f2ae3",
+      "qrDigest": "9a18f96f0f46ef8a00cde5fb7c58e2451a94048eb084ae31e44d77b163b3f8d1",
+      "bytes": {
+        "legacy": 550,
+        "manual": 578,
+        "qr": 847,
+        "maxCompactRequest": 723,
+        "maxCompactTranscript": 851,
+        "accepted": 240,
+        "consultation": 176,
+        "proof": 108,
+        "problem": 129,
+        "locationBytes": 49
+      },
+      "variantDigests": [
+        "identity",
+        "role",
+        "recipient",
+        "fingerprint",
+        "nonce",
+        "attempt",
+        "domain",
+        "qr"
+      ],
+      "negativeCases": 6,
+      "equivalentRepresentation": true
+    },
+    "gate": {
+      "normativeIds": 102,
+      "adrs": 13,
+      "routes": 19,
+      "threats": 15,
+      "findings": 16,
+      "apiCases": 38,
+      "securityCases": 40,
+      "spikes": 7,
+      "gateExamples": {
+        "count": 2,
+        "bytesWithCRLF": [
+          124,
+          74
+        ],
+        "negativeControls": 3
+      },
+      "apiDecisions": 9,
+      "securityDecisions": 9,
+      "tracedOracles": 25
+    },
+    "graph": {
+      "normativeIds": 102,
+      "bddTitles": 143,
+      "exactTitlesAndSourceLines": true,
+      "reciprocal": true,
+      "tasks": 89,
+      "increments": 16,
+      "dependencyEdges": 180,
+      "depthInTasks": 45,
+      "initialTasks": [
+        "TASK-00-01"
+      ],
+      "cycles": 0,
+      "missingDependencies": 0,
+      "originalGraphUnchanged": true,
+      "gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5"
+      ],
+      "releaseNotRequiredForG2": true,
+      "apiCasesMapped": 38,
+      "securityCasesMapped": 40,
+      "contractExecution": "pendiente",
+      "spikes": [
+        "SPK-SEC-01",
+        "SPK-SEC-02",
+        "SPK-SEC-03",
+        "SPK-SEC-04",
+        "SPK-SEC-05",
+        "SPK-SEC-06",
+        "SPK-SEC-07"
+      ],
+      "tools": [
+        "list_test_cases",
+        "validate_manifest",
+        "verify_file_integrity",
+        "inspect_recovery",
+        "summarize_metrics"
+      ]
+    },
+    "links": {
+      "documents": 16,
+      "relativeLinkCount": 84,
+      "anchorCount": 7,
+      "externalAvailabilityChecked": false
+    },
+    "historicalTranscriptConfirmed": true,
+    "professor": {
+      "file": "Proyecto_Final.pdf",
+      "pages": 7,
+      "sha256": "51a5a76bfb18fcb9ea46669f544a4385760a30d6e8addd2af792cacba4099b1e",
+      "matchedSections": [
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "10",
+        "11"
+      ]
+    },
+    "proposalLayoutSample": {
+      "pageSize": "A4",
+      "pages": 1,
+      "font": "Arial 10.5 pt",
+      "renderInspected": true
+    }
+  },
+  "pending": [
+    "TASK-00-06: G0 humano y confirmaciones académicas y de responsables",
+    "TASK-01-01: G1 tras G0",
+    "ARQ-01",
+    "ARQ-08",
+    "ARQ-14",
+    "ADR-06: SPK-SEC-01–07, interoperabilidad y artefacto final"
+  ]
+}

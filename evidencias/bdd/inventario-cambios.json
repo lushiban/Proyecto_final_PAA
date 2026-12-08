@@ -1,0 +1,1083 @@
+{
+  "conteos": {
+    "conservados": 97,
+    "agregados": 24,
+    "eliminados": 0,
+    "conCambiosDePasosOFilas": 15,
+    "conCambiosDeTitulo": 34,
+    "conCambiosDeEtiquetas": 61
+  },
+  "conservados": [
+    {
+      "lineaInicial": 25,
+      "tituloInicial": "Crear y conservar una identidad de instalación",
+      "lineaPosterior": 26,
+      "tituloPosterior": "Crear y conservar una identidad de instalación",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 34,
+      "tituloInicial": "Desactivar la visibilidad",
+      "lineaPosterior": 42,
+      "tituloPosterior": "Desactivar la visibilidad",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 44,
+      "tituloInicial": "Desactivar visibilidad durante una transferencia activa",
+      "lineaPosterior": 52,
+      "tituloPosterior": "Desactivar visibilidad durante una transferencia activa",
+      "cambioPasosOFilas": true,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 51,
+      "tituloInicial": "Conservar preferencias de recepción y gestionar un destino inaccesible",
+      "lineaPosterior": 59,
+      "tituloPosterior": "Conservar preferencias de recepción y gestionar un destino inaccesible",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 61,
+      "tituloInicial": "Descubrir un equipo visible sin duplicados",
+      "lineaPosterior": 69,
+      "tituloPosterior": "Descubrir un equipo visible sin duplicados",
+      "cambioPasosOFilas": true,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 72,
+      "tituloInicial": "Distinguir equipos con el mismo nombre",
+      "lineaPosterior": 80,
+      "tituloPosterior": "Distinguir equipos con el mismo nombre",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 78,
+      "tituloInicial": "Expirar la disponibilidad de un equipo",
+      "lineaPosterior": 86,
+      "tituloPosterior": "Expirar la disponibilidad de un equipo",
+      "cambioPasosOFilas": true,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 85,
+      "tituloInicial": "Conectar manualmente a un equipo compatible",
+      "lineaPosterior": 95,
+      "tituloPosterior": "Conectar manualmente a un equipo compatible",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 92,
+      "tituloInicial": "Rechazar datos de conexión inválidos",
+      "lineaPosterior": 102,
+      "tituloPosterior": "Rechazar datos de conexión inválidos — <direccion> / <puerto>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 107,
+      "tituloInicial": "Informar de un destino no utilizable",
+      "lineaPosterior": 117,
+      "tituloPosterior": "Informar de un destino no utilizable — <condicion>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 121,
+      "tituloInicial": "Mostrar alternativas cuando no hay equipos descubiertos",
+      "lineaPosterior": 131,
+      "tituloPosterior": "Mostrar alternativas cuando no hay equipos descubiertos",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 130,
+      "tituloInicial": "Generar y leer un QR vigente en las plataformas objetivo",
+      "lineaPosterior": 140,
+      "tituloPosterior": "Generar y leer un QR vigente en las plataformas objetivo — <emisorQR> / <lectorQR> / <metodo>",
+      "cambioPasosOFilas": true,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 146,
+      "tituloInicial": "Rechazar un QR vencido incluso si el lector cree que es válido",
+      "lineaPosterior": 157,
+      "tituloPosterior": "Rechazar un QR a los <edad> segundos aunque el lector lo considere válido",
+      "cambioPasosOFilas": true,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 155,
+      "tituloInicial": "Rechazar un QR inadecuado",
+      "lineaPosterior": 171,
+      "tituloPosterior": "Rechazar un QR inadecuado — <condicion>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 171,
+      "tituloInicial": "Bloquear un QR con huella discrepante",
+      "lineaPosterior": 187,
+      "tituloPosterior": "Bloquear un QR con huella discrepante",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 179,
+      "tituloInicial": "Conectar sin depender de una cámara",
+      "lineaPosterior": 203,
+      "tituloPosterior": "Conectar sin depender de una cámara — <condicion>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 193,
+      "tituloInicial": "Emparejar bilateralmente dos equipos",
+      "lineaPosterior": 217,
+      "tituloPosterior": "Emparejar bilateralmente dos equipos",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 201,
+      "tituloInicial": "Impedir intercambio sensible sin identidad verificada",
+      "lineaPosterior": 225,
+      "tituloPosterior": "Impedir intercambio sensible sin identidad verificada — <condicion>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 215,
+      "tituloInicial": "Conservar confianza al cambiar la dirección IP",
+      "lineaPosterior": 239,
+      "tituloPosterior": "Conservar confianza al cambiar la dirección IP",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 222,
+      "tituloInicial": "Revocar la confianza de un equipo sin operación activa con él",
+      "lineaPosterior": 246,
+      "tituloPosterior": "Revocar la confianza de un equipo sin operación activa con él",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 233,
+      "tituloInicial": "Bloquear nuevas operaciones y recuperación si cambia la identidad",
+      "lineaPosterior": 265,
+      "tituloPosterior": "Bloquear nuevas operaciones y recuperación si cambia la identidad",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 242,
+      "tituloInicial": "Seleccionar y revisar varios archivos",
+      "lineaPosterior": 274,
+      "tituloPosterior": "Seleccionar y revisar varios archivos",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 250,
+      "tituloInicial": "Cancelar el selector sin iniciar una operación",
+      "lineaPosterior": 282,
+      "tituloPosterior": "Cancelar el selector sin iniciar una operación",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 256,
+      "tituloInicial": "Validar el límite individual inclusivo",
+      "lineaPosterior": 288,
+      "tituloPosterior": "Validar el límite individual inclusivo — <bytes>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 272,
+      "tituloInicial": "Validar cantidad y tamaño agregado del lote",
+      "lineaPosterior": 304,
+      "tituloPosterior": "Validar cantidad y tamaño agregado del lote — <cantidad> / <bytes>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 289,
+      "tituloInicial": "Rechazar fuentes no admitidas",
+      "lineaPosterior": 321,
+      "tituloPosterior": "Rechazar fuentes no admitidas — <fuente>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 301,
+      "tituloInicial": "Revalidar fuentes cuando llega el turno del lote",
+      "lineaPosterior": 333,
+      "tituloPosterior": "Revalidar fuentes cuando llega el turno del lote — <cambio>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 317,
+      "tituloInicial": "Autorizar el manifiesto completo de un lote",
+      "lineaPosterior": 356,
+      "tituloPosterior": "Autorizar el manifiesto completo de un lote",
+      "cambioPasosOFilas": true,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 329,
+      "tituloInicial": "Rechazar una solicitud inicial",
+      "lineaPosterior": 366,
+      "tituloPosterior": "Rechazar una solicitud inicial",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 337,
+      "tituloInicial": "Expirar una solicitud sin respuesta",
+      "lineaPosterior": 374,
+      "tituloPosterior": "Expirar una solicitud sin respuesta",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 345,
+      "tituloInicial": "No autorizar un lote que el receptor no puede guardar",
+      "lineaPosterior": 382,
+      "tituloPosterior": "No autorizar un lote que el receptor no puede guardar — <recurso>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 359,
+      "tituloInicial": "Impedir la reutilización o modificación de una autorización",
+      "lineaPosterior": 396,
+      "tituloPosterior": "Impedir la reutilización o modificación de una autorización — <accion>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 376,
+      "tituloInicial": "Perder la conexión antes de la aceptación",
+      "lineaPosterior": 413,
+      "tituloPosterior": "Perder la conexión antes de la aceptación",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 384,
+      "tituloInicial": "Presentar una solicitud entrante durante la navegación",
+      "lineaPosterior": 421,
+      "tituloPosterior": "Presentar una solicitud entrante durante la navegación",
+      "cambioPasosOFilas": true,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 392,
+      "tituloInicial": "No iniciar contenido con una autorización inicial vencida",
+      "lineaPosterior": 429,
+      "tituloPosterior": "No iniciar contenido con una autorización inicial vencida",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 403,
+      "tituloInicial": "Completar un lote de archivos entre Android y Windows",
+      "lineaPosterior": 440,
+      "tituloPosterior": "Completar un lote de archivos entre Android y Windows — <origen> / <destino>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 420,
+      "tituloInicial": "Comprobar interoperabilidad en equipos de la misma plataforma si están disponibles",
+      "lineaPosterior": 457,
+      "tituloPosterior": "Comprobar interoperabilidad en equipos de la misma plataforma si están disponibles — <plataforma>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 432,
+      "tituloInicial": "Transferir archivos sin acceso a Internet",
+      "lineaPosterior": 469,
+      "tituloPosterior": "Transferir archivos sin acceso a Internet",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 440,
+      "tituloInicial": "Transferir archivos válidos de diferentes tamaños",
+      "lineaPosterior": 477,
+      "tituloPosterior": "Transferir archivos válidos de diferentes tamaños — <bytes>",
+      "cambioPasosOFilas": true,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 456,
+      "tituloInicial": "Transferir lotes válidos en los límites agregados",
+      "lineaPosterior": 506,
+      "tituloPosterior": "Transferir lotes válidos en los límites agregados — <cantidad> / <bytes>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 468,
+      "tituloInicial": "No publicar el archivo antes de verificarlo y guardarlo",
+      "lineaPosterior": 518,
+      "tituloPosterior": "No publicar el archivo antes de verificarlo y guardarlo",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 476,
+      "tituloInicial": "Detener el lote ante un fallo no recuperable en su segundo archivo",
+      "lineaPosterior": 526,
+      "tituloPosterior": "Detener el lote ante un fallo no recuperable en su segundo archivo — <fallo>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 495,
+      "tituloInicial": "Guardar un archivo sin sobrescribir otro con el mismo nombre",
+      "lineaPosterior": 554,
+      "tituloPosterior": "Guardar un archivo sin sobrescribir otro con el mismo nombre",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 504,
+      "tituloInicial": "Impedir que el nombre remoto controle la ruta de escritura",
+      "lineaPosterior": 563,
+      "tituloPosterior": "Impedir que el nombre remoto controle la ruta de escritura — <nombre>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 519,
+      "tituloInicial": "Recibir un nombre Unicode válido",
+      "lineaPosterior": 578,
+      "tituloPosterior": "Recibir un nombre Unicode válido",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 527,
+      "tituloInicial": "Perder la confirmación final sin contexto que permita reconciliarla",
+      "lineaPosterior": 586,
+      "tituloPosterior": "Perder la confirmación final sin contexto que permita reconciliarla",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 539,
+      "tituloInicial": "Mostrar progreso global ponderado por bytes",
+      "lineaPosterior": 616,
+      "tituloPosterior": "Mostrar progreso global ponderado por bytes",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 549,
+      "tituloInicial": "Mostrar progreso de un lote de archivos vacíos",
+      "lineaPosterior": 626,
+      "tituloPosterior": "Mostrar progreso de un lote de archivos vacíos",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 558,
+      "tituloInicial": "No mostrar velocidad o tiempo restante ficticios",
+      "lineaPosterior": 643,
+      "tituloPosterior": "No mostrar velocidad o tiempo restante ficticios — <estado>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 572,
+      "tituloInicial": "Consultar diagnóstico sin transferir archivos",
+      "lineaPosterior": 657,
+      "tituloPosterior": "Consultar diagnóstico sin transferir archivos",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 581,
+      "tituloInicial": "Distinguir métricas medidas y tiempos de espera",
+      "lineaPosterior": 666,
+      "tituloPosterior": "Distinguir métricas medidas y tiempos de espera",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 590,
+      "tituloInicial": "Mantener la interfaz operable durante las tareas de red",
+      "lineaPosterior": 692,
+      "tituloPosterior": "Mantener la interfaz operable durante las tareas de red",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 600,
+      "tituloInicial": "Procesar lotes según orden FIFO sin solapamiento",
+      "lineaPosterior": 702,
+      "tituloPosterior": "Procesar lotes según orden FIFO sin solapamiento",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 611,
+      "tituloInicial": "Rechazar el undécimo lote pendiente",
+      "lineaPosterior": 741,
+      "tituloPosterior": "Rechazar el undécimo lote pendiente",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 619,
+      "tituloInicial": "Cancelar un lote pendiente no autorizado",
+      "lineaPosterior": 749,
+      "tituloPosterior": "Cancelar un lote pendiente no autorizado",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 627,
+      "tituloInicial": "No adelantar la cabeza de la cola cuando el receptor está ocupado",
+      "lineaPosterior": 757,
+      "tituloPosterior": "No adelantar la cabeza de la cola cuando el receptor está ocupado",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 638,
+      "tituloInicial": "Liberar la cabeza ocupada al cancelar el lote",
+      "lineaPosterior": 768,
+      "tituloPosterior": "Liberar la cabeza ocupada al cancelar el lote",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 645,
+      "tituloInicial": "Responder ocupado a una nueva solicitud entrante",
+      "lineaPosterior": 775,
+      "tituloPosterior": "Responder ocupado a una nueva solicitud entrante — <estado>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 661,
+      "tituloInicial": "No restaurar automáticamente la cola ordinaria tras el cierre",
+      "lineaPosterior": 791,
+      "tituloPosterior": "No restaurar automáticamente la cola ordinaria tras el cierre",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 673,
+      "tituloInicial": "Pausar durante un bloque desde cualquiera de los extremos",
+      "lineaPosterior": 803,
+      "tituloPosterior": "Pausar durante un bloque desde cualquiera de los extremos — <participante>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 690,
+      "tituloInicial": "Conservar el último checkpoint ante una interrupción recuperable",
+      "lineaPosterior": 820,
+      "tituloPosterior": "Conservar el último checkpoint ante una interrupción recuperable — <evento>",
+      "cambioPasosOFilas": true,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 705,
+      "tituloInicial": "No confundir una transferencia lenta con una inactiva",
+      "lineaPosterior": 848,
+      "tituloPosterior": "No confundir una transferencia lenta con una inactiva",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 711,
+      "tituloInicial": "Confirmar un bloque únicamente después de verificarlo y persistirlo",
+      "lineaPosterior": 854,
+      "tituloPosterior": "Confirmar un bloque únicamente después de verificarlo y persistirlo",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 719,
+      "tituloInicial": "Recuperar un checkpoint tras un cierre entre escritura y persistencia",
+      "lineaPosterior": 862,
+      "tituloPosterior": "Recuperar un checkpoint tras un cierre entre escritura y persistencia",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 729,
+      "tituloInicial": "Invalidar un checkpoint persistido cuyo prefijo no es íntegro",
+      "lineaPosterior": 881,
+      "tituloPosterior": "Invalidar un checkpoint persistido cuyo prefijo no es íntegro",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 741,
+      "tituloInicial": "Reanudar un archivo pausado desde el offset durable",
+      "lineaPosterior": 893,
+      "tituloPosterior": "Reanudar un archivo pausado desde el offset durable",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 754,
+      "tituloInicial": "Continuar un lote tras perder Wi-Fi durante el segundo archivo",
+      "lineaPosterior": 906,
+      "tituloPosterior": "Continuar un lote tras perder Wi-Fi durante el segundo archivo",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 766,
+      "tituloInicial": "Recuperar manualmente un lote después de cerrar ambas aplicaciones",
+      "lineaPosterior": 918,
+      "tituloPosterior": "Recuperar manualmente un lote después de cerrar ambas aplicaciones",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 776,
+      "tituloInicial": "Recuperar el acceso a la fuente tras reiniciar",
+      "lineaPosterior": 928,
+      "tituloPosterior": "Recuperar el acceso a la fuente tras reiniciar — <contenido>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 790,
+      "tituloInicial": "Rechazar una recuperación no válida",
+      "lineaPosterior": 951,
+      "tituloPosterior": "Rechazar una recuperación no válida — <condicion>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 813,
+      "tituloInicial": "Exigir un consentimiento nuevo en cada continuación",
+      "lineaPosterior": 983,
+      "tituloPosterior": "Finalizar la recuperación si el receptor rechaza la continuación",
+      "cambioPasosOFilas": true,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 824,
+      "tituloInicial": "Mantener un contexto válido ante pérdida de conexión durante la negociación",
+      "lineaPosterior": 999,
+      "tituloPosterior": "Mantener un contexto válido ante pérdida de conexión durante la negociación",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 833,
+      "tituloInicial": "Solicitar la reanudación desde el receptor sin iniciar el envío",
+      "lineaPosterior": 1008,
+      "tituloPosterior": "Solicitar la reanudación desde el receptor sin iniciar el envío",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 840,
+      "tituloInicial": "Reconciliar una confirmación persistida que no llegó al emisor",
+      "lineaPosterior": 1015,
+      "tituloPosterior": "Reconciliar la primera confirmación persistida antes de enviar el siguiente archivo",
+      "cambioPasosOFilas": true,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 849,
+      "tituloInicial": "No declarar éxito si la reconciliación no puede determinar el resultado final",
+      "lineaPosterior": 1033,
+      "tituloPosterior": "No declarar éxito si la reconciliación no puede determinar el resultado final",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 860,
+      "tituloInicial": "Liberar turno al suspender y reencolar al final al reanudar",
+      "lineaPosterior": 1044,
+      "tituloPosterior": "Liberar el turno de FIFO al suspender un lote",
+      "cambioPasosOFilas": true,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 872,
+      "tituloInicial": "No perder el contexto válido cuando la cola está llena",
+      "lineaPosterior": 1060,
+      "tituloPosterior": "No perder el contexto válido cuando la cola está llena",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 880,
+      "tituloInicial": "Esperar reintento manual cuando el receptor está ocupado al continuar",
+      "lineaPosterior": 1068,
+      "tituloPosterior": "Esperar reintento manual cuando el receptor está ocupado al continuar",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 889,
+      "tituloInicial": "Rechazar una nueva operación que no puede reservar capacidad para suspensión",
+      "lineaPosterior": 1077,
+      "tituloPosterior": "Rechazar una nueva operación que no puede reservar capacidad para suspensión — <limite>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 903,
+      "tituloInicial": "Reservar capacidad para suspender una operación activa",
+      "lineaPosterior": 1091,
+      "tituloPosterior": "Reservar capacidad para suspender una operación activa",
+      "cambioPasosOFilas": true,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 911,
+      "tituloInicial": "Permitir continuar un contexto existente cuando respeta las cuotas",
+      "lineaPosterior": 1100,
+      "tituloPosterior": "Permitir continuar un contexto existente cuando respeta las cuotas",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 922,
+      "tituloInicial": "No renovar el vencimiento de una suspensión por intentos sin éxito",
+      "lineaPosterior": 1141,
+      "tituloPosterior": "No renovar el vencimiento de una suspensión por intentos sin éxito — <evento>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 936,
+      "tituloInicial": "Expirar una recuperación al cumplir 24 horas con la aplicación abierta",
+      "lineaPosterior": 1155,
+      "tituloPosterior": "Expirar una recuperación al cumplir 24 horas con la aplicación abierta",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 944,
+      "tituloInicial": "Limpiar recuperaciones vencidas al abrir la aplicación",
+      "lineaPosterior": 1163,
+      "tituloPosterior": "Limpiar recuperaciones vencidas al abrir la aplicación",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 952,
+      "tituloInicial": "Rechazar una continuación que vence mientras espera su turno",
+      "lineaPosterior": 1171,
+      "tituloPosterior": "Rechazar una continuación que vence mientras espera su turno",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 960,
+      "tituloInicial": "Iniciar un plazo nuevo solo tras una reanudación efectiva y otra suspensión",
+      "lineaPosterior": 1179,
+      "tituloPosterior": "Iniciar un plazo nuevo solo tras una reanudación efectiva y otra suspensión",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 970,
+      "tituloInicial": "Cancelar definitivamente un lote activo o suspendido",
+      "lineaPosterior": 1189,
+      "tituloPosterior": "Cancelar definitivamente un lote activo o suspendido — <estado> / <participante>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 989,
+      "tituloInicial": "Cancelar un lote cuando el otro dispositivo está desconectado",
+      "lineaPosterior": 1208,
+      "tituloPosterior": "Cancelar definitivamente con el otro extremo desconectado desde <quien_cancela>",
+      "cambioPasosOFilas": true,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 1000,
+      "tituloInicial": "Limpiar el parcial remoto si no llega la notificación de cancelación",
+      "lineaPosterior": 1226,
+      "tituloPosterior": "Limpiar el parcial remoto si no llega la notificación de cancelación",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 1008,
+      "tituloInicial": "Conservar un archivo confirmado frente a una cancelación tardía",
+      "lineaPosterior": 1234,
+      "tituloPosterior": "Conservar un archivo confirmado frente a una cancelación tardía",
+      "cambioPasosOFilas": true,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 1016,
+      "tituloInicial": "No reactivar una operación terminal",
+      "lineaPosterior": 1250,
+      "tituloPosterior": "No reactivar una operación terminal — <estado>",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 1035,
+      "tituloInicial": "Consultar un resultado terminal después de reiniciar",
+      "lineaPosterior": 1269,
+      "tituloPosterior": "Consultar el resultado <resultado> después de reiniciar",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 1052,
+      "tituloInicial": "Distinguir resultados recuperables en el historial",
+      "lineaPosterior": 1286,
+      "tituloPosterior": "Distinguir resultados recuperables en el historial",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 1060,
+      "tituloInicial": "Eliminar un registro terminal sin borrar los archivos recibidos",
+      "lineaPosterior": 1294,
+      "tituloPosterior": "Eliminar un registro terminal sin borrar los archivos recibidos",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 1067,
+      "tituloInicial": "Exigir cancelación antes de eliminar un registro recuperable",
+      "lineaPosterior": 1301,
+      "tituloPosterior": "Exigir cancelación antes de eliminar un registro recuperable",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    },
+    {
+      "lineaInicial": 1074,
+      "tituloInicial": "Consultar un archivo recibido que fue eliminado externamente",
+      "lineaPosterior": 1308,
+      "tituloPosterior": "Consultar un archivo recibido que fue eliminado externamente",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": false
+    },
+    {
+      "lineaInicial": 1081,
+      "tituloInicial": "No exponer secretos ni contenido en historial o diagnóstico",
+      "lineaPosterior": 1315,
+      "tituloPosterior": "No exponer secretos ni contenido en historial o diagnóstico",
+      "cambioPasosOFilas": false,
+      "cambioEtiquetas": true
+    }
+  ],
+  "agregados": [
+    {
+      "linea": 35,
+      "titulo": "Conservar la identidad local al cambiar de dirección IP",
+      "etiquetas": [
+        "HU-01",
+        "RF-01"
+      ]
+    },
+    {
+      "linea": 195,
+      "titulo": "Ofrecer conexión manual cuando el destino de un QR válido no responde",
+      "etiquetas": [
+        "HU-03",
+        "RF-23",
+        "FL-07",
+        "AC-15"
+      ]
+    },
+    {
+      "linea": 257,
+      "titulo": "Impedir revocar la confianza durante una operación con ese equipo",
+      "etiquetas": [
+        "HU-11",
+        "RF-07"
+      ]
+    },
+    {
+      "linea": 347,
+      "titulo": "Exigir revisión si una fuente cambia durante la preparación",
+      "etiquetas": [
+        "HU-05",
+        "RF-08",
+        "RF-09",
+        "RN-09",
+        "FL-02",
+        "AC-07"
+      ]
+    },
+    {
+      "linea": 492,
+      "titulo": "Procesar por streams un archivo sintético de <tamaño> MiB",
+      "etiquetas": [
+        "RF-12",
+        "RNF-04",
+        "AC-11"
+      ]
+    },
+    {
+      "linea": 545,
+      "titulo": "Impedir confirmar contenido alterado durante la transmisión",
+      "etiquetas": [
+        "RF-12",
+        "RF-15",
+        "RF-17",
+        "RN-09",
+        "RN-13",
+        "FL-05",
+        "AC-07"
+      ]
+    },
+    {
+      "linea": 596,
+      "titulo": "Detener el avance si se pierde la confirmación del primer archivo",
+      "etiquetas": [
+        "HU-08",
+        "RF-12",
+        "RF-16",
+        "RF-18",
+        "RN-10",
+        "RN-18",
+        "FL-05"
+      ]
+    },
+    {
+      "linea": 605,
+      "titulo": "Mantener no confirmado el lote si no se puede aclarar su primera confirmación",
+      "etiquetas": [
+        "HU-09",
+        "RF-16",
+        "RF-17",
+        "RF-18",
+        "RF-19",
+        "RN-10",
+        "RN-18",
+        "FL-05"
+      ]
+    },
+    {
+      "linea": 635,
+      "titulo": "Autorizar y completar un lote de dos archivos vacíos",
+      "etiquetas": [
+        "HU-08",
+        "RF-10",
+        "RF-11",
+        "RF-12",
+        "RF-13",
+        "RF-15",
+        "RF-16",
+        "RN-07",
+        "AC-14"
+      ]
+    },
+    {
+      "linea": 675,
+      "titulo": "Mostrar métricas de una transferencia con bytes y tiempos conocidos",
+      "etiquetas": [
+        "HU-12",
+        "RF-18",
+        "RF-22",
+        "AC-09"
+      ]
+    },
+    {
+      "linea": 684,
+      "titulo": "Reajustar el progreso al prefijo validado por el receptor",
+      "etiquetas": [
+        "HU-07",
+        "RF-13",
+        "RF-26",
+        "RF-27",
+        "RN-15",
+        "FL-08"
+      ]
+    },
+    {
+      "linea": 713,
+      "titulo": "Esperar el turno sin conexión, permiso ni plazos de solicitud",
+      "etiquetas": [
+        "HU-05",
+        "RF-09",
+        "RF-24",
+        "RNF-06",
+        "FL-06"
+      ]
+    },
+    {
+      "linea": 724,
+      "titulo": "Revalidar disponibilidad si el receptor se desconecta durante la espera",
+      "etiquetas": [
+        "HU-05",
+        "RF-09",
+        "RF-17",
+        "RF-24",
+        "FL-06"
+      ]
+    },
+    {
+      "linea": 732,
+      "titulo": "Bloquear la solicitud si el destino cambia de identidad mientras el lote espera",
+      "etiquetas": [
+        "HU-04",
+        "RF-06",
+        "RF-07",
+        "RF-09",
+        "RF-24",
+        "RNF-07",
+        "FL-06"
+      ]
+    },
+    {
+      "linea": 834,
+      "titulo": "Reconciliar el estado cuando se pierde la notificación de pausa del <extremo>",
+      "etiquetas": [
+        "HU-07",
+        "RF-25",
+        "RF-27",
+        "RN-10",
+        "FL-04"
+      ]
+    },
+    {
+      "linea": 872,
+      "titulo": "Recuperar un bloque persistido antes del cierre que impidió comunicar su confirmación",
+      "etiquetas": [
+        "HU-13",
+        "RF-12",
+        "RF-26",
+        "RF-27",
+        "RN-15",
+        "RNF-10",
+        "RNF-14",
+        "FL-08",
+        "AC-19"
+      ]
+    },
+    {
+      "linea": 942,
+      "titulo": "Completar el mismo lote al volver a seleccionar una fuente idéntica",
+      "etiquetas": [
+        "HU-13",
+        "RF-15",
+        "RF-26",
+        "RF-27",
+        "RN-17",
+        "FL-08",
+        "AC-19"
+      ]
+    },
+    {
+      "linea": 974,
+      "titulo": "Ofrecer un lote nuevo si la recuperación del original no es posible",
+      "etiquetas": [
+        "HU-09",
+        "RF-11",
+        "RF-17",
+        "RF-26",
+        "RN-03",
+        "RN-17",
+        "FL-08",
+        "AC-20"
+      ]
+    },
+    {
+      "linea": 991,
+      "titulo": "Exigir un consentimiento nuevo antes de transmitir en una continuación",
+      "etiquetas": [
+        "HU-07",
+        "RF-11",
+        "RF-26",
+        "RN-03",
+        "RN-17",
+        "FL-08",
+        "AC-17"
+      ]
+    },
+    {
+      "linea": 1025,
+      "titulo": "Reconciliar la última confirmación persistida sin reenviar contenido",
+      "etiquetas": [
+        "HU-09",
+        "RF-16",
+        "RF-18",
+        "RF-26",
+        "RN-18",
+        "FL-05",
+        "FL-08",
+        "AC-12"
+      ]
+    },
+    {
+      "linea": 1051,
+      "titulo": "Incorporar una continuación al final de FIFO con su vencimiento original",
+      "etiquetas": [
+        "HU-05",
+        "HU-07",
+        "RF-24",
+        "RF-26",
+        "RF-27",
+        "RN-04",
+        "RN-16",
+        "FL-06",
+        "FL-08",
+        "AC-22"
+      ]
+    },
+    {
+      "linea": 1109,
+      "titulo": "Detener la validación de una continuación sin <recurso>",
+      "etiquetas": [
+        "HU-09",
+        "RF-17",
+        "RF-26",
+        "RF-27",
+        "RNF-03",
+        "FL-08",
+        "AC-22"
+      ]
+    },
+    {
+      "linea": 1124,
+      "titulo": "Detener una recepción sin recuperación válida por <causa>",
+      "etiquetas": [
+        "RF-17",
+        "RF-27",
+        "RN-08",
+        "RN-13",
+        "RNF-03",
+        "AC-22"
+      ]
+    },
+    {
+      "linea": 1241,
+      "titulo": "Invalidar el archivo pendiente cuando la cancelación se confirma primero",
+      "etiquetas": [
+        "RF-14",
+        "RF-16",
+        "RN-07",
+        "RN-13",
+        "RN-17",
+        "AC-06",
+        "AC-14"
+      ]
+    }
+  ]
+}

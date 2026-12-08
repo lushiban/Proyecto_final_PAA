@@ -1,0 +1,11 @@
+# Resultado de la corrección documental de seguridad
+
+**Seguridad v0.3 candidata.** Se incorporaron las ocho autorizaciones adicionales y se conservaron SEC-D01–09, 13 ADR, 18 endpoints, 31 CT y 102 IDs normativos. Se ajustaron la SDD a v1.3, la arquitectura a v1.2 y la API a v1.1 candidata sin cambiar la versión de red. La única decisión humana de protocolo imprescindible para promover es autorizar la señal autenticada que distingue P de T en el socket efectivo. ADR-06 permanece abierto técnicamente.
+
+- [Auditoría original de 238 líneas](auditoria-v0.2.md), [decisiones](decisiones-humanas.md), [matriz de los 16 hallazgos](matriz-cierre.md) y [decisión pendiente](decisiones-pendientes.md).
+- [Perfil X.509](perfil-x509.md), [pairing](matriz-pairing.md), [18 endpoints](matriz-autorizacion.md), [TH/ST](matriz-th-st.md), [trazabilidad](matriz-trazabilidad.md) y [spikes ADR-06](spikes-adr06.md).
+- [Cambios normativos anteriores y nuevos](cambios-sdd-v1.3.md), [BDD v1.3](../bdd/revision-v1.3-seguridad.md), [arquitectura sincronizada](../arquitectura/sincronizacion-v1.2-seguridad.md) y [API candidata](../api/sincronizacion-v1.1-seguridad.md).
+
+Gherkin 43.0.0 y Messages 35.0.0 compilaron 140 definiciones, 269 casos y 175 filas. Se preservaron los 252 casos anteriores. Mermaid 11.16.0 aceptó 2 diagramas de seguridad, 3 de API y 8 de arquitectura. Rechazó el control negativo. Se reprodujo el vector de 550 B y digest histórico, con vectores manual/QR de 578/847 B. El ejemplo compacto de oferta de pairing de ancho máximo admite 723 B y el transcript 851 B. Ambos quedan bajo los 16 KiB del contrato. Se verificaron las estructuras de los 17 JSON y el QR de API, y los mensajes adicionales de pairing mediante fixtures. [Resultados, integridad y hashes](resultado-validacion-v0.3.json) · [Reproducción](reproduccion.md).
+
+Archivos de diseño editados: seguridad, API, arquitectura, SDD, BDD y una entrada de bitácora. Los mecanismos TLS, permisos efectivos, rendimiento y release son resultados pendientes. Se recomienda posteriormente revisar dos commits: `docs: align LocalDrop security candidate with normative contracts` y `docs: record security audit remediation evidence`. No se hizo ninguna operación de escritura de Git.

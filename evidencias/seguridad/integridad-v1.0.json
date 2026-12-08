@@ -1,0 +1,159 @@
+{
+  "git": {
+    "before": {
+      "branch": "planificacion_de_proyecto",
+      "head": "687411afd95a6419bf50011c4e14a16d3791d9e4",
+      "status": "## planificacion_de_proyecto...origin/planificacion_de_proyecto\n M AGENTS.md\n M docs/api.md\n M docs/arquitectura.md\n M docs/bitacora_ia.md\n M docs/investigacion.md\n M docs/mcp.md\n M docs/propuesta.md\n M docs/seguridad.md\n M spec/escenarios.feature\n M spec/spec.md\n?? .agents/\n?? .codex-attachments/\n?? docs/agent_skill.md\n?? evidencias/api/\n?? evidencias/arquitectura/\n?? evidencias/bdd/\n?? evidencias/seguridad/\n?? spec/plan.md\n?? spec/tasks.md",
+      "indexSha256": "969f00861b3437c9187080ba591b7e62888b8606552c94c06a4f285ee0beb307",
+      "staged": ""
+    },
+    "after": {
+      "branch": "planificacion_de_proyecto",
+      "head": "687411afd95a6419bf50011c4e14a16d3791d9e4",
+      "status": "## planificacion_de_proyecto...origin/planificacion_de_proyecto\n M AGENTS.md\n M docs/api.md\n M docs/arquitectura.md\n M docs/bitacora_ia.md\n M docs/investigacion.md\n M docs/mcp.md\n M docs/propuesta.md\n M docs/seguridad.md\n M spec/escenarios.feature\n M spec/spec.md\n?? .agents/\n?? .codex-attachments/\n?? docs/agent_skill.md\n?? evidencias/api/\n?? evidencias/arquitectura/\n?? evidencias/bdd/\n?? evidencias/seguridad/\n?? spec/plan.md\n?? spec/tasks.md",
+      "indexSha256": "969f00861b3437c9187080ba591b7e62888b8606552c94c06a4f285ee0beb307",
+      "staged": "",
+      "worktreeDiffCheck": "OK",
+      "stagedDiffCheck": "OK"
+    }
+  },
+  "fileHashes": {
+    "docs/api.md": {
+      "before": "bf82aeab5dbf90505ae4d5df8793f947221e6d519dc3090ffdaa5abb045cd00e",
+      "after": "85c91e5e803ea7be0218de18a063f2903fc11e62d2050ab04021e37cbc976cb5"
+    },
+    "docs/arquitectura.md": {
+      "before": "1e081da9b56b24ced190d49028d0e820d4a113700ed15b74d5e3d822b974e751",
+      "after": "c9d3689e40322f23715530ab64660bc8495d482688830efbf08bd73e7077a938"
+    },
+    "docs/seguridad.md": {
+      "before": "59424f76b4dc5e51d0233de46601e3e5bee23b04e1faef310f5c98f1a9d28ca6",
+      "after": "b50c3d1061dd7b0664cd476a20a669c58b3a7aa306d21d789223a7eeae5ebcd1"
+    },
+    "docs/bitacora_ia.md": {
+      "before": "219bb805384d0cfffc8c44b097216e7c6ff5f82669ac4216cfdeeed6ea098f1a",
+      "after": "0e51aca3b655bba24ddcddcee5e3c4fff1cf61255a16094d65e805fb3f3bb9dc"
+    },
+    "spec/escenarios.feature": {
+      "before": "a6192e82bde082e5d293813badebe03d6a072244f2918d5482baff2be501f41a",
+      "after": "29eaac1a34b1e53dec05b325e485628c2be08647f1584b37b09ccd2b5813475d"
+    }
+  },
+  "protectedFiles": {
+    "count": 85,
+    "changes": [],
+    "sha256": {
+      "AGENTS.md": "2d98419564bc8beae96e83cfb07dfb65f67a0baa0a933843ab4f87b1ecf5a756",
+      "docs/investigacion.md": "0a140e5b4684797f10026a4cd808479e8824829fe1096358b8fa4d783751bb58",
+      "docs/mcp.md": "0e8ed3c1f0286ab84e353880e0c3b4f5bb5d041d0773cbb0c5861b513a2f21b1",
+      "docs/propuesta.md": "05cf47fbc206da496ebce6268ba1c5df8d77638ea21d0a42b6fe7b3386d7404b",
+      "docs/agent_skill.md": "a2455fedbcb879498a3e5d9fbbccddace76545b5c2f9a80647d03ed75c25dc91",
+      "spec/spec.md": "ead4b45c13634a11f9eef44269927310b7d5bfe2adb4132ea29ed99923caa1a9",
+      "spec/plan.md": "4b54a8f07f8d89968764be40497666fb5c7463a04ff50e2a45936e2756366434",
+      "spec/tasks.md": "6798bb465a41df4737b64b7e8bb958b7544769b71dfaf564e2811a23f12767e5",
+      "Aplicacion/local_drop/pubspec.yaml": "a9b7f147667c0968cace918f2edeae9f8ec452f60d896bbdd9df437b7c5e1b6f",
+      "Aplicacion/local_drop/pubspec.lock": "d59c0e4efe7ed6ec9e87d8b8a6702dd4774de80caf3e77c2b090ed178cf5f861",
+      "evidencias/api/auditoria-v0.3.md": "776984b8e684a03eaba152bc54e1e86f1b78757c86b92344ce414f5d7ecf63b8",
+      "evidencias/api/calculos-limites.md": "8777468edc59b0ff64d2c3e2f246f4ebd1ed760ee689c2068ad08ed97f73d219",
+      "evidencias/api/cambios-sdd-v1.2.md": "dbe3e5529b7ee28a6e0dcdbeca127574e0797ed6fa0eb6d2826abc7607ed7866",
+      "evidencias/api/cierre-v1.0.md": "86edf4ce5cdc48c2cc23f851b10cde54bda125b5ea9a1d812f4c071abf52c247",
+      "evidencias/api/decisiones-humanas.md": "f5ad347d701c963baf66511438d655ca22b419cae67191185457d48835ed8fb6",
+      "evidencias/api/decisiones-pendientes.md": "177b7714f99a500f286734b43df2c91200f7689320f54caa85b63f643a3e8190",
+      "evidencias/api/estado-inicial.json": "17aaba51e6b24a62a4cb0576c41835fa2571b8ac6620c5df952f934cc9193ec5",
+      "evidencias/api/linea-base-comparacion.json": "99c65136ff09e582a612eff52bf31d1c8c7c9936ebd36c1b3c106e00acef4b73",
+      "evidencias/api/matriz-cierre.md": "92c71f0e35ff2a49d3c64323a574ca2edde550df5946c72ac6fd704383e6895a",
+      "evidencias/api/matriz-endpoints.md": "6683a6842cb6d2f8cbc5e35c96f11efceb768cfcf52eb4d793e0f287f9d66b4b",
+      "evidencias/api/matriz-trazabilidad.md": "94886426e2477b149e7506b70484968eb56272dbf95326b0eb07fd6ec4eab4c6",
+      "evidencias/api/reproduccion.md": "190a838805d522372b1994981917cb525b26ee3117dfdd8322a0fecde3a158c8",
+      "evidencias/api/resultado-validacion-v0.4.json": "56c5d4c2110b594773b35d952a39e13b95583da90de98c6c02015895bde1380e",
+      "evidencias/api/sincronizacion-v1.1-seguridad.md": "3494beafc7ab762882e28c7ce3b625d0719109a720ef83e11a168fff0bc12635",
+      "evidencias/api/trazabilidad-ct.md": "8e17231c1c783a57e0bd24e2577e8612c2ac50df8da512e2eae5a4b88a58c90e",
+      "evidencias/api/validar-api.cjs": "0ca5158abc6b20db0a402623b40b77a53ddec8154ed725f8d63d2865dc1be451",
+      "evidencias/api/validar-mermaid.mjs": "a30de359569f1826e986faba5b5898944569ddba23d57a267dbcc24d1feabf3f",
+      "evidencias/api/verificar-trazabilidad.cjs": "1a2cdb155a4ee20e241bf9b216fe085d62b70f0f1d702405ef208c13ed80ff36",
+      "evidencias/arquitectura/arq-07-cierre-v0.5.md": "18d757b67536d2855aa6acede90818baf6082df85e07af92f688ce42b9c1577c",
+      "evidencias/arquitectura/arq-07-escenarios-propuestos.feature": "2c77174746fd4448f5c0fdf47a080abf638896952df0ba8b27275ecb92238329",
+      "evidencias/arquitectura/arq-07-propuesta-sdd.md": "8c1a87047d8167481bd904e93190f55c14d599802a7c17748717ae6ea757740a",
+      "evidencias/arquitectura/auditoria-inicial.md": "bbe8091104d6b3466efd5e9af71eb2a14f63d9776aca116d2a190b7166f93f68",
+      "evidencias/arquitectura/cierre-v1.0.md": "759b462b5407e0370f517cfbdbe45bc8f4d16f73f835df93d3498692f448b60b",
+      "evidencias/arquitectura/cierre-v1.1-api.md": "40ef53abf2d6824a149fe37fb16f50fb29e9cbe5bc519487b4e7d8825995c834",
+      "evidencias/arquitectura/decisiones-pendientes.md": "b30c93a5f581473b0112db59229ad387c96fc9cb6a06a91988638fd9b38bc1d3",
+      "evidencias/arquitectura/informe-posterior.md": "e7c4672870298ef181ebf660c929fc4d2768259dfac3ac2f833bee4842b5ad89",
+      "evidencias/arquitectura/matriz-cierre.md": "906b0748dc52ac88cf999be0ce393c65a0f7500dffb330e221d955e53ce9ba82",
+      "evidencias/arquitectura/matriz-trazabilidad-v1.0.md": "40aee7ea077c9fc6c13296a48a13efbe7aa8e19af50b7bc46994ae5e6e64be42",
+      "evidencias/arquitectura/matriz-trazabilidad-v1.1.md": "ac10012c959b74ec88eebd82322250a18da1236eb621278d51e42ef0b216a4fd",
+      "evidencias/arquitectura/matriz-trazabilidad-v1.2.md": "3e82fa6beeea9f8e2015a812bcb77bfeba4aaf57c86da7b4edf1a74b2201e4d5",
+      "evidencias/arquitectura/matriz-trazabilidad.md": "54d91b5542eb91c30851d1befe0bb2409f5d2c9c64f19f263d3cfd3a4871c73b",
+      "evidencias/arquitectura/reproduccion.md": "28b41cbaa70f52c966f81debac069a2305970d9e423ffb913bb51af05e71b8b9",
+      "evidencias/arquitectura/resultado-validacion-v0.5.json": "19b2ee938d93d7fd5ff653eea9101ee655ee96fc3de7a61fad20df10ccaf6d72",
+      "evidencias/arquitectura/resultado-validacion-v1.0.json": "077e785dfd85c7ed166b66716acd9b811455fc379802683932f6bfb7a2a729e9",
+      "evidencias/arquitectura/resultado-validacion.json": "3a16a77464d20d09bbc040aca00638d7f541dd0c8187b2c91343de41d898ed93",
+      "evidencias/arquitectura/sincronizacion-v1.2-seguridad.md": "699c5f6dec8a9db7c8d26e6386fe7aa98a8c9f0c186cb3fd6f5ae65326378938",
+      "evidencias/arquitectura/validar-arquitectura.mjs": "8b23252a515368ed2609c51bef9d13abee92c060f27d3115afbdb21f1438d253",
+      "evidencias/bdd/auditoria-inicial.md": "ee0c96af3bc16231cdf4a545b0947d9558c2cb234b122ee6506dbf69c6d6d2ad",
+      "evidencias/bdd/auditoria-posterior.md": "63b45f943fac140fc1208e2dba1d12500f0caac53c42a6b8ae90116ecd314528",
+      "evidencias/bdd/cambios-sdd-v1.1.md": "c874bc463fa6214324b06219af4e7c551dc9a2d2cf822731c2701ba53aacac92",
+      "evidencias/bdd/estadisticas-comparativas.md": "edade01330762d69b61bb361ba6d33cb62724074f97c339fbda60c8824bec979",
+      "evidencias/bdd/inventario-cambios.json": "3b09b097c041987ea059e6ac45e2b307c12e49a1e185cd7d907234d04487d8ef",
+      "evidencias/bdd/matriz-cierre.md": "aecf3b6e745341cd93dc2c2afe686ca70891a23ee2fba68f291b6e7878877b6b",
+      "evidencias/bdd/matriz-trazabilidad-v1.1.json": "8c6169466c806479c277c625777bbfe934d3c7c49f9c6da1fd5e11d308085341",
+      "evidencias/bdd/matriz-trazabilidad-v1.2.json": "07071b465689676c3ea08ef8ff781b56b796ddc26bc17c8395ac7673623ff7bf",
+      "evidencias/bdd/matriz-trazabilidad-v1.3.json": "7f13e1eddd82b66a564781af77f113cf7476b648824340c274b64f0f376676fc",
+      "evidencias/bdd/matriz-trazabilidad.json": "9e9734ced89ebd48ef9fefac43962ef7d699ec22a142010e3487eba926754684",
+      "evidencias/bdd/parser-inicial.json": "ade85b67f4d402665d49297349f53972c0bf6a08eeaf9b638d1b496cf7f1fb03",
+      "evidencias/bdd/parser-posterior.json": "012f995ab9770088cea84f96953bc78b0159277cb5953465febad56d20b16a80",
+      "evidencias/bdd/parser-v1.1.json": "f838dc736b618414e28d59efc7d9b2d6eb77cb88e919c7b394458de5b0f50b53",
+      "evidencias/bdd/parser-v1.2.json": "f9690124386e74d97caaf1d347ce0cd38f056fe292e23b97c217ee71d6fa6f2e",
+      "evidencias/bdd/parser-v1.3.json": "d5d00b74cda6bb917d3b456fa14beeab4fe6855ea4e05aaf88513e6799e6af34",
+      "evidencias/bdd/reproduccion.md": "4db645956f4aa8395c529008567b0b7f049309be52eca89af90f734acfa17a3d",
+      "evidencias/bdd/revision-v1.1.md": "ba60694e9342c192566fe76cdaa361bdb5dc25af17f8fad8f6e4eb275781fdd7",
+      "evidencias/bdd/revision-v1.2.md": "9d5563abefe254298fc13e34ce45d8d04f8a9f819330f39ec16e726fca56a623",
+      "evidencias/bdd/revision-v1.3-seguridad.md": "3a21e37dab857a02df3592e94a54d5fba6a7a4f6545ab7001f73856a6696b7c1",
+      "evidencias/bdd/validar-gherkin.cjs": "1c325f3cd36b139df10851f6896162580a3d7bfbc793bcf58451bc57759ae1bc",
+      "evidencias/seguridad/auditoria-v0.2.md": "4c45972361e7a03d5f6489ab64baa44a28b119c298397902855c30a701f6a4a3",
+      "evidencias/seguridad/cambios-sdd-v1.3.md": "36086901a23bb58db5b56c8ed79b229446ea3afee6308c760c3629e42c3f7e0e",
+      "evidencias/seguridad/decisiones-humanas.md": "faca06a554146d4acd5aadd3d23fd886564e04a8bfdaeecaaa1acbfe2c3d0ff4",
+      "evidencias/seguridad/decisiones-pendientes.md": "22da3fb42b1ba32e50792ddd7d000f3adf2af8e9abcf6d11ab03de2f42ec4af9",
+      "evidencias/seguridad/estado-inicial.json": "bd270404550173c33ed75ffde9941bdc7f6c13dc6572d67a7ad7fc058668284a",
+      "evidencias/seguridad/informe-candidata-v0.3.md": "dfd5774613568d410815ce3007b162b984abf0fc79e79053501accbb521a6f79",
+      "evidencias/seguridad/matriz-autorizacion.md": "063f6d9472e9ccb1d999a6064c583c6bb437c43d57b0a21e93b4a5c44b2c0e1e",
+      "evidencias/seguridad/matriz-cierre.md": "6d1ea281423e40e264ad0bcafb1f83e2803e67d081ef2b4d2f02420bd044d43c",
+      "evidencias/seguridad/matriz-pairing.md": "12712b9e551044c76fd9eb1cf2b90434d810ae72d57f1417fa81ecbf900797d9",
+      "evidencias/seguridad/matriz-th-st.md": "de3afeaa63facbd400d39f3dca3c8b6a9e0171c5f37973cad9167402bcdbe409",
+      "evidencias/seguridad/matriz-trazabilidad.md": "aa8f509f9139609f632b024576ae9052577a545e4ec2911580e509422b4b95a9",
+      "evidencias/seguridad/perfil-x509.md": "8c69723074cf92d82af4e11d65854a075a3bc0687455b1f7cf7047804a827bbb",
+      "evidencias/seguridad/reproduccion.md": "ec1a49efee7da95c88fa213ddd39d17b4bc33dc52c33c0612b8522309e61c8a8",
+      "evidencias/seguridad/resultado-validacion-v0.3.json": "9495135f63b859cf474e3b76a1e6e39f49ed68c0768fb4a48134a893197dc495",
+      "evidencias/seguridad/spikes-adr06.md": "bac8acb08cfe09eb03f981da79700882323c39a0680e2ec469d405ffaa029608",
+      "evidencias/seguridad/transcript-fixtures.json": "5595f6cba75489b6dd9382b52122d817afc8a65311ce9a48bc96f994ffebc048",
+      "evidencias/seguridad/validar-transcript.cjs": "726e751e7470d874365ce6cc34892adcd08856e29e08ea47a2746b86609f8df0",
+      ".agents/skills/localdrop-protocol-verification/SKILL.md": "9ee3da09de88664ae6893f6ce05c3bcbeafe73e1320bcff3c17f59636fe50901"
+    }
+  },
+  "appendOnly": {
+    "docs/bitacora_ia.md": {
+      "exactPrefix": true,
+      "originalBytes": 65665,
+      "appendedBytes": 2038
+    },
+    "spec/escenarios.feature": {
+      "exactPrefix": true,
+      "originalBytes": 93171,
+      "appendedBytes": 1509
+    }
+  },
+  "newEvidenceSha256": {
+    "evidencias/api/matriz-endpoints-v1.1.md": "c9b84787877484df3446a66060c711e5fdf954c962e78be29a0823173dfc2e30",
+    "evidencias/seguridad/ratificacion-alpn.md": "a63150ccc126d3daaee6667e0495a83029178af0b913ce643f7fc99ad160f71c",
+    "evidencias/seguridad/trazabilidad-gate-t.md": "7bd8f8622eac602927bf236b7b1ca30dccacebc1a6c167a225957ee0e4c44504",
+    "evidencias/seguridad/matriz-autorizacion-v1.0.md": "bcd6a89c3c3e617b5dab47ae831c806fa4805ae5bc6d2160fae2d249feb07692",
+    "evidencias/seguridad/matriz-cierre-v1.0.md": "8c01e994f984028a471b68028e65898e53d51c374a6b611f9e0d4f58a1b492f4",
+    "evidencias/seguridad/spikes-adr06-v1.0.md": "a983407ffd77303adfdfee46f2f0d35441a784d4cc3b6d9b018099ffe6801300",
+    "evidencias/seguridad/resultado-validacion-v1.0.json": "9818561ec7dff2c008347cf6e3271d30d3a2cab6457eedab4f6da73c63892d38",
+    "evidencias/seguridad/seguridad-v0.3.md": "59424f76b4dc5e51d0233de46601e3e5bee23b04e1faef310f5c98f1a9d28ca6",
+    "evidencias/seguridad/validar-gate-t.cjs": "74e979fed5b81b7e0fc1f420f628d7d5b0d3faa6be2b68b949887e10cc1927de",
+    "evidencias/seguridad/informe-cierre-v1.0.md": "221c98a28700321ee1a7dd14674537489c9404dda0eb303255c7be67f0e58b30"
+  },
+  "archivedSecurityCandidateExact": true,
+  "focalRelativeLinksChecked": 34
+}

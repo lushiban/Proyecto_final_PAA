@@ -1,0 +1,308 @@
+{
+  "ok": true,
+  "nodeVersion": "v24.20.0",
+  "hashes": {
+    "architecture": {
+      "file": "docs/arquitectura.md",
+      "sha256": "41acbfd500c9dccc846280badec7e1bc5bb203924b4b89226e3b20a4db4840f3"
+    },
+    "sdd": {
+      "file": "spec/spec.md",
+      "sha256": "17c59b2a3cd81f067cfc27f2d6e77e7997e1e9033c41ca17b262aaa2b6b9446d"
+    },
+    "bdd": {
+      "file": "spec/escenarios.feature",
+      "sha256": "55c74a9c05fec0cc31c92abb20f7c3e4b170943a57479e47dcaefb0079c55cf3"
+    }
+  },
+  "mermaid": {
+    "mermaidVersion": "11.16.0",
+    "jsdomVersion": "26.1.0",
+    "diagrams": [
+      {
+        "start": 59,
+        "end": 68,
+        "type": "flowchart-v2",
+        "valid": true
+      },
+      {
+        "start": 87,
+        "end": 102,
+        "type": "flowchart-v2",
+        "valid": true
+      },
+      {
+        "start": 136,
+        "end": 154,
+        "type": "flowchart-v2",
+        "valid": true
+      },
+      {
+        "start": 199,
+        "end": 212,
+        "type": "flowchart-v2",
+        "valid": true
+      },
+      {
+        "start": 309,
+        "end": 336,
+        "type": "sequence",
+        "valid": true
+      },
+      {
+        "start": 372,
+        "end": 415,
+        "type": "stateDiagram",
+        "valid": true
+      },
+      {
+        "start": 423,
+        "end": 448,
+        "type": "sequence",
+        "valid": true
+      },
+      {
+        "start": 464,
+        "end": 529,
+        "type": "er",
+        "valid": true
+      }
+    ],
+    "negativeControl": {
+      "rejected": true,
+      "message": "Parse error on line 3:"
+    }
+  },
+  "traceability": {
+    "normativeIds": 102,
+    "groups": {
+      "HU": {
+        "total": 13,
+        "tagged": 13,
+        "withoutBdd": []
+      },
+      "RF": {
+        "total": 27,
+        "tagged": 27,
+        "withoutBdd": []
+      },
+      "RNF": {
+        "total": 14,
+        "tagged": 12,
+        "withoutBdd": [
+          "RNF-11",
+          "RNF-12"
+        ]
+      },
+      "RN": {
+        "total": 18,
+        "tagged": 18,
+        "withoutBdd": []
+      },
+      "FL": {
+        "total": 8,
+        "tagged": 8,
+        "withoutBdd": []
+      },
+      "AC": {
+        "total": 22,
+        "tagged": 22,
+        "withoutBdd": []
+      }
+    },
+    "rules": 15,
+    "definitions": 121,
+    "scenarios": 86,
+    "outlines": 35,
+    "exampleTables": 35,
+    "exampleRows": 130,
+    "concreteCases": 216,
+    "uniqueTitles": 216,
+    "differencesWithArchivedMatrix": [],
+    "differencesWithArchitectureMatrix": [],
+    "concordanceWithArchivedCucumber": {
+      "sdd": true,
+      "bdd": true,
+      "rules": true,
+      "definitions": true,
+      "concreteCases": true
+    },
+    "archivedCucumber": {
+      "node": "v24.20.0",
+      "gherkin": "43.0.0",
+      "messages": "35.0.0"
+    }
+  },
+  "calculations": {
+    "fileLimit": 524288000,
+    "batchLimit": 1073741824,
+    "maxFilesPerBatch": 10,
+    "alternatives": [
+      {
+        "mib": 1,
+        "blockBytes": 1048576,
+        "fileBlocks": 500,
+        "batchBlocks": 1033,
+        "attainable": true,
+        "exampleSizes": [
+          524287991,
+          523239425,
+          26214401,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "fileBlockCounts": [
+          500,
+          500,
+          26,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "fileBlockHashBytes": 16000,
+        "batchBlockHashBytes": 33056,
+        "batchWithFileHashesBytes": 33376,
+        "batchWithFileHashesHexBytes": 66752
+      },
+      {
+        "mib": 2,
+        "blockBytes": 2097152,
+        "fileBlocks": 250,
+        "batchBlocks": 521,
+        "attainable": true,
+        "exampleSizes": [
+          524287991,
+          522190849,
+          27262977,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "fileBlockCounts": [
+          250,
+          250,
+          14,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "fileBlockHashBytes": 8000,
+        "batchBlockHashBytes": 16672,
+        "batchWithFileHashesBytes": 16992,
+        "batchWithFileHashesHexBytes": 33984
+      },
+      {
+        "mib": 4,
+        "blockBytes": 4194304,
+        "fileBlocks": 125,
+        "batchBlocks": 265,
+        "attainable": true,
+        "exampleSizes": [
+          524287991,
+          520093697,
+          29360129,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "fileBlockCounts": [
+          125,
+          125,
+          8,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "fileBlockHashBytes": 4000,
+        "batchBlockHashBytes": 8480,
+        "batchWithFileHashesBytes": 8800,
+        "batchWithFileHashesHexBytes": 17600
+      }
+    ],
+    "sizeFixtures": [
+      {
+        "size": 0,
+        "blocks": 0,
+        "finalOffset": 0,
+        "finalLength": 0
+      },
+      {
+        "size": 1,
+        "blocks": 1,
+        "finalOffset": 0,
+        "finalLength": 1
+      },
+      {
+        "size": 2097151,
+        "blocks": 1,
+        "finalOffset": 0,
+        "finalLength": 2097151
+      },
+      {
+        "size": 2097152,
+        "blocks": 1,
+        "finalOffset": 0,
+        "finalLength": 2097152
+      },
+      {
+        "size": 2097153,
+        "blocks": 2,
+        "finalOffset": 2097152,
+        "finalLength": 1
+      },
+      {
+        "size": 524288000,
+        "blocks": 250,
+        "finalOffset": 522190848,
+        "finalLength": 2097152
+      }
+    ],
+    "recovery": {
+      "offset": 367001600,
+      "blocks": 175,
+      "blocksRemaining": 75
+    },
+    "progressPercent": 25,
+    "measuredFixtureBytesPerSecond": 262144
+  },
+  "adr": [
+    "ADR-01",
+    "ADR-02",
+    "ADR-03",
+    "ADR-04",
+    "ADR-05",
+    "ADR-06",
+    "ADR-07",
+    "ADR-08",
+    "ADR-09",
+    "ADR-10",
+    "ADR-11",
+    "ADR-12",
+    "ADR-13"
+  ]
+}

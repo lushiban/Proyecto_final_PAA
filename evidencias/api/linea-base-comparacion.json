@@ -1,0 +1,1890 @@
+{
+  "sources": {
+    "sdd": "4757c700ed23da1372168adf79a62206c5d440e49fb5e2397a40c54357bd6c14",
+    "bdd": "8f2394149c9a1555422db39f8c39d4b8f7f23c1079075fab2c014ccb0e276da0",
+    "architecture": "9ba021a3fc387c7bd103b98a0c1e57633aba489136cc11426eaf23fc10e8ceac"
+  },
+  "definitions": [
+    [
+      "Crear y conservar una identidad de instalación",
+      "8a20e75a944f45f2c53e268613f768075bb0af2dae10eb0ba0500431763cf45c"
+    ],
+    [
+      "Conservar la identidad local al cambiar de dirección IP",
+      "03134de52e35de0d77222e953639dad57022daec19a439d0c970a478b03f61b6"
+    ],
+    [
+      "Desactivar la visibilidad",
+      "6ddbb9b8f4eb30373d8a10275a3e2dd17066273390f0bac72f357fb48761cb19"
+    ],
+    [
+      "Desactivar visibilidad durante una transferencia activa",
+      "e1e295f14f4fb29ac47ac26b2e6ecf256037da1d6b4f9b8327e6e13f525ee6b8"
+    ],
+    [
+      "Conservar preferencias de recepción y gestionar un destino inaccesible",
+      "533f43c490102e9faeab918e9d0fe1c50dd039ca60a6fe9f276de60733a86fc5"
+    ],
+    [
+      "Descubrir un equipo visible sin duplicados",
+      "eb018c996743862552efd85eccc1758ef644215434c84f84bbb6f2a37bd722cb"
+    ],
+    [
+      "Distinguir equipos con el mismo nombre",
+      "8530f5e578c24f7db23253d36d0fb66c0267341acce5e1f13140983cd533931f"
+    ],
+    [
+      "Expirar la disponibilidad de un equipo",
+      "2800bc43f5449d05dd8ab9a9ee1b9e8dd07349a146d7247b7a884b3264bb41f1"
+    ],
+    [
+      "Conectar manualmente a un equipo compatible",
+      "d7d5675dd99e659e72f8b72f9b9bb0fa24abb38a6cc4bfdb9c5ed1002540678a"
+    ],
+    [
+      "Rechazar datos de conexión inválidos — <direccion> / <puerto>",
+      "dbb28aa5620f3a80a64cccf89e81146a638891ba629ca92191ee086507923157"
+    ],
+    [
+      "Informar de un destino no utilizable — <condicion>",
+      "45ee2fc47d5456540437358904544e8f609bbbb3e800d8c88e7d3bbc6f797dd4"
+    ],
+    [
+      "Mostrar alternativas cuando no hay equipos descubiertos",
+      "53c37d677b77b8bd4871fdea93b9a3ebb34e20e2a93c6b5fa701cc2a521b3302"
+    ],
+    [
+      "Generar y leer un QR vigente en las plataformas objetivo — <emisorQR> / <lectorQR> / <metodo>",
+      "a29f5fa98ba61ef44f4fbbdd9460bc849df67a1904f25065e85e0d6d2511c85a"
+    ],
+    [
+      "Rechazar un QR a los <edad> segundos aunque el lector lo considere válido",
+      "86bbbe8e4a775a6314d58a8c1ae401a9b44bc9d3c95b2b76c5a80597cf8be943"
+    ],
+    [
+      "Rechazar un QR inadecuado — <condicion>",
+      "dde6d6eef8b6b707f46ad306691783a702d03b8d066d081cc7ef43918c5f1250"
+    ],
+    [
+      "Bloquear un QR con huella discrepante",
+      "76e5c95f4a1311853a17cab8ab62d081827d48cc2d8dbb74dc81ef0003dcdfd2"
+    ],
+    [
+      "Ofrecer conexión manual cuando el destino de un QR válido no responde",
+      "d38fffdf5e5d3e0389ddfa41d8e819ebc8a80069ed79a6727ddd6b40837ea9de"
+    ],
+    [
+      "Conectar sin depender de una cámara — <condicion>",
+      "162530cddcb18ccc8743238b24dcfa879e1c1fce00b04d96091e93f7a7d17fea"
+    ],
+    [
+      "Emparejar bilateralmente dos equipos",
+      "587bb4fda261dae287f3b2aa8a84935a4b5dd561d10b5b9a17cbdf0ede36d5a3"
+    ],
+    [
+      "Impedir intercambio sensible sin identidad verificada — <condicion>",
+      "abe4ff936141452ba5c5d24e60b06db5511e8b2838b8e8337012f2cd452377bd"
+    ],
+    [
+      "Conservar confianza al cambiar la dirección IP",
+      "8a84414f9af12d9748ad598b7339f5c2e628d60a6033d33acd74fb5656454218"
+    ],
+    [
+      "Revocar la confianza de un equipo sin operación activa con él",
+      "4c595de271887e7e3d5f0825d6c8d438fbf468ba7faaed95cba95c8cdf073c7b"
+    ],
+    [
+      "Impedir revocar la confianza durante una operación con ese equipo",
+      "ebe4b8d978adff8b96d722daf7795113dbd1d5645d5b27c2fa748338c48682a0"
+    ],
+    [
+      "Bloquear nuevas operaciones y recuperación si cambia la identidad",
+      "e5758fae9bc69409d7363088fd6dff119a331592c47a3b29c99f7ba8677497f6"
+    ],
+    [
+      "Seleccionar y revisar varios archivos",
+      "bec716409ce4cb0eb548713664c3b3196354e9ea05db4f32ab1e61d9b73e197f"
+    ],
+    [
+      "Cancelar el selector sin iniciar una operación",
+      "239b4c4be68a6f2d4a6c4198a9c33b71cb0f3c8ecf850b87ed7140d1d88eb6f2"
+    ],
+    [
+      "Validar el límite individual inclusivo — <bytes>",
+      "7709f2c06129c814ba7394e992dd39491f0f17f4ab7742fd5646ecbc623a8c2b"
+    ],
+    [
+      "Validar cantidad y tamaño agregado del lote — <cantidad> / <bytes>",
+      "f4c69d1d34f404a8cba4e7592e2d6378124e38cc28604a4b698f9bf3f739c190"
+    ],
+    [
+      "Rechazar fuentes no admitidas — <fuente>",
+      "ad8f883b809dd1bf5931182ec5381e192d0c4f5f91f0ff02ce74c1b9db1c17f7"
+    ],
+    [
+      "Revalidar fuentes cuando llega el turno del lote — <cambio>",
+      "a35c85ccc5548fdb3cf22aa60ee7046b35246b00f75956d1476538a44c9ce40f"
+    ],
+    [
+      "Exigir revisión si una fuente cambia durante la preparación",
+      "e35f5643e22b9cb23dde72bf213471ea00429e61b47b51ceb9be1b8c177b0146"
+    ],
+    [
+      "Autorizar el manifiesto completo de un lote",
+      "c5659be5d5cc2a49e83c2a100696fbe39f26c7c39a43815e1002e8323a918f74"
+    ],
+    [
+      "Rechazar una solicitud inicial",
+      "a0c5ab077b7f6b7dcbe08e5ffe36b03670bae264e226faa8547c8217b14b380a"
+    ],
+    [
+      "Expirar una solicitud sin respuesta",
+      "e339c1ff498bd2adf84f5334d65f0b5c4e18757e023e11f410261529fa5f2920"
+    ],
+    [
+      "No autorizar un lote que el receptor no puede guardar — <recurso>",
+      "563338703a362a8d0b7bad325ab674f84a586850d95e4e0704f177f26b123f77"
+    ],
+    [
+      "Impedir la reutilización o modificación de una autorización — <accion>",
+      "5c818d38265acab6813ea2f9bec1cf399e7b347c3f675fa0c4e422da6dacd76c"
+    ],
+    [
+      "Perder la conexión antes de la aceptación",
+      "7dacd4fb60ab85e01e5aa7d301d0fddb94793109e4c7ef3fa90e98c50ef16707"
+    ],
+    [
+      "Presentar una solicitud entrante durante la navegación",
+      "266c85fb1920f097d3f6d26393f6671e12fe958a1a80f4dd68674d3aaf117376"
+    ],
+    [
+      "No iniciar contenido con una autorización inicial vencida",
+      "c10dd220489ebee68a3a48edf013a8225946021ab58542f971ec6a2ab875343b"
+    ],
+    [
+      "Completar un lote de archivos entre Android y Windows — <origen> / <destino>",
+      "21f44d5a1f6cd2a19d6bdf0b0ed6215eb7cf6c118a4986fb28901895e8c223ec"
+    ],
+    [
+      "Comprobar interoperabilidad en equipos de la misma plataforma si están disponibles — <plataforma>",
+      "b732d0cc4146f57aa2da67d1f5e8ae0722a80093e2d1754dedc5dec9d0a82b01"
+    ],
+    [
+      "Transferir archivos sin acceso a Internet",
+      "d39dad8c83ad53e9b341c9ee73f7f5918c30e48bb1a242a79e0dede824790591"
+    ],
+    [
+      "Transferir archivos válidos de diferentes tamaños — <bytes>",
+      "bf9bb7361ee588684533b987435a103950dbe5f71ed179b12169dbbb48e37ad4"
+    ],
+    [
+      "Procesar por streams un archivo sintético de <tamaño> MiB",
+      "3a2fc8ac479a9dbfb436825c665dd2041bb1fce0622eedaaa801d32fed9a4e3e"
+    ],
+    [
+      "Transferir lotes válidos en los límites agregados — <cantidad> / <bytes>",
+      "e090a7a8f037553305040f09c714e4fc33818bb6b4e30952b08142120219b259"
+    ],
+    [
+      "No publicar el archivo antes de verificarlo y guardarlo",
+      "937b72e5f47ce396a349a5812cd15fee717f8edbb9f5a485a71cef20ebfdaaa7"
+    ],
+    [
+      "Detener el lote ante un fallo no recuperable en su segundo archivo — <fallo>",
+      "cbfc33cdc877f723176761d7edc5cbbbb51043318977800abb5b6eac1b96ef1e"
+    ],
+    [
+      "Impedir confirmar contenido alterado durante la transmisión",
+      "87f40d34fdb8072f422d482b5ae9942f970262a8a63316a4696f90b611a71c41"
+    ],
+    [
+      "Guardar un archivo sin sobrescribir otro con el mismo nombre",
+      "829dc9267cb626b95af87811fda66b718aa1b48195431cbf87052a33add0206c"
+    ],
+    [
+      "Impedir que el nombre remoto controle la ruta de escritura — <nombre>",
+      "517d10c18b908248492404871e645312db46474117feb9d3f34cc051e9c90ed3"
+    ],
+    [
+      "Recibir un nombre Unicode válido",
+      "455a3cefbd3c011f2f57a928378828ba3a2603074aed763b1f15b42f5ddc9004"
+    ],
+    [
+      "Perder la confirmación final sin contexto que permita reconciliarla",
+      "23f27afdff6274842241f4ac7fbbe3caa68fa6cf77fb1b63ea59569abcca36a7"
+    ],
+    [
+      "Detener el avance si se pierde la confirmación del primer archivo",
+      "a14675ca94ad19457f22d7c231f2c8b7ce53865928c790faba9de52d450dc83e"
+    ],
+    [
+      "Mantener no confirmado el lote si no se puede aclarar su primera confirmación",
+      "8d77b16e1c3581d8611eb2e680af7e026f030c76a6ad9172771da964a8b2add4"
+    ],
+    [
+      "Mostrar progreso global ponderado por bytes",
+      "134698a15926b7ad1d3ee2c3234899adf3e4f2b9127628fe74f70338153a344e"
+    ],
+    [
+      "Mostrar progreso de un lote de archivos vacíos",
+      "31175ab492bc69390079ee16670da4a2d6820c421ffea8c4d52eadeddf2c168c"
+    ],
+    [
+      "Autorizar y completar un lote de dos archivos vacíos",
+      "1662e068c2d3943d59ffb4f576858a8f82b480cb81d10805452af98af1c86e2a"
+    ],
+    [
+      "No mostrar velocidad o tiempo restante ficticios — <estado>",
+      "cb18cb1906497a01df5189b824884ef1ab60db6d5d40099eecbbbd96817aa279"
+    ],
+    [
+      "Consultar diagnóstico sin transferir archivos",
+      "f1dfa3ca6e24a8579123242e345c67b5dcdb2f0ae3a822239cd1800fb8255393"
+    ],
+    [
+      "Distinguir métricas medidas y tiempos de espera",
+      "0337f797d78e368291366560129da200e3c50b88a68ef2665daee79deaba6fb0"
+    ],
+    [
+      "Mostrar métricas de una transferencia con bytes y tiempos conocidos",
+      "3ca678bd9481ccb2a507a4446f5cacb6dd7ffa5f08a497e934ce1412bea41314"
+    ],
+    [
+      "Reajustar el progreso al prefijo validado por el receptor",
+      "1b68a10f0685db56a9f349df70125ed2039766833a46f5fb91228057d738be34"
+    ],
+    [
+      "Mantener la interfaz operable durante las tareas de red",
+      "2dce646e2f6c56b15b46bc7f157191b8e71ebdf79ab509a083b007cd72a64481"
+    ],
+    [
+      "Procesar lotes según orden FIFO sin solapamiento",
+      "d88d4916f7a053660998678256ab7e6b352ba211385d6f4ef031c0274745aac3"
+    ],
+    [
+      "Esperar el turno sin conexión, permiso ni plazos de solicitud",
+      "ea5b46c1e021422431ff70d2f314515823b4a3842331b47fdcc8e49f623b557b"
+    ],
+    [
+      "Revalidar disponibilidad si el receptor se desconecta durante la espera",
+      "a2f6874cf9a3752190d84ab17baeb668945e3ef0d7ce8dd9e913215e401d11fa"
+    ],
+    [
+      "Bloquear la solicitud si el destino cambia de identidad mientras el lote espera",
+      "c87e3e1f60fd8939a01787f7ec97b4a5626d579d1be8e8cc00792ba3c3da8b8b"
+    ],
+    [
+      "Rechazar el undécimo lote pendiente",
+      "64e83aadc42fa54bcf2b87e5c36ebe1e0c14bf0bdde28995da7598b4f0d07ed7"
+    ],
+    [
+      "Cancelar un lote pendiente no autorizado",
+      "d7b3bd3bd90e5eba9cc11ca89d0eb522e6919d7d3daa2f3a83adf10f70d9ba3e"
+    ],
+    [
+      "No adelantar la cabeza de la cola cuando el receptor está ocupado",
+      "375629e4c5636b1e021c9edbf605904c144fbd41a3aa129a6f1e27b6df8dd347"
+    ],
+    [
+      "Liberar la cabeza ocupada al cancelar el lote",
+      "03d71708a6ddb6f066e0cfc4ce50477441190d023612387c73ee50422f819925"
+    ],
+    [
+      "Responder ocupado a una nueva solicitud entrante — <estado>",
+      "8c60b9e70a76edd50a817d65c39fc442eeb8e795b6a551ce4848cad788cb877d"
+    ],
+    [
+      "No restaurar automáticamente la cola ordinaria tras el cierre",
+      "0972a52c8632f3110154dcff1e7517bdbdcc9758b4a2b48aecba0921b9e70758"
+    ],
+    [
+      "Pausar durante un bloque desde cualquiera de los extremos — <participante>",
+      "3485f22ded12883033c0e6d6f588b38d96aa63e0c76e29b2b3674f4bb04d9328"
+    ],
+    [
+      "Conservar el último checkpoint ante una interrupción recuperable — <evento>",
+      "8e137ba7a39d2caabdf1d8d03bf16d2c166ff389c60e59d5783cd144a66eb869"
+    ],
+    [
+      "Reconciliar el estado cuando se pierde la notificación de pausa del <extremo>",
+      "32dc354266a84e991b055a0806ca1f91dedd56f5ff6ef67fbda38464527bf603"
+    ],
+    [
+      "No confundir una transferencia lenta con una inactiva",
+      "e3714be946c5bbaddb727c987988a5a4c1ddec77ad25920ddb3d4ff64d3987f1"
+    ],
+    [
+      "Confirmar un bloque únicamente después de verificarlo y persistirlo",
+      "0267e492436eaa57cfcf9d496b82472dd10a545e4a407619062003e9b90e9c8b"
+    ],
+    [
+      "Recuperar un checkpoint tras un cierre entre escritura y persistencia",
+      "2a4990ce1acb7e5927abe4f848b2247838b5b88023744dbb3c5a81541558c9b7"
+    ],
+    [
+      "Recuperar un bloque persistido antes del cierre que impidió comunicar su confirmación",
+      "1a8319d7ed3c29bb41d3de1d670692aebf051eea0f2c9608c3f1d7e62a67a279"
+    ],
+    [
+      "Invalidar un checkpoint persistido cuyo prefijo no es íntegro",
+      "80a327265bcdbd8f9b45a41acc83d52691df1f2c8cc1839b879b5d1eab31d7b7"
+    ],
+    [
+      "Reanudar un archivo pausado desde el offset durable",
+      "a3a8108c62684c6f9b5034bb1d5a38241c05206b02c7e6fbe3e3e55d0ded5377"
+    ],
+    [
+      "Continuar un lote tras perder Wi-Fi durante el segundo archivo",
+      "64407099c57283f736c946ff6754f6810512e8214b70758d4e6e9cfea9d27fb2"
+    ],
+    [
+      "Recuperar manualmente un lote después de cerrar ambas aplicaciones",
+      "e5cdcded30a82dc04e551cba3097075f0f4226138829ca78cfeb7d4e2c95f385"
+    ],
+    [
+      "Recuperar el acceso a la fuente tras reiniciar — <contenido>",
+      "ade0b43bff1467d0b735b45d0c6cb046ea6140265aecaa0113e7d090de233be6"
+    ],
+    [
+      "Completar el mismo lote al volver a seleccionar una fuente idéntica",
+      "0ae83f3b5dca89bd0464dba10388ce81a4eb8fbd46224bd190d688e7aa09f98f"
+    ],
+    [
+      "Rechazar una recuperación no válida — <condicion>",
+      "2bbc89b72c045ffbe3c42e2d0a4709bc547e73408c10d7019b920b5e79a466a1"
+    ],
+    [
+      "Ofrecer un lote nuevo si la recuperación del original no es posible",
+      "0d61ccde0d2529794e4e7670a0603dd86ec59bb403b59bedc090b7570bffe5da"
+    ],
+    [
+      "Finalizar la recuperación si el receptor rechaza la continuación",
+      "8eec2ef9c3633185fce99ae7d2c9d9300f4b5a62432fec9deae4ef9603e938f9"
+    ],
+    [
+      "Exigir un consentimiento nuevo antes de transmitir en una continuación",
+      "8bdba46f2b3cd888222d0118320c10cca1886d11ec8fa99d01939a37490e6786"
+    ],
+    [
+      "Mantener un contexto válido ante pérdida de conexión durante la negociación",
+      "91cc8e88d5c3e5b08c261f2c370e6ef429fc3394c111d143daf73486f07e074c"
+    ],
+    [
+      "Solicitar la reanudación desde el receptor sin iniciar el envío",
+      "dd7925eca8f9077865622ead471a06c7610ae6e99e2af475aefb4dc2374127a3"
+    ],
+    [
+      "Reconciliar la primera confirmación persistida antes de enviar el siguiente archivo",
+      "f6c56f391e8e6096b26148ea9582d16039cb7ea094cf75f79b0a2d9e9420e017"
+    ],
+    [
+      "Reconciliar la última confirmación persistida sin reenviar contenido",
+      "70dc224b7d153720b7819fcb267e99cac84e25adad4da454920669d03a7898a3"
+    ],
+    [
+      "No declarar éxito si la reconciliación no puede determinar el resultado final",
+      "26b765fa41d1e0857b5b14e77d6d86c7481abaef04f832536129edc3d3fb5510"
+    ],
+    [
+      "Liberar el turno de FIFO al suspender un lote",
+      "8084d21b3892d3e1c4ad4e81ebc07bb50fda65b220398e1657dffb1efc141456"
+    ],
+    [
+      "Incorporar una continuación al final de FIFO con su vencimiento original",
+      "379ab8b450a3782ee4985d684658c5d1c55d6c8d976ec6a9a6eee6f015bc21c3"
+    ],
+    [
+      "No perder el contexto válido cuando la cola está llena",
+      "d1c947182ba5321f8116118e9c0bb0077e6422d250c09ae5c3ac404652e76f04"
+    ],
+    [
+      "Esperar reintento manual cuando el receptor está ocupado al continuar",
+      "b0997686d60f3486d24825c2212021fa16ad346b94a347792f135880177e17a4"
+    ],
+    [
+      "Rechazar una nueva operación que no puede reservar capacidad para suspensión — <limite>",
+      "32d6b7a3f888e6bad2ae850ff9317c6c05f8f2074925d7954c1d7d4e2d8041b5"
+    ],
+    [
+      "Reservar capacidad para suspender una operación activa",
+      "0fb3d07f70d667d80c439a455feb0541afc5dcff19ceec1ac69cf89defadd9fc"
+    ],
+    [
+      "Permitir continuar un contexto existente cuando respeta las cuotas",
+      "6ea234fa9a3caa831d7c7fccc514cbca9c201f08fdf28db90be61b76aeade3f8"
+    ],
+    [
+      "Detener la validación de una continuación sin <recurso>",
+      "da9288569278650cc5609644b79b8982ff5fe9affd78a4d1af0bcdd6ccd3240b"
+    ],
+    [
+      "Detener una recepción sin recuperación válida por <causa>",
+      "b93db003d5fd00d4168ed31a7b4bf7c964a799242de2f3e79486a90deb2fe271"
+    ],
+    [
+      "No renovar el vencimiento de una suspensión por intentos sin éxito — <evento>",
+      "5d84203341417b3f315d33669758401575bcd10d0b2f7aac41ff4d5a4fb2996b"
+    ],
+    [
+      "Expirar una recuperación al cumplir 24 horas con la aplicación abierta",
+      "c77a915ef9a2a5cb061bcc5af34028f9b80155d0b2478463f71b145c37ed4b56"
+    ],
+    [
+      "Limpiar recuperaciones vencidas al abrir la aplicación",
+      "072538e4853bc34c392c193538138313e89a3338279cb3c0ee1a390c331fbd79"
+    ],
+    [
+      "Rechazar una continuación que vence mientras espera su turno",
+      "fc4ec197296022742419855f3e2f49d9b9c034bf7adc26ee74344dccbfe05011"
+    ],
+    [
+      "Iniciar un plazo nuevo solo tras una reanudación efectiva y otra suspensión",
+      "c908e6348fa275c7d45ed89451ba54d7daf535fa7ba18be13abd1455a9cbae52"
+    ],
+    [
+      "Informar un vencimiento estimado tras un cierre entre heartbeats",
+      "04045837dd1bd0e88ada55cdb37cf261945276c96e69233f7e3d8088ecbac1c5"
+    ],
+    [
+      "Usar la última evidencia confirmada cuando falla un heartbeat",
+      "3b99327be55a1d48ebf96dcfa0eaa5d315c4057b37ea83cbf58babaae1f98a07"
+    ],
+    [
+      "Continuar desde offset cero después de un cierre tras la aceptación",
+      "5c856f8e0fe77debe7d0eaee6c54409f4732a1279c73a314a8929491d7884e08"
+    ],
+    [
+      "Rechazar un heartbeat tardío de una generación anterior",
+      "5a55ffa4474213a56a7d72d9709c23ad0a7a0ec156be082eab9276e153b290ec"
+    ],
+    [
+      "Bloquear la continuación con un retroceso de reloj tras <tipo>",
+      "f5b2a12db6de6d66240b53f088795d01808d36b76753de624d91244be3f91147"
+    ],
+    [
+      "Contar parciales y contextos de vigencia indeterminada en la cuota — <limite>",
+      "efd60e0f1706d27150825e9b6c59db6ccbdc7fa45cf5ef7ee52b4ff92998745c"
+    ],
+    [
+      "Cancelar definitivamente una recuperación de vigencia indeterminada",
+      "99695836b52f386979b7c126f3dd2c440ae6864c0409d76be64acd108ea5c51a"
+    ],
+    [
+      "Evaluar el mismo vencimiento al recuperarse la coherencia temporal — <resultado>",
+      "214c879a43cdd16341de94a11d01b88449735394f6a6b39658665c78cce5c78c"
+    ],
+    [
+      "Aplicar la vigencia local cuando los relojes de los pares difieren",
+      "f42d0fb80ede563d702d33de835e75b79e337f15db8068d1221e4e7384cb4b24"
+    ],
+    [
+      "Mantener la vigencia UTC al cambiar solo la zona horaria",
+      "614f974f8d48fedbef9296b05a7e476b7bea01bf13aa63ea4ab6846f30ca1704"
+    ],
+    [
+      "Cancelar definitivamente un lote activo o suspendido — <estado> / <participante>",
+      "f8aeebf9b952b43bbdd1b9ea4f838c6af38dcb623f4a9a7001600304c251933b"
+    ],
+    [
+      "Cancelar definitivamente con el otro extremo desconectado desde <quien_cancela>",
+      "f49e1fc2322a835611b2baf0ad5709a99da0a36e0ef0047bc1e99f37c7ff50ac"
+    ],
+    [
+      "Limpiar el parcial remoto si no llega la notificación de cancelación",
+      "f657e6b871909fe8ed9fe78c788111960bc8386f99e61db28d614061fed73d0d"
+    ],
+    [
+      "Conservar un archivo confirmado frente a una cancelación tardía",
+      "c6590e1b29e783357fd4243978ee3bf863248dca8dfbb67b2d6991e21f5ae7b2"
+    ],
+    [
+      "Invalidar el archivo pendiente cuando la cancelación se confirma primero",
+      "481737476c3c7849de97f9a4900e5551d00dd49897ca76b2ceb01fa3f889be25"
+    ],
+    [
+      "No reactivar una operación terminal — <estado>",
+      "f2d789675f43c474ad9e12c0cdb8eceb3168f9e7454307e3b4a1c6d03c19670e"
+    ],
+    [
+      "Consultar el resultado <resultado> después de reiniciar",
+      "ec6124c3b137ab4bc0a796be74e6ec6194e6b035430b3616b8848381c2eb3fcd"
+    ],
+    [
+      "Distinguir resultados recuperables en el historial",
+      "64e2267b1fe29fdc01175b835e5499915333bea9c2b03ec26df6b12dcdbbdb15"
+    ],
+    [
+      "Eliminar un registro terminal sin borrar los archivos recibidos",
+      "637717d24acab290ae4037d55aff5120911ea973a19fd13b4b9e897de220c63c"
+    ],
+    [
+      "Exigir cancelación antes de eliminar un registro recuperable",
+      "a9e231d7968053f3c4681a254e2bbac11e0b801d69d2ab5cbba00481df0ca447"
+    ],
+    [
+      "Consultar un archivo recibido que fue eliminado externamente",
+      "d612beabe559a224e05442fd50d9d5c3da67fa0e7b49d2e857d509a878b58b7e"
+    ],
+    [
+      "No exponer secretos ni contenido en historial o diagnóstico",
+      "00155fd39c679f1b543ae22cdabf0a2ad155f7918b7045c3dfe4d7771e59b3d4"
+    ]
+  ],
+  "cases": [
+    [
+      "Crear y conservar una identidad de instalación",
+      "1a5e9bcdaf4319ee755464637d66e15f3796147f370db7448d4b1cdc190ebcd4"
+    ],
+    [
+      "Conservar la identidad local al cambiar de dirección IP",
+      "3eb6368cac33517dbc5a240690ba46ddbb45110772615d8cfcc8fb80d453270b"
+    ],
+    [
+      "Desactivar la visibilidad",
+      "98164ebb29b29258a7781814f44644ceb5d1438c6c093a85daa583026532c509"
+    ],
+    [
+      "Desactivar visibilidad durante una transferencia activa",
+      "c06c54f4a5398f00bad682ce6264aea4f2101f0f7d00bc7391c4cfb5b100e274"
+    ],
+    [
+      "Conservar preferencias de recepción y gestionar un destino inaccesible",
+      "8cbb4de0487da02af3e9d79d5b285de765d696ff0992f2de8ae4c265598f92f8"
+    ],
+    [
+      "Descubrir un equipo visible sin duplicados",
+      "09aca67b7881cd7ffb1dfd3dcfbf7a71e2b446a4c67084525944ae400c5bdb6e"
+    ],
+    [
+      "Distinguir equipos con el mismo nombre",
+      "926958f74cd7561bd72ce1ebd5a0980a7f5e2c3f8f4a99f6b0b9e5e7411c0d8f"
+    ],
+    [
+      "Expirar la disponibilidad de un equipo",
+      "e589a1615df99b2df88ea63bf24e72f3a72351df2c57c6da2e956c22cc490959"
+    ],
+    [
+      "Conectar manualmente a un equipo compatible",
+      "31bcddccd97fff1cddb3f8f98d75a65c79f887f506bea1a1343d6da3793023a2"
+    ],
+    [
+      "Rechazar datos de conexión inválidos — 999.1.1.1 / 45454",
+      "cd869ef62594c85f448281d104593c4dbd56f49f871440f19f2c0e937efb8f8c"
+    ],
+    [
+      "Rechazar datos de conexión inválidos — 224.0.0.1 / 45454",
+      "8b5d48f1642a96f36ec16ce95d56953084e3cd924da2c19c07317a95c00b5927"
+    ],
+    [
+      "Rechazar datos de conexión inválidos — 255.255.255.255 / 45454",
+      "02056c69796dbb39c832b9185a2c5368814b1121164694091603dca28278b68b"
+    ],
+    [
+      "Rechazar datos de conexión inválidos — 192.168.1.10 / 0",
+      "0c07b5e553c1c6a1acbdca04ed0a5027e1d28c14ecfed241fdfe55a45405fbe2"
+    ],
+    [
+      "Rechazar datos de conexión inválidos — 192.168.1.10 / 65536",
+      "fafc41611bc4c7d33f7cc4aa8e51f7efdbd8e4ad4acc17934830699ebd9c5f8f"
+    ],
+    [
+      "Informar de un destino no utilizable — no responde",
+      "3ead6356d2c37f0ceb4d559c177875415feec5ebac35f0b2cf4a327afcf07b11"
+    ],
+    [
+      "Informar de un destino no utilizable — protocolo incompatible",
+      "11aba0c647d2d286be11292357df0187c227bd8dee94220027fad87b31242a5d"
+    ],
+    [
+      "Informar de un destino no utilizable — aislamiento de clientes LAN",
+      "1f5cbd1acd06950432d61400e3f54a12c72033c74e1af95565a0f63dac170848"
+    ],
+    [
+      "Mostrar alternativas cuando no hay equipos descubiertos",
+      "d92984672b1a0e49103f2945c241b8a3d2becd732166de0f3bca72beba23b9cc"
+    ],
+    [
+      "Generar y leer un QR vigente en las plataformas objetivo — Windows / Android / cámara",
+      "c6f97392ec00c202fe604cc5096d9eaafdedd0be2a7eff25c61df56ff8a9a004"
+    ],
+    [
+      "Generar y leer un QR vigente en las plataformas objetivo — Windows / Android / imagen seleccionada",
+      "3c259472b638619dfd3e49107907db7781bfa23c14246d358aaf43c616896de3"
+    ],
+    [
+      "Generar y leer un QR vigente en las plataformas objetivo — Android / Windows / imagen seleccionada",
+      "45f12e29d970f609009c8b9b2cca2853819e5cf570c91466f404212b6e2e4ebf"
+    ],
+    [
+      "Rechazar un QR a los 120 segundos aunque el lector lo considere válido",
+      "5a717959318b5961aa83572d769d1e009278d289b4e47e7173d686ee5fe32dc3"
+    ],
+    [
+      "Rechazar un QR a los 121 segundos aunque el lector lo considere válido",
+      "fb0b2b73e75ca879d670e62622f1d0d7f4bcdd3124acd87149a8f3494425bc7f"
+    ],
+    [
+      "Rechazar un QR inadecuado — ilegible",
+      "4e452ed23c7c8a172246054eae4f2bcfb922b1b5a0e36bc1a4be5d042164da5e"
+    ],
+    [
+      "Rechazar un QR inadecuado — formato incompatible",
+      "8ead128534bbdf65c74c427d27a44c06d15e93eec12f157ea3caea223d9a2bf9"
+    ],
+    [
+      "Rechazar un QR inadecuado — destino fuera de la LAN",
+      "90eee7f39f85facf53c74e9b932e87806fbe06bf1e696f63f1931208bdfd4782"
+    ],
+    [
+      "Rechazar un QR inadecuado — contenido de enlace externo",
+      "980767f52bfb5de6279604594fda7be22b69fc4052bf20b103bb2b785dec1e52"
+    ],
+    [
+      "Rechazar un QR inadecuado — QR invalidado por visibilidad",
+      "a4a3102e64bb8a2b40091b44d395e4c09f4988d5dd9c52dd446530d4ef7e6073"
+    ],
+    [
+      "Bloquear un QR con huella discrepante",
+      "da65336f53309f871b0fb6ccfef0993fbe3365583f0f83d68bdcf0dd3beb820a"
+    ],
+    [
+      "Ofrecer conexión manual cuando el destino de un QR válido no responde",
+      "e22fcb14045950a793bed037d27eaa425dd08fdaa4c522323f7d14e2adb7cee3"
+    ],
+    [
+      "Conectar sin depender de una cámara — Android sin permiso de cámara",
+      "75035d8bad3ddfcfe6ef9652b7a0e0b49bc5ad90554225ec610aa7837f9596db"
+    ],
+    [
+      "Conectar sin depender de una cámara — Windows sin cámara web",
+      "19450fddde588e22ad9d28cf7515a1a9dd7155b715b7c6bdf0614133b3af076e"
+    ],
+    [
+      "Emparejar bilateralmente dos equipos",
+      "d658b6cb284c8f91ac8a3d9ff379c5d8fe2f0acccf4b7246e1f6535434f1a0b6"
+    ],
+    [
+      "Impedir intercambio sensible sin identidad verificada — identidad no confirmada por una parte",
+      "a183d6a5774386b552e3559e4089d69db2e06b1beee70950e91387aaee7ba468"
+    ],
+    [
+      "Impedir intercambio sensible sin identidad verificada — huella discrepante",
+      "2b26b5ad8b92975549507e37fcccace30ca6e80f9b19529cece7a1d2a8c8998c"
+    ],
+    [
+      "Impedir intercambio sensible sin identidad verificada — identidad criptográfica inesperada",
+      "1f1bc60d19ee04fd3ea037b7ae086c99e94b95b0af9af22e1c96723d5a90fa6d"
+    ],
+    [
+      "Impedir intercambio sensible sin identidad verificada — certificado no vinculado a la identidad verificada",
+      "e75e7b0ead436d00e294745d1721f80fef65ef20f06a0a721491e023608b1766"
+    ],
+    [
+      "Conservar confianza al cambiar la dirección IP",
+      "32679f0e11388c2c44c8f2a794392c1464e986971f5c062a349e4a909ada970a"
+    ],
+    [
+      "Revocar la confianza de un equipo sin operación activa con él",
+      "0ab46db2c6f4f8cd0dfdc64448fd743da0b88749b5fb3d8e6639d08653eb0cbd"
+    ],
+    [
+      "Impedir revocar la confianza durante una operación con ese equipo",
+      "0c540ef281911d4b83e1876bb41599a30de76bb3e96d1f3dafb1ad770fcb9f19"
+    ],
+    [
+      "Bloquear nuevas operaciones y recuperación si cambia la identidad",
+      "d13507079f39f7b8e53f591b531518b3e2fa3f7692dbde7e5aa66f24ad2163b2"
+    ],
+    [
+      "Seleccionar y revisar varios archivos",
+      "2615a71eaa1f980a165a064d976909176a220d1c5c4350b35bf9d2fa6a97c236"
+    ],
+    [
+      "Cancelar el selector sin iniciar una operación",
+      "d928aa9f06ca81bec6c98acc1aac154d63da517e2cb00342b218c4ae4ca8cca0"
+    ],
+    [
+      "Validar el límite individual inclusivo — 0",
+      "5230024dcbc99b10987286e700337b7aeb297bd5e1a5b2b7e443e305dd7c81fc"
+    ],
+    [
+      "Validar el límite individual inclusivo — 1",
+      "322aa3fbcc8f177a756a6aff58c4ff8f01f2fc0f5e32f6da32b14b1eeb53d4d4"
+    ],
+    [
+      "Validar el límite individual inclusivo — 1048576",
+      "e3fe7a27ea937a9e55e8297de4b6887233f27764a96a79c63923d9cf0d6d9255"
+    ],
+    [
+      "Validar el límite individual inclusivo — 10485760",
+      "31eec1c4708e7b0caa29d84aa25a03d636858c1a08fd341cec4156cdf5632b16"
+    ],
+    [
+      "Validar el límite individual inclusivo — 104857600",
+      "bf5ca674fa5fe2578948c3495b3e66ded40a8b31050588eda873f4d7a6fae5d9"
+    ],
+    [
+      "Validar el límite individual inclusivo — 524288000",
+      "de76843a0a4388a0388466d0424f3a2d4c0179b8b2cbeda4b5ed998b8bd6a599"
+    ],
+    [
+      "Validar el límite individual inclusivo — 524288001",
+      "3e06ac15f23e3499dd06d9fc0fe612a068e802c70bbfb94d82a52646a7a50432"
+    ],
+    [
+      "Validar cantidad y tamaño agregado del lote — 10 / 10485760",
+      "56ca6bae9c6548fd10a6b2e11d7cddfb7a258e228f97897d4fc7e494e09f1cd1"
+    ],
+    [
+      "Validar cantidad y tamaño agregado del lote — 3 / 1073741824",
+      "87ae9c0baeac7e5ea331d8136ed60a13f66ca888aa84c7194e349f6b6a009eaa"
+    ],
+    [
+      "Validar cantidad y tamaño agregado del lote — 10 / 1073741824",
+      "8d75e62a336ad28e95d411518c2d2686b509ed5d80802fccaa50d6296a3b11f8"
+    ],
+    [
+      "Validar cantidad y tamaño agregado del lote — 11 / 11",
+      "14ba6b0cd5644f3d0cdf1bbed3c058dc8219406b922a14d50696cd201d66da53"
+    ],
+    [
+      "Validar cantidad y tamaño agregado del lote — 3 / 1073741825",
+      "ccb0312944f37e62fe01b11d2823ab2ea37fbc3e1fee68438a64eb251d9120a8"
+    ],
+    [
+      "Validar cantidad y tamaño agregado del lote — 0 / 0",
+      "dbd83b807c3f30ae6fe6570083c729838de94aaf7bf22e4ec63a8de839711f63"
+    ],
+    [
+      "Rechazar fuentes no admitidas — un directorio completo",
+      "6f9e74ba34f0bf34a41a5812c73dee6c3bd2e0880ab5accf9cfbf0dbad918c41"
+    ],
+    [
+      "Rechazar fuentes no admitidas — un archivo inaccesible",
+      "ef6c45d3d8b3e94a9531640bcf107b0ab0688494d724853b2b6cdb40946d80ea"
+    ],
+    [
+      "Revalidar fuentes cuando llega el turno del lote — desaparece",
+      "eba065c88ae80c7b2351f86274e7c157fa7b02fbbe330a81b37d90fa53ae16b5"
+    ],
+    [
+      "Revalidar fuentes cuando llega el turno del lote — cambia de contenido",
+      "60e95830bbd1d220944ca508a4b883529fbc6ff70177b9971a80993825959008"
+    ],
+    [
+      "Revalidar fuentes cuando llega el turno del lote — pierde permiso de lectura",
+      "6bf92556911a9c6eefd65c64b238ede497d735ea18a73e74683e29f8d5091d8b"
+    ],
+    [
+      "Exigir revisión si una fuente cambia durante la preparación",
+      "106c90d1df9c97b275ac6d68466048789d5cc73ca5a76d8d86c8fd156f426606"
+    ],
+    [
+      "Autorizar el manifiesto completo de un lote",
+      "06de3362b6c36ce921abf19a1eca302318783e09c0fb479d53fed09971fb818b"
+    ],
+    [
+      "Rechazar una solicitud inicial",
+      "904e44e4aff1a7f5350f0f741495d024b70810e1545912aedf9656fc71c23123"
+    ],
+    [
+      "Expirar una solicitud sin respuesta",
+      "3052c031954799e6e5676b85ec8fcba2ab4a653bc472902414f376440da0df0b"
+    ],
+    [
+      "No autorizar un lote que el receptor no puede guardar — espacio suficiente",
+      "1d98acd141a217ff514a1d79b21435f20f77ef275bf61a049873ebf9b75c4dfd"
+    ],
+    [
+      "No autorizar un lote que el receptor no puede guardar — permisos de escritura",
+      "b1b3dcd6cfade8cb10ea3520479e9273eb196168c2fce09820fca5d5495ea3b8"
+    ],
+    [
+      "No autorizar un lote que el receptor no puede guardar — capacidad de recuperación reservable",
+      "8bf9bee8cd9e2852533ce87714e3ee381c5e25dfeb52f6e516702d47921f32b3"
+    ],
+    [
+      "Impedir la reutilización o modificación de una autorización — añadir un archivo al manifiesto",
+      "431f4af6cf1e36e81216865b267cc063ccb080005c54a837bf8ecf5ea1b3730c"
+    ],
+    [
+      "Impedir la reutilización o modificación de una autorización — sustituir un archivo autorizado",
+      "f041fe7376a0b15172eafbc23f14de082a364c823fa0c2fd33cf8e91d18f36db"
+    ],
+    [
+      "Impedir la reutilización o modificación de una autorización — iniciar el mismo lote dos veces",
+      "3d788b468140a723c1061a3c8a59e11b125732d63d96dd7cbe461b585c91c1f5"
+    ],
+    [
+      "Impedir la reutilización o modificación de una autorización — usar un permiso de sesión anterior",
+      "1d49fdc1706adac70a7ab5f39420640793fcdb989b620311d11532d1ad4c015d"
+    ],
+    [
+      "Impedir la reutilización o modificación de una autorización — enviar desde otra identidad",
+      "d36097861ae21737c900ad651f8480e30d745d3dec24e692b42bffb9318f2181"
+    ],
+    [
+      "Impedir la reutilización o modificación de una autorización — enviar a otro destinatario",
+      "eed3b67a526af7679459cf25e7fe2a2dc935f060587b31bda46964559f59358e"
+    ],
+    [
+      "Perder la conexión antes de la aceptación",
+      "275916cabcc08a794b0d19ae21bfc833894f5a8c40cfe30b7d6d2551e766614a"
+    ],
+    [
+      "Presentar una solicitud entrante durante la navegación",
+      "ff789e66e462af02e77cfec580698a1226c313e6b1ee23cc9c2b3650b729850e"
+    ],
+    [
+      "No iniciar contenido con una autorización inicial vencida",
+      "35311cb541927e01e69cca178c37995e2a062af64626e993aa99555aa5837020"
+    ],
+    [
+      "Completar un lote de archivos entre Android y Windows — Android / Windows",
+      "87f17988b8b7340ffacff6061fb41bf2074422f39cd4554594b89a7521794b41"
+    ],
+    [
+      "Completar un lote de archivos entre Android y Windows — Windows / Android",
+      "5af8c69b5e78bfa82069afacc301e8b3b7a28c84b29be68145d2285a09d57d71"
+    ],
+    [
+      "Comprobar interoperabilidad en equipos de la misma plataforma si están disponibles — Android",
+      "5cadc2ea1f5e6ca2ab4f4d3083fa619c04714258425daffed0d990341f5e13fd"
+    ],
+    [
+      "Comprobar interoperabilidad en equipos de la misma plataforma si están disponibles — Windows",
+      "470ace01aa480900ed21c2fea8dad1c48a6342f4b09668800e444283721e3ae1"
+    ],
+    [
+      "Transferir archivos sin acceso a Internet",
+      "d62ec37174c1e91bebc78718de1a080121b952fa22b64087e7249ecd3b0d680d"
+    ],
+    [
+      "Transferir archivos válidos de diferentes tamaños — 0",
+      "06ab7e78abde56843b91368c18644a64e5813fe8ce1bf5deba31c76369f28b0f"
+    ],
+    [
+      "Transferir archivos válidos de diferentes tamaños — 1048576",
+      "fafd6b8955793c415268367af697610f12cdef5006a32481176d9cbb2bdfdf61"
+    ],
+    [
+      "Transferir archivos válidos de diferentes tamaños — 10485760",
+      "c2d083613f71517e2bd4c936592d2b7fceca2c7c667d3151e0a6e38c8d6449bb"
+    ],
+    [
+      "Transferir archivos válidos de diferentes tamaños — 104857600",
+      "09cb89196d1fac3d15afecd93950cda535d0d6b811c3fd063a18aef0ec275d12"
+    ],
+    [
+      "Transferir archivos válidos de diferentes tamaños — 524288000",
+      "7884cdf4c65d0f55e1d1fd7e60937b950286f1a8e3b95c9f88f0ac3093d28549"
+    ],
+    [
+      "Procesar por streams un archivo sintético de 10 MiB",
+      "f97189d8556cbf02808093e96100551ba29c76fa1a32f410ad0458baaf43a879"
+    ],
+    [
+      "Procesar por streams un archivo sintético de 100 MiB",
+      "6b7e06476b998520c19843fcd0f386be013ea497dd85699e1281f0c26870d806"
+    ],
+    [
+      "Procesar por streams un archivo sintético de 500 MiB",
+      "c9b73e5b5694fbb1016c2357ad47a6d6c3ecdf764b92387f7ae729c00f5bd554"
+    ],
+    [
+      "Transferir lotes válidos en los límites agregados — 10 / 10485760",
+      "faca5be4940590174ceba6168e47028200d6ef2597e1d7b69f60797bf522fb2b"
+    ],
+    [
+      "Transferir lotes válidos en los límites agregados — 3 / 1073741824",
+      "cb3656872c5458d70de1a7676ff2d77b12c7d6b612c7cdbbf1cd7e5d859c44ab"
+    ],
+    [
+      "No publicar el archivo antes de verificarlo y guardarlo",
+      "956293980aea84280fad3ff66ed88dfc7dc00156336da8d2a7fa693207e11764"
+    ],
+    [
+      "Detener el lote ante un fallo no recuperable en su segundo archivo — hash SHA-256 final incorrecto",
+      "8d7f85f203f0b26080c702425916725c2cb63f16c1b721940b327a762efe505c"
+    ],
+    [
+      "Detener el lote ante un fallo no recuperable en su segundo archivo — tamaño distinto del autorizado",
+      "830baf4b09d5b59f2c7af31b10961f4be056bc192839a42996c036b83dfbb887"
+    ],
+    [
+      "Detener el lote ante un fallo no recuperable en su segundo archivo — hash de bloque incorrecto",
+      "20eb4d852a32622c69d02f2ad4eb51d295819dafb5fab4d695e94543e275e4c6"
+    ],
+    [
+      "Detener el lote ante un fallo no recuperable en su segundo archivo — error de guardado no recuperable",
+      "25370697a46806c3cc28800fdf28e6252132903e945e68f835ed3098d5d663d3"
+    ],
+    [
+      "Detener el lote ante un fallo no recuperable en su segundo archivo — pérdida de espacio sin recuperación válida",
+      "6fa287eb19e93921d75a97b8d4cfa43fa9afb39c2cdfa4a92e52bc2d6938b9d0"
+    ],
+    [
+      "Impedir confirmar contenido alterado durante la transmisión",
+      "6dc057d5df15e3c83970e1b526d9897ca713c71b1f03f36f1fc0837e7f328cc9"
+    ],
+    [
+      "Guardar un archivo sin sobrescribir otro con el mismo nombre",
+      "0ab3ad1d09d73f6649f663814ca20552eb8ef2c7f700e7cb2fc8dfe8c6e03550"
+    ],
+    [
+      "Impedir que el nombre remoto controle la ruta de escritura — ../fuera.txt",
+      "811adc154505d483cac22f2653d41c30cc47ef10b8b80b578280eb8f5ff1d2a1"
+    ],
+    [
+      "Impedir que el nombre remoto controle la ruta de escritura — carpeta/archivo.txt",
+      "1d47cf6b13ddae25a905109203c0a76586b9c83cca4d132b31135ec996ebd23e"
+    ],
+    [
+      "Impedir que el nombre remoto controle la ruta de escritura — C:/fuera.txt",
+      "a4b9fbc9a5c48e63a3f63bce856c33d2a1136f6fa7851cef8897a754fffdfa46"
+    ],
+    [
+      "Impedir que el nombre remoto controle la ruta de escritura — CON",
+      "42385c0293707ddc1c566a0c8135a112f03c944c99532e81480d86ea7c06e3b1"
+    ],
+    [
+      "Recibir un nombre Unicode válido",
+      "d0603c2dee9b4300ccbdbbe84920d68480dc108e0c5bc83e2a1ccfd75085cb47"
+    ],
+    [
+      "Perder la confirmación final sin contexto que permita reconciliarla",
+      "063106de569a65865d255c5a15c57ef1b33c668fbf4d94e88a7672738cb667fb"
+    ],
+    [
+      "Detener el avance si se pierde la confirmación del primer archivo",
+      "e45c97c2014316e26dbc1e81e9cab1dc16efb7c100e78f0f20c6d351cc4ef8ec"
+    ],
+    [
+      "Mantener no confirmado el lote si no se puede aclarar su primera confirmación",
+      "763ba565f3e71692aab2cf0f0ad51bf82318bb906f2a74fdb231863ceaaeac25"
+    ],
+    [
+      "Mostrar progreso global ponderado por bytes",
+      "d87b380b05e484dd18a32f8dc6b27f80ae3ad6237f24855e6fd88ace4c39d543"
+    ],
+    [
+      "Mostrar progreso de un lote de archivos vacíos",
+      "b57eae5b24467fb3bc22df14c5ba4465a934ece90372be7fe8f2a3a9014a3b8d"
+    ],
+    [
+      "Autorizar y completar un lote de dos archivos vacíos",
+      "b1b6b1c3a899a2530ef949a10250cb3785baa827afb9e1ad4bab16998c79478d"
+    ],
+    [
+      "No mostrar velocidad o tiempo restante ficticios — en cola",
+      "c8b7b037ca45f4bb55cf11606089bf860d58a65058cc339cf0b3b35226ff7494"
+    ],
+    [
+      "No mostrar velocidad o tiempo restante ficticios — pausada",
+      "cbcf869804f12ca966b07d56d262e3367f5c8e79aefe7b1ac977d59aad246798"
+    ],
+    [
+      "No mostrar velocidad o tiempo restante ficticios — interrumpida",
+      "1aff6c88099e5d2460ebf4e6dc05c6af173f8a29c208e32b91e5f2f548350089"
+    ],
+    [
+      "Consultar diagnóstico sin transferir archivos",
+      "790eee361f1540c1a7747f3acae8c427b98d763cab9ca997a7a1d286b8261109"
+    ],
+    [
+      "Distinguir métricas medidas y tiempos de espera",
+      "5b96442d4aa70bf180cb8d068810b5500e3704d83ffe57c8006e48aa1947d698"
+    ],
+    [
+      "Mostrar métricas de una transferencia con bytes y tiempos conocidos",
+      "0f54955f4edf4414279616fa6047faa04ea07348c9d5649c65c37ae73aad72f7"
+    ],
+    [
+      "Reajustar el progreso al prefijo validado por el receptor",
+      "3a29e0ce3f66b223b27b23540b5ca0d8bcb9384fb5cf17838ff096fb0a1248b4"
+    ],
+    [
+      "Mantener la interfaz operable durante las tareas de red",
+      "11d8f47129b2ea820435875097b83d4ac2494058ab9d82b1ad329fe57eaa594e"
+    ],
+    [
+      "Procesar lotes según orden FIFO sin solapamiento",
+      "20a1531fd1794f7a01842dca22bf56f5b03091f8f08617b01309dd7a670d6264"
+    ],
+    [
+      "Esperar el turno sin conexión, permiso ni plazos de solicitud",
+      "ac2ee67ec996e36c32500b9543942dcbbbe1d9b1b247c24bd57b538c1ea02e00"
+    ],
+    [
+      "Revalidar disponibilidad si el receptor se desconecta durante la espera",
+      "0e097e07f2eee94c7cd0b64d77f5ef0ddff9d866c5da4494560ca5926eb44d38"
+    ],
+    [
+      "Bloquear la solicitud si el destino cambia de identidad mientras el lote espera",
+      "fbda847a805b58af5858c0bac7d8526106a350b83e4816294524c25ddd59f4a1"
+    ],
+    [
+      "Rechazar el undécimo lote pendiente",
+      "9593eac86f26e252ea61dfda98ca7e8d4cf46f7042afd014491a10b88843361e"
+    ],
+    [
+      "Cancelar un lote pendiente no autorizado",
+      "2af975b270db0c74b5ab55506923d0e59bafea69f46f81aabb5c004837764362"
+    ],
+    [
+      "No adelantar la cabeza de la cola cuando el receptor está ocupado",
+      "da72e7a16e12b255748f60c8f9b8e661c29f52b00407416f46a10186599e7f3e"
+    ],
+    [
+      "Liberar la cabeza ocupada al cancelar el lote",
+      "bf096b8dc0adc49fd52d1d498e98c9f4ce3f9ff9d04599723c664a88ba1a17aa"
+    ],
+    [
+      "Responder ocupado a una nueva solicitud entrante — preparando",
+      "1d46386b148819df55d3363bc7e9b0093a6f76925c95f898719b79022f00b8c6"
+    ],
+    [
+      "Responder ocupado a una nueva solicitud entrante — pendiente de decisión",
+      "35f376820d37b879547cea3e33fc7cc5812a72a45a54712134db69900e48de64"
+    ],
+    [
+      "Responder ocupado a una nueva solicitud entrante — autorizada",
+      "3ed825712e52a422136dfbe237be22c93ce33cb53326e45c131b664a1d2e9c57"
+    ],
+    [
+      "Responder ocupado a una nueva solicitud entrante — transfiriendo",
+      "45cbb060fe8def6a27ea4c21e919def3ded03e019222eef6819c09f36793e9b0"
+    ],
+    [
+      "Responder ocupado a una nueva solicitud entrante — verificando",
+      "ca15a8bde119ee3368282321a022cca27de5e2da393e32ccfa9191cb4543319c"
+    ],
+    [
+      "Responder ocupado a una nueva solicitud entrante — validando reanudación",
+      "079f95c24454ced921919a9afcd08917f7c7c4cdd858afcde0cde1fde7dccb9e"
+    ],
+    [
+      "No restaurar automáticamente la cola ordinaria tras el cierre",
+      "17237d90404937919e28d413c76a916f77e77e905051522d2b8e8501b1890448"
+    ],
+    [
+      "Pausar durante un bloque desde cualquiera de los extremos — emisor",
+      "c4e52aaf913495c52ac30b45eac5fafd5c524835f215cd18c0633b4a63f442ee"
+    ],
+    [
+      "Pausar durante un bloque desde cualquiera de los extremos — receptor",
+      "a5ec16985a2339913d25ac0b9346d2d325ebe46253f86a5cb558dc8f766cdd0f"
+    ],
+    [
+      "Conservar el último checkpoint ante una interrupción recuperable — pérdida de Wi-Fi",
+      "e17a67e3468f64bed06845ef57de2f701247602152a5fafccf427843620670ab"
+    ],
+    [
+      "Conservar el último checkpoint ante una interrupción recuperable — vencimiento del plazo de inactividad",
+      "8a75218d26ba3f5e60527d03abdf30dd5d04774b6ab2538bbab1f2b8c7788527"
+    ],
+    [
+      "Reconciliar el estado cuando se pierde la notificación de pausa del emisor",
+      "79084efa8a4285ed80432d438538b3337f7e986f32500e6fe701e2b0378b7c75"
+    ],
+    [
+      "Reconciliar el estado cuando se pierde la notificación de pausa del receptor",
+      "b0ad06fbfd63e7aad9a829dec155422b2267194917f6c92db0ef154099f3b2ad"
+    ],
+    [
+      "No confundir una transferencia lenta con una inactiva",
+      "459334b6667bfcc99d1f6c0d15b5574a633bb9afb4eb31b346113a53788d7e47"
+    ],
+    [
+      "Confirmar un bloque únicamente después de verificarlo y persistirlo",
+      "2d9576bb1b64b6a61c990d2421eb270d8816e2e72ba05c88a3e87dbc8e95be87"
+    ],
+    [
+      "Recuperar un checkpoint tras un cierre entre escritura y persistencia",
+      "09e611274c5a625fb4f9b5c386f71d89ef6211381e9104e4116dd3e5926126d3"
+    ],
+    [
+      "Recuperar un bloque persistido antes del cierre que impidió comunicar su confirmación",
+      "a4b1b05c41ef1627ceef80084eec3799aafafcbe99d4a3291d2f7406b7b208ba"
+    ],
+    [
+      "Invalidar un checkpoint persistido cuyo prefijo no es íntegro",
+      "3d98be93d8239b330dd4ae8836b700367eb593fcd4ccff8eb14398085dfe1031"
+    ],
+    [
+      "Reanudar un archivo pausado desde el offset durable",
+      "3e42451d919b3d41e0ea3bd9d0eacb92639668548131aadb8bdd82569d965b65"
+    ],
+    [
+      "Continuar un lote tras perder Wi-Fi durante el segundo archivo",
+      "322369ea1613589e549096d56a91a31c818df2c5444bf8f114297b38336c4e39"
+    ],
+    [
+      "Recuperar manualmente un lote después de cerrar ambas aplicaciones",
+      "186da49ba420c48e282dff52bcb9f4f019d8331e09a71557560bdb99b55a79ee"
+    ],
+    [
+      "Recuperar el acceso a la fuente tras reiniciar — idéntico al original",
+      "e3deee6ab3f6ec3f5dc69f3bfc37984836fb05dc13cecebd841f5a5c3892b502"
+    ],
+    [
+      "Recuperar el acceso a la fuente tras reiniciar — distinto con igual tamaño",
+      "afb554f6fac04d4f3b4f26e687139ba7a1c12cf8e32980fc7558407d89f31aa7"
+    ],
+    [
+      "Recuperar el acceso a la fuente tras reiniciar — distinto con tamaño diferente",
+      "d795af11017e0e5830edccb74dc3ef62eed8cbf7a7b15a586563d5380915ae72"
+    ],
+    [
+      "Completar el mismo lote al volver a seleccionar una fuente idéntica",
+      "e2b983531d7476ddcf57f3afb9e4ee2706103a26c99615724d11a72b9e84982b"
+    ],
+    [
+      "Rechazar una recuperación no válida — fuente original modificada",
+      "ef4362a984a3ddb526542eca054fdf4820a0ef2b8d26f51f941f66c132e59470"
+    ],
+    [
+      "Rechazar una recuperación no válida — prefijo confirmado alterado",
+      "77f6fcb40cdfe585c2701132be634eb7cd423f4b472ed83f9ecd260613dd3a52"
+    ],
+    [
+      "Rechazar una recuperación no válida — hash de bloque incorrecto",
+      "c289d350c4574c3a6ac5ce293f7e4dd34cc035ccdbc200b27aa5e64da8c1b757"
+    ],
+    [
+      "Rechazar una recuperación no válida — offset negativo",
+      "22f4f3bed386683fc764df1c04273434f5014ea750865eb6ec67f2b5ffcd4542"
+    ],
+    [
+      "Rechazar una recuperación no válida — offset superior al tamaño autorizado",
+      "8065a084be8cc2cfcfa72c21c745daa28f7bc473e54d12858e44ed4563a31b81"
+    ],
+    [
+      "Rechazar una recuperación no válida — offset que salta bloques",
+      "4eb245d7584d9164851f0ed647dad0faae3ba9c087e0b37023ac99473c01665f"
+    ],
+    [
+      "Rechazar una recuperación no válida — manifiesto distinto",
+      "1f92e895dee1d8d7d3e82d782f95661ddac24cddba523cf6ffc0f3e1a6de501d"
+    ],
+    [
+      "Rechazar una recuperación no válida — contexto inexistente",
+      "4444db3b1cada4313fb08d457e05da801d981a052c14e6fbe90dd979d40f1877"
+    ],
+    [
+      "Rechazar una recuperación no válida — identidad remota modificada",
+      "1f243b6d1ea5ba3f3be28abbe18e94a6a02d174cbc206bb5c3d82a8fd7519ca4"
+    ],
+    [
+      "Rechazar una recuperación no válida — confianza revocada",
+      "2a3be4ecff7837ab1d6ec82d31ae8e7e85e61748e5f55d10977ec6c0df0aaea5"
+    ],
+    [
+      "Ofrecer un lote nuevo si la recuperación del original no es posible",
+      "87ca47416ac6707f8bbd32b615d0733d64a2bd1269d0b4504424902e0055ab36"
+    ],
+    [
+      "Finalizar la recuperación si el receptor rechaza la continuación",
+      "b45f343864e80d48ca8fd75e2abb5649d49a6e0fe69fb3a6ba9948595ee23f6c"
+    ],
+    [
+      "Exigir un consentimiento nuevo antes de transmitir en una continuación",
+      "70b83b62af222e6ea6c11247662c4615ac04576af2ec2839d4ee14bcf6b18d08"
+    ],
+    [
+      "Mantener un contexto válido ante pérdida de conexión durante la negociación",
+      "a55018c044443a253c19eeaaedc1726de7f9ebee181d8472748952f5c4c07327"
+    ],
+    [
+      "Solicitar la reanudación desde el receptor sin iniciar el envío",
+      "800b3ff015140013a8ea4e774b37b2d9443383dfbadd4c589cfb42863cee8df0"
+    ],
+    [
+      "Reconciliar la primera confirmación persistida antes de enviar el siguiente archivo",
+      "cfd64e265f8ad4a4ba3b97d0e685c2535113ffcb713938063ceecb39054e08a8"
+    ],
+    [
+      "Reconciliar la última confirmación persistida sin reenviar contenido",
+      "10240155da4eef359864d683a945d1ae4181e75e347cf8853b113a63f15e6eef"
+    ],
+    [
+      "No declarar éxito si la reconciliación no puede determinar el resultado final",
+      "6adaf51c656f7ba825b2f23b60ec989df349b5971fffcc7181e28174aaebf5e4"
+    ],
+    [
+      "Liberar el turno de FIFO al suspender un lote",
+      "3b22faf17a8eff67f43fe264907ce777b18c91d57c59da7ce314c69d26f84933"
+    ],
+    [
+      "Incorporar una continuación al final de FIFO con su vencimiento original",
+      "905d08e7aaaea93d006d2b8de375b1ae4f9aacc8a686a0d11ad6cc538ca0c24c"
+    ],
+    [
+      "No perder el contexto válido cuando la cola está llena",
+      "fdda2b17e26218668a263e982a6434922c7fd8385635f61225a275b7d2ecbe93"
+    ],
+    [
+      "Esperar reintento manual cuando el receptor está ocupado al continuar",
+      "06704e0b243d2d248f79cc44b07f2bc3ec0f64c6a4e1dd70e1ab66c0b551f006"
+    ],
+    [
+      "Rechazar una nueva operación que no puede reservar capacidad para suspensión — 10 contextos suspendidos",
+      "b5c849abab9c0540b21ce859213a6c05c04eb95591f144b52a377901e11895d3"
+    ],
+    [
+      "Rechazar una nueva operación que no puede reservar capacidad para suspensión — 1073741824 bytes de archivos parciales",
+      "b9b00aea40579b4d392487bb322344cd886031e24c968897f4a556a985dc4629"
+    ],
+    [
+      "Reservar capacidad para suspender una operación activa",
+      "cb73fa40179378c2c7d2833f082f79bd86209f593c9cf48c1b28b746abf8aa76"
+    ],
+    [
+      "Permitir continuar un contexto existente cuando respeta las cuotas",
+      "4b79e80266597d80ef07209bfa3da9cacd4d1510c3c3a64edfd68e2b2a10ef6c"
+    ],
+    [
+      "Detener la validación de una continuación sin espacio de almacenamiento para los datos nuevos",
+      "27e503176a6afaee67125b31780d68efd9125244bcb4ba7bbf378702178f640a"
+    ],
+    [
+      "Detener la validación de una continuación sin cuota para el aumento de parciales de ese lote",
+      "bde32a905b6c46c6f0a08cbccc828f5a18e56320bc03ac77899074c85816005d"
+    ],
+    [
+      "Detener una recepción sin recuperación válida por falta de espacio para la escritura",
+      "8f582f15742ce02d2ee0bbcfc5fda503e34110f0c2afb0cb1d2fa136cd58ead3"
+    ],
+    [
+      "Detener una recepción sin recuperación válida por falta de cuota para conservar el parcial",
+      "29b19515300f513a988388a78da8650b8f74ac6a187e89675e8626290d0aee83"
+    ],
+    [
+      "No renovar el vencimiento de una suspensión por intentos sin éxito — un intento de conexión fallido",
+      "72123f62441e2eca7f82f0c57793a5445fb01e53da252b905d3cda4e9baeaa2d"
+    ],
+    [
+      "No renovar el vencimiento de una suspensión por intentos sin éxito — un reinicio de la aplicación",
+      "6095ce0a4878703074b3fec0263a9050e28db54f221953a49ce040aa71cfe0c0"
+    ],
+    [
+      "No renovar el vencimiento de una suspensión por intentos sin éxito — una espera en cola FIFO",
+      "58115827662a4ecc97e0ea71b7bbd254e80b27f01ef733b5a1a05f37a5886b03"
+    ],
+    [
+      "No renovar el vencimiento de una suspensión por intentos sin éxito — una respuesta de receptor ocupado",
+      "9275dc0500109408ca9779796938c75091c4706dfdf1d081ebc67608fe433d92"
+    ],
+    [
+      "No renovar el vencimiento de una suspensión por intentos sin éxito — una negociación con consentimiento nuevo sin reanudación efectiva",
+      "daedaba76cb21d24953f0c1c178c676845715af534eeaed03c946b344ba5a218"
+    ],
+    [
+      "Expirar una recuperación al cumplir 24 horas con la aplicación abierta",
+      "9337b3226bfec4d678257865c465fe653c3b5b448b61e5042cbb01226e3e0a02"
+    ],
+    [
+      "Limpiar recuperaciones vencidas al abrir la aplicación",
+      "48cf060d60b05c62a701b48623fa5c3e570e0f6f38006a020a8bff50dd3ad0f2"
+    ],
+    [
+      "Rechazar una continuación que vence mientras espera su turno",
+      "bceb9e109ed5c415b6076aa26fe9fe304d72da7193c9bb72fa277248f39085e0"
+    ],
+    [
+      "Iniciar un plazo nuevo solo tras una reanudación efectiva y otra suspensión",
+      "e355547198879651ece3873e47804af0c3ce883e2e9df61561a944ca7e51b29c"
+    ],
+    [
+      "Informar un vencimiento estimado tras un cierre entre heartbeats",
+      "13912c47c0d0a6e04aaad4801d9b1ef4527656e25b91720d5b0969cbc70702b9"
+    ],
+    [
+      "Usar la última evidencia confirmada cuando falla un heartbeat",
+      "cb658dc1c78a19e06fb711d125d866c68f14f55c7cfc2659e98e32f4e790364e"
+    ],
+    [
+      "Continuar desde offset cero después de un cierre tras la aceptación",
+      "3e39f1eaa3d3b5916f669be95a6f28a717d1119af81941f2643a0b9dae3439a9"
+    ],
+    [
+      "Rechazar un heartbeat tardío de una generación anterior",
+      "f705d0d6e032a50563ab072f59fd47ae96df3e19e6c765e41079871a4cd53ef9"
+    ],
+    [
+      "Bloquear la continuación con un retroceso de reloj tras un reinicio de la aplicación",
+      "2a018b1d14088b84b2dc325e436606c8ebc6fbfff9b9e82436bb9c2db5569e32"
+    ],
+    [
+      "Bloquear la continuación con un retroceso de reloj tras un reinicio del dispositivo",
+      "5bda4968b0658e2349f9238c70298beca9edc47634e1cb05f03897fba7c0253d"
+    ],
+    [
+      "Contar parciales y contextos de vigencia indeterminada en la cuota — 10 contextos suspendidos",
+      "8ab42ae692c6e4bdf76a08c80b08b9f13173ee6b5660dde43128b4cd6f1f1bdd"
+    ],
+    [
+      "Contar parciales y contextos de vigencia indeterminada en la cuota — 1073741824 bytes de parciales",
+      "f1b677e316cf1a3ce7849ab23ffe75887c788c129093768fbad5846ba5540c20"
+    ],
+    [
+      "Cancelar definitivamente una recuperación de vigencia indeterminada",
+      "ae261c7beab0cb25480a0e3c1830c348b796ee33afb6f54204ee0311da8a894f"
+    ],
+    [
+      "Evaluar el mismo vencimiento al recuperarse la coherencia temporal — posibilidad de solicitar una continuación con nuevo consentimiento",
+      "008fe574880f2daf24b37da75fb0d3ee662a24eeeb6abfefa69655bc467adf94"
+    ],
+    [
+      "Evaluar el mismo vencimiento al recuperarse la coherencia temporal — expiración y limpieza del parcial propio",
+      "b64e9e46d4fc872dccdbbbf5c7461b2dd8b6d41881f755681007f6fae2179b87"
+    ],
+    [
+      "Aplicar la vigencia local cuando los relojes de los pares difieren",
+      "70d6d7b4afba9f9a9328b72bf0c1e2f0fb26ec00b2db1de1a7e7a214e2197fbe"
+    ],
+    [
+      "Mantener la vigencia UTC al cambiar solo la zona horaria",
+      "ba5923d87a3164d1890395a9fcf778eecad7f58f1d663cc778d408d85c1b8d9e"
+    ],
+    [
+      "Cancelar definitivamente un lote activo o suspendido — transfiriendo / emisor",
+      "8d3c3a57c1b79f3496964fe63f15a2e7251829d14afb458b6663a18182119c64"
+    ],
+    [
+      "Cancelar definitivamente un lote activo o suspendido — transfiriendo / receptor",
+      "6c80e23453f6b01ae27b512eda4326dedb7bf55d3080af6119bba9bb1ab10508"
+    ],
+    [
+      "Cancelar definitivamente un lote activo o suspendido — pausada / emisor",
+      "1556e557467fd6f4db89136128aebbb7cf9e42189941b1707f7eee706e1b4642"
+    ],
+    [
+      "Cancelar definitivamente un lote activo o suspendido — interrumpida / receptor",
+      "521c87e2f7d6ec9060502cd8be96bde53bd71d291c24da215e25b5c4a057914c"
+    ],
+    [
+      "Cancelar definitivamente con el otro extremo desconectado desde emisor",
+      "9b5af5b8e00fc81bb4fbda532470f0f79c414d9783e6480fb17a94f1c3e403d8"
+    ],
+    [
+      "Cancelar definitivamente con el otro extremo desconectado desde receptor",
+      "d6abc3d4df83e9410367297bed1432fff6d2b48684a2e0547c80bc496d8c5da9"
+    ],
+    [
+      "Limpiar el parcial remoto si no llega la notificación de cancelación",
+      "cdb9f5e48e6db3543c0ecef4bbae113a2e5cf924f3c4e86a465abaad66759858"
+    ],
+    [
+      "Conservar un archivo confirmado frente a una cancelación tardía",
+      "b6f84bcc0ceffb5a97ad78dd1d135c1f54a1d40752af2ff65031e39dd1af51c4"
+    ],
+    [
+      "Invalidar el archivo pendiente cuando la cancelación se confirma primero",
+      "6acc2977f13d9a47065d4f2062594a41d3cfb47c3b8b2ce736d3b6e4f37a688b"
+    ],
+    [
+      "No reactivar una operación terminal — completada",
+      "3c708961aef768f0f2e2aa02a28b2a0d7785c2a437ede7140e40b33ec5306b18"
+    ],
+    [
+      "No reactivar una operación terminal — cancelada",
+      "0cec3f5ca23ab98093ae0e619a42e6e59bf11a98b19e357e56a833422af33013"
+    ],
+    [
+      "No reactivar una operación terminal — rechazada",
+      "c2d8e63a0dbc316eb96577dd363c62f99bf45490d5f54304a171e688e2ce9432"
+    ],
+    [
+      "No reactivar una operación terminal — expirada",
+      "6ee25615190cd56412f360f071088c50ef03c7162c93406f66e972dce5bd583f"
+    ],
+    [
+      "No reactivar una operación terminal — fallida",
+      "b9fdcedee49adbb9ffa487687ce524069617a61c66c121f83907cfaa63e98870"
+    ],
+    [
+      "No reactivar una operación terminal — no confirmada",
+      "ae8f90a6af4e6306cf11732b5b79541d5882b2f17ff92645278715df7181bd88"
+    ],
+    [
+      "Consultar el resultado completada después de reiniciar",
+      "fe5f02e9c9889eb6544bc5b3a209b070ebf5a7b80962da9397f3e79b78b98c1c"
+    ],
+    [
+      "Consultar el resultado rechazada después de reiniciar",
+      "89be2072d2ff017f4ad761d3b4fba0ee5f9a014fc222561e62b4499fa749b0df"
+    ],
+    [
+      "Consultar el resultado expirada después de reiniciar",
+      "66a3772beda622dd6ecfed1f22ac3b7905b9913e4512200c4f3b808dfc2b44ea"
+    ],
+    [
+      "Consultar el resultado cancelada con archivos confirmados después de reiniciar",
+      "616e7e9aaeb5dffd6a0449fd837766f8013204b19d5695578b9165526e790698"
+    ],
+    [
+      "Consultar el resultado fallida con archivos confirmados después de reiniciar",
+      "0f133a282ee01a780383f104c41434b0e238473acf8602cb22134630e516e245"
+    ],
+    [
+      "Consultar el resultado no confirmada después de reiniciar",
+      "c5ada8c55f828222f5bd9cf4167b3772db69a712d30b8c46557db08a32bca8e6"
+    ],
+    [
+      "Distinguir resultados recuperables en el historial",
+      "5492a223a4df3b24e9107ce8894adcea80a4384d8504352b92d921c1703f1dec"
+    ],
+    [
+      "Eliminar un registro terminal sin borrar los archivos recibidos",
+      "6cb7dbe9a9b59635c267d6804786b357148b205574e7fbd2e8386543e96b24fc"
+    ],
+    [
+      "Exigir cancelación antes de eliminar un registro recuperable",
+      "089997b97eeeee0c6b09b3ce3200620c95ec6191e52920514cd6d5f7e64b9c50"
+    ],
+    [
+      "Consultar un archivo recibido que fue eliminado externamente",
+      "46cc81caaade4a1dbe0939e3155b01443ec75c60ca914e55491b898ce1c5aeec"
+    ],
+    [
+      "No exponer secretos ni contenido en historial o diagnóstico",
+      "2b117f997df3e9cdf68f9889456ef835a64e18abf1b3259cd8294d8f98f88b42"
+    ]
+  ],
+  "normative": [
+    [
+      "HU-01",
+      "| HU-01 | Como usuario, quiero identificar mi dispositivo y cambiar su nombre para reconocerlo desde otro equipo. | RF-01, RF-02 |"
+    ],
+    [
+      "HU-02",
+      "| HU-02 | Como emisor, quiero encontrar dispositivos cercanos sin escribir sus direcciones. | RF-03, RF-04 |"
+    ],
+    [
+      "HU-03",
+      "| HU-03 | Como emisor, quiero conectar por IP o QR con un equipo conocido si no aparece automáticamente. | RF-05, RF-23 |"
+    ],
+    [
+      "HU-04",
+      "| HU-04 | Como usuario, quiero comprobar la identidad de otro equipo antes de intercambiar información. | RF-06, RF-07 |"
+    ],
+    [
+      "HU-05",
+      "| HU-05 | Como emisor, quiero elegir varios archivos y un receptor, y gestionar envíos pendientes sin transferirlos en paralelo. | RF-08, RF-09, RF-24 |"
+    ],
+    [
+      "HU-06",
+      "| HU-06 | Como receptor, quiero saber quién solicita el envío y qué archivos recibiré para aceptar o rechazar el lote. | RF-10, RF-11 |"
+    ],
+    [
+      "HU-07",
+      "| HU-07 | Como participante, quiero conocer el progreso y poder pausar, reanudar o cancelar definitivamente la operación. | RF-12, RF-13, RF-14, RF-25, RF-26 |"
+    ],
+    [
+      "HU-08",
+      "| HU-08 | Como receptor, quiero que solo se publiquen archivos completos e íntegros, sin sobrescribir otros. | RF-15, RF-16 |"
+    ],
+    [
+      "HU-09",
+      "| HU-09 | Como usuario, quiero entender por qué falló o se interrumpió una operación, recuperar el progreso válido si es posible o iniciar un lote nuevo si no lo es. | RF-17, RF-26, RF-27 |"
+    ],
+    [
+      "HU-10",
+      "| HU-10 | Como usuario, quiero consultar el historial después de cerrar la aplicación. | RF-18, RF-19 |"
+    ],
+    [
+      "HU-11",
+      "| HU-11 | Como usuario, quiero gestionar la visibilidad y los dispositivos emparejados. | RF-02, RF-07, RF-20 |"
+    ],
+    [
+      "HU-12",
+      "| HU-12 | Como desarrollador, quiero consultar información de diagnóstico de la conexión y sus métricas. | RF-21, RF-22 |"
+    ],
+    [
+      "HU-13",
+      "| HU-13 | Como usuario, quiero recuperar una transferencia autorizada después de cerrar y volver a abrir LocalDrop, sin perder los bloques confirmados. | RF-25–RF-27, RF-18, RF-19 |"
+    ],
+    [
+      "RF-01",
+      "| RF-01 | Identidad local | En el primer inicio se genera un identificador de instalación; se conserva después de reiniciar y no cambia al modificar el nombre o la IP. |"
+    ],
+    [
+      "RF-02",
+      "| RF-02 | Nombre y visibilidad | El usuario puede modificar el nombre visible y activar/desactivar la disponibilidad. Al desactivarla no se anuncian ni aceptan nuevas solicitudes ni se emiten QR nuevos; los QR previos se invalidan. Una operación activa continúa salvo cancelación explícita. Los cambios se conservan. |"
+    ],
+    [
+      "RF-03",
+      "| RF-03 | Descubrimiento automático | En una LAN de prueba compatible, otro equipo visible aparece sin introducir su IP. Se muestran nombre, plataforma, dirección y estado de confianza sin duplicar anuncios del mismo equipo. No se muestra el propio dispositivo. |"
+    ],
+    [
+      "RF-04",
+      "| RF-04 | Disponibilidad | Los dispositivos que dejan de anunciarse se marcan no disponibles o se retiran tras el tiempo definido. Una dirección obsoleta no se presenta como conexión verificada. |"
+    ],
+    [
+      "RF-05",
+      "| RF-05 | Conexión manual | Se admite una IPv4 unicast y un puerto válidos dentro del alcance local. Se rechazan entradas inválidas y se informa si el equipo no responde o no es compatible. La conexión no evita el emparejamiento. |"
+    ],
+    [
+      "RF-06",
+      "| RF-06 | Emparejamiento | Antes del primer intercambio sensible, ambos usuarios confirman la identidad mediante comparación de una huella o un mecanismo equivalente especificado en seguridad. Una identidad no verificada o discrepante impide transferir contenido o metadatos sensibles, incluso al conectar por QR. |"
+    ],
+    [
+      "RF-07",
+      "| RF-07 | Gestión de confianza | Se conserva la identidad verificada del otro equipo. El usuario puede revocar el emparejamiento cuando no exista una transferencia activa con ese equipo; se cancelan los lotes locales pendientes y suspendidos con ese equipo, se invalidan sus permisos de recuperación y se limpian sus parciales locales. Un cambio inesperado de identidad bloquea la recuperación y nuevas operaciones; la nueva identidad no hereda autorizaciones anteriores. |"
+    ],
+    [
+      "RF-08",
+      "| RF-08 | Selección de archivos | El emisor puede elegir uno o varios archivos regulares legibles, incluyendo archivos vacíos, dentro de los límites de §10. Se muestran nombre y tamaño individual, cantidad y tamaño total; puede retirar elementos antes de encolar. Cancelar el selector no inicia ninguna operación. Archivos inaccesibles, directorios y tamaños excesivos se rechazan con un mensaje; se exige una selección válida antes de continuar. |"
+    ],
+    [
+      "RF-09",
+      "| RF-09 | Solicitud de envío | Tras seleccionar un lote y destinatario emparejado, el emisor puede añadirlo a la cola. Al llegar su turno se revalidan archivos, identidad y disponibilidad; solo se envía el manifiesto necesario por el canal autenticado. No se transmite contenido sin autorización explícita del lote. |"
+    ],
+    [
+      "RF-10",
+      "| RF-10 | Solicitud entrante | El receptor visualiza identidad del emisor, lista de archivos, tamaños individuales, cantidad y tamaño total y opciones de aceptar/rechazar todo el lote. Si no puede guardar el lote o está ocupado, no lo autoriza; ocupado es una respuesta diferenciada. |"
+    ],
+    [
+      "RF-11",
+      "| RF-11 | Decisión del receptor | Aceptar habilita exclusivamente el lote completo y manifiesto solicitados; rechazar o expirar impide su envío. No existe aceptación parcial previa de archivos. Cada elemento autorizado tiene una única identidad lógica; solo se permiten continuaciones autenticadas conforme a RF-26, no inicios duplicados ni reutilización de permisos antiguos. No se permite añadir o sustituir archivos tras la aceptación; cualquier nuevo lote requiere consentimiento nuevo. El emisor recibe el resultado o una indicación clara de pérdida de conexión. |"
+    ],
+    [
+      "RF-12",
+      "| RF-12 | Transferencia | Tras la aceptación, los archivos del lote se transmiten cifrados en secuencia, mediante lectura y escritura progresivas, sin solapar archivos. El receptor almacena cada archivo en un temporal y no lo publica antes de verificarlo. Se confirma cada archivo antes de pasar al siguiente. Durante el envío se verifican bloques y se registran checkpoints duraderos conforme a RF-27. |"
+    ],
+    [
+      "RF-13",
+      "| RF-13 | Progreso y métricas | Se muestran estado del lote y del archivo actual, archivos confirmados sobre el total, bytes procesados, porcentaje global ponderado por bytes, velocidad y tiempo restante estimado cuando existen datos suficientes. Para un lote de 0 bytes se utiliza el número de archivos confirmados. El progreso está entre 0–100 %; el 100 % de bytes no equivale por sí solo a éxito. Al recuperar, el progreso se ajusta al último checkpoint válido; los bytes no confirmados pueden perderse. En pausa, interrupción o cola no se muestra velocidad ni tiempo restante ficticios. |"
+    ],
+    [
+      "RF-14",
+      "| RF-14 | Cancelación definitiva | El emisor puede retirar un lote en cola sin contacto remoto si aún no fue autorizado. Cualquiera de las partes puede cancelar definitivamente un lote activo o suspendido. Se invalida la autorización y recuperación restantes, se elimina el temporal no confirmado local y no se inician más archivos. Los ya confirmados se conservan. Si el otro extremo está desconectado, se registra la cancelación local de forma duradera, se le comunica al restablecer contacto y este elimina sus parciales al conocerla o al expirar el plazo. No se garantiza limpieza remota inmediata sin conexión; el extremo que canceló rechaza toda reanudación posterior del lote. |"
+    ],
+    [
+      "RF-15",
+      "| RF-15 | Integridad | Se compara individualmente tamaño y SHA-256 esperado con cada archivo recibido. Se verifican además los bloques según RF-27; si falla un bloque, el prefijo conservado no es válido o el hash final difiere, no se publica el archivo como válido, se informa del fallo, se elimina el temporal inválido y se detiene el resto del lote. Los archivos previamente confirmados se conservan. Un archivo vacío válido debe poder verificarse. No se recuperan selectivamente bloques corruptos en el MVP. |"
+    ],
+    [
+      "RF-16",
+      "| RF-16 | Guardado y confirmación | Solo tras verificar y guardar correctamente cada archivo, el receptor confirma su éxito. Un nombre repetido se resuelve mediante un nombre seguro alternativo, sin sobrescribir. El usuario recibe la ubicación final de cada archivo y puede acceder mediante mecanismos del sistema operativo. El lote solo es completado cuando todos sus archivos se confirman. |"
+    ],
+    [
+      "RF-17",
+      "| RF-17 | Recuperación de errores | Se distinguen rechazo, expiración, desconexión, cancelación, falta de permisos/espacio, fallo de integridad, identidad no válida y dispositivo ocupado. Si el receptor está ocupado antes de aceptar, el lote queda en espera de reintento explícito. Una pérdida de conexión, timeout de inactividad o cierre durante un lote autorizado da lugar a interrupción recuperable si existe contexto válido; antes de autorizar, no hay permiso de recuperación. Los fallos no recuperables detienen el lote, invalidan su permiso y limpian parciales. Se ofrece un nuevo lote para archivos pendientes cuando la recuperación no sea posible; no se reenvía contenido automáticamente. Una confirmación final perdida se trata conforme a RF-16 y FL-05. |"
+    ],
+    [
+      "RF-18",
+      "| RF-18 | Registro de historial | Se registra cada lote encolado o recibido, dirección, fecha, dispositivo, manifiesto, estado global y estado y métricas de cada archivo. Los lotes autorizados suspendidos conservan el checkpoint y el vencimiento cuando pueda fijarse; los cierres inesperados se reconcilian sin declarar éxito sin evidencia persistida. Se distinguen bytes únicos confirmados, bytes reenviados y tiempos activos y de suspensión cuando se pueden medir. |"
+    ],
+    [
+      "RF-19",
+      "| RF-19 | Consulta de historial | El usuario puede consultar lotes y sus archivos después de reiniciar, distinguir resultados completos, parciales, no confirmados y recuperables, y acceder a detalles. Los lotes recuperables ofrecen reanudar (emisor), solicitar reanudación al emisor (receptor) o cancelar. El historial no almacena contenido ni secretos. Eliminar registros terminales no implica borrar archivos recibidos; para eliminar un registro recuperable primero se exige cancelarlo. |"
+    ],
+    [
+      "RF-20",
+      "| RF-20 | Configuración persistente | Se conservan nombre, disponibilidad, preferencias de almacenamiento y dispositivos emparejados. Si la ubicación ya no está disponible, se solicita una alternativa antes de recibir. |"
+    ],
+    [
+      "RF-21",
+      "| RF-21 | Diagnóstico de conexión | Se muestran dirección local, puerto de escucha, disponibilidad del servicio y último error de red, cuando sean conocidos. El usuario puede comprobar la conectividad de un equipo seleccionado sin iniciar una transferencia de archivos. |"
+    ],
+    [
+      "RF-22",
+      "| RF-22 | Diagnóstico de transferencia | Se muestran tamaño, duración de transmisión, velocidad promedio y resultado de integridad por archivo y para el lote cuando corresponda; se distingue el tiempo en cola del tiempo de transmisión. Las mediciones no disponibles se indican como tales; no se inventan valores. |"
+    ],
+    [
+      "RF-23",
+      "| RF-23 | Conexión mediante QR | Ambos sistemas generan y muestran un QR local con versión, dirección, puerto, identificador y huella de identidad pública, con vigencia de 120 s desde su generación. Android puede escanear con cámara; ambos sistemas admiten lectura desde imagen seleccionada (sin exigir cámara en Windows). Se valida formato, vigencia y alcance local; el dispositivo que generó el QR debe comprobar su vigencia, sin confiar exclusivamente en el reloj o los datos del lector. Se comprueba que el equipo responde y coincide con la identidad anunciada. El formato, el mecanismo de comprobación de vigencia por el emisor del QR, la verificación bilateral, la protección de claves y el manejo de certificados se definirán en `docs/api.md` y `docs/seguridad.md`. El QR no abre enlaces arbitrarios ni sustituye el emparejamiento bilateral o consentimiento de archivos. Si falla, se ofrece conexión manual. |"
+    ],
+    [
+      "RF-24",
+      "| RF-24 | Cola de transferencias | El emisor puede encolar lotes para uno o varios destinatarios emparejados, consultar su posición y cancelar elementos pendientes. Se admiten hasta 10 lotes salientes pendientes además de una operación activa. Se procesan FIFO estricto, uno a la vez, sin mantener conexiones ni permisos de sesión activos mientras esperan. Al liberarse el equipo, el lote situado en la cabeza de la cola (sin adelantar los siguientes) inicia una solicitud nueva o, si es una recuperación solicitada manualmente, una solicitud de continuación autenticada. Si el destinatario responde ocupado, la cabeza espera reintento manual o cancelación; no se adelantan lotes. La pausa o interrupción libera el turno y la recuperación se añade al final de la cola. Los lotes ordinarios pendientes no se restauran automáticamente tras reiniciar; los autorizados recuperables aparecen separados y no se encolan solos. |"
+    ],
+    [
+      "RF-25",
+      "| RF-25 | Pausa manual | Emisor o receptor pueden pausar un lote autorizado durante la transmisión. Se detiene el envío, se conserva únicamente el prefijo de bloques confirmados y el estado de archivos ya guardados, se cierran recursos y se libera el turno. Los bytes posteriores al checkpoint se descartan o truncan de forma segura. Se informa del estado y vencimiento; pausar no equivale a cancelar. Si se pierde la notificación de pausa, el otro extremo detecta interrupción y reconcilia al reconectar. |"
+    ],
+    [
+      "RF-26",
+      "| RF-26 | Reanudación manual segura | Tras pausa, desconexión o cierre, el emisor puede solicitar continuar el mismo lote dentro de su vigencia, incluso después de reiniciar. El receptor puede pedir al emisor que lo reanude, sin iniciar por sí solo el envío de contenido. Al llegar su turno se exige nueva conexión TLS con la misma identidad emparejada, autorización explícita del receptor para continuar el manifiesto original, sesión nueva no reutilizable, fuente original accesible y con tamaño y SHA-256 coincidentes, espacio disponible y validación del checkpoint receptor. Cada extremo comprueba la vigencia de su contexto local. La vigencia indeterminada bloquea la continuación mientras persista. No se reenvían archivos confirmados ni bloques válidos; se continúa desde el offset confirmado por el receptor. Si falta contexto, expira, cambia el original, se pierde confianza o hay corrupción, se bloquea la recuperación y se ofrece un lote nuevo con consentimiento nuevo. Si un permiso de fuente se pierde tras reiniciar, se permite volver a seleccionar el mismo contenido y verificarlo antes de continuar. |"
+    ],
+    [
+      "RF-27",
+      "| RF-27 | Checkpoints y conservación temporal | Cada bloque tiene posición, longitud y hash verificable conforme al manifiesto autenticado. El receptor confirma un bloque solo después de comprobarlo y persistir bytes y checkpoint coherentes; al recuperar se valida el prefijo contra hashes esperados autenticados, se reconcilia longitud y se descarta cualquier cola de bytes no confirmada. El offset receptor validado es la autoridad; no se confía en un offset remoto sin verificar sus límites y correspondencia con el original. La aplicación persiste evidencia temporal válida y los vencimientos fijados conforme a RN-16. Los parciales permanecen privados. Al verificar la expiración o invalidez del contexto, o al cancelar o revocar la confianza, se invalidan permisos y se limpian parciales locales; si la app está cerrada, se limpia en el próximo inicio antes de admitir reanudación. Los archivos confirmados nunca se borran por esa limpieza. |"
+    ],
+    [
+      "RN-01",
+      "| RN-01 | Descubrir un equipo, conocer su IP o compartir una red no implica confiar en él. |"
+    ],
+    [
+      "RN-02",
+      "| RN-02 | El emparejamiento no concede autorización permanente de recepción; cada envío requiere consentimiento explícito. |"
+    ],
+    [
+      "RN-03",
+      "| RN-03 | Cada autorización está ligada al emisor autenticado, destinatario, identificador de lote y manifiesto inmutable (identificadores, tamaños y hashes por archivo y bloque). Es temporal; no se reutilizan permisos de sesión. Una continuación usa autorización explícita nueva y el mismo manifiesto, sin duplicar elementos ya confirmados. |"
+    ],
+    [
+      "RN-04",
+      "| RN-04 | No se autoriza otra operación activa mientras el dispositivo está ocupado. Los lotes salientes adicionales se encolan FIFO localmente; no hay transmisión paralela ni cola remota. Una suspensión libera el turno; su reanudación manual se añade al final de la cola. |"
+    ],
+    [
+      "RN-05",
+      "| RN-05 | La aplicación no acepta rutas remotas como ubicaciones de escritura. El nombre recibido se valida y la ubicación final queda bajo control local. |"
+    ],
+    [
+      "RN-06",
+      "| RN-06 | Nunca se sobrescribe silenciosamente un archivo existente ni se ejecutan automáticamente archivos recibidos. |"
+    ],
+    [
+      "RN-07",
+      "| RN-07 | Un archivo exitoso requiere recepción completa, tamaño correcto, hash coincidente y guardado satisfactorio. El lote solo es exitoso si todos sus archivos se confirman. |"
+    ],
+    [
+      "RN-08",
+      "| RN-08 | Los datos incompletos permanecen temporales y privados; no aparecen como archivos recibidos válidos. Solo se conserva el prefijo verificado y durable para recuperar. |"
+    ],
+    [
+      "RN-09",
+      "| RN-09 | Si un archivo original cambia mientras espera, se prepara o transmite, no se confirma una copia que no coincida con los metadatos autorizados. Si cambia antes de solicitar, se exige revisión del lote por el emisor o una nueva selección. |"
+    ],
+    [
+      "RN-10",
+      "| RN-10 | El historial refleja el resultado conocido por cada equipo; no se garantiza una transacción distribuida entre ambos historiales. |"
+    ],
+    [
+      "RN-11",
+      "| RN-11 | Los anuncios de descubrimiento no contienen archivos, nombres de archivos, tokens ni secretos. |"
+    ],
+    [
+      "RN-12",
+      "| RN-12 | No se requiere Internet para el flujo principal una vez instalada la aplicación y configurados sus permisos. |"
+    ],
+    [
+      "RN-13",
+      "| RN-13 | La cancelación definitiva o fallo no recuperable detiene el resto del lote y elimina el parcial inválido o cancelado; no elimina archivos previamente confirmados. Una pausa o interrupción recuperable suspende los archivos restantes sin marcarlos como fallidos. |"
+    ],
+    [
+      "RN-14",
+      "| RN-14 | Leer un QR no concede confianza ni autorización; se valida su vigencia de 120 s (también por el dispositivo que lo generó), destino e identidad mediante el mecanismo de emparejamiento bilateral. Los contratos concretos se definirán en API y seguridad. |"
+    ],
+    [
+      "RN-15",
+      "| RN-15 | El offset de reanudación es el último límite de bloque validado y persistido por el receptor; no puede ser negativo, superar el tamaño autorizado ni saltar bloques. Los hashes esperados se vinculan al manifiesto original autenticado. Si el prefijo confirmado no pasa validación, se invalida la recuperación completa del archivo parcial; no se seleccionan bloques corruptos para reparar. |"
+    ],
+    [
+      "RN-16",
+      "| RN-16 | Con un instante fiable de suspensión efectiva, el vencimiento se fija exactamente 24 h después. Tras un cierre inesperado sin ese instante, el vencimiento estimado se fija 24 h después de la última evidencia durable válida de actividad. Se informa que el tiempo disponible puede ser menor a 24 h desde el cierre real. El vencimiento fijado se conserva durante reinicios, espera en cola, negociaciones e intentos fallidos. Solo una reanudación efectiva seguida de otra suspensión permite otro plazo. Las reglas de comprobación local y limpieza se detallan debajo. |"
+    ],
+    [
+      "RN-17",
+      "| RN-17 | Solo se reanuda con el mismo par de identidades confiables, mismo lote y manifiesto, fuente original íntegra, checkpoint válido y nuevo consentimiento receptor. Una cancelación, revocación, expiración o rechazo definitivo invalida el contexto; la ausencia de contacto no equivale a consentimiento. |"
+    ],
+    [
+      "RN-18",
+      "| RN-18 | La confirmación de un archivo guardado debe reconciliarse de forma idempotente: una recuperación nunca duplica archivos confirmados. Los bytes no confirmados pueden reenviarse; los confirmados y validados no. Si el resultado final no puede comprobarse, no se declara éxito ni se reenvía automáticamente. |"
+    ],
+    [
+      "RNF-01",
+      "| RNF-01 | Compatibilidad | El flujo principal debe demostrarse Android → Windows y Windows → Android sobre equipos o entornos de prueba adecuados, con la misma versión compatible del protocolo. |"
+    ],
+    [
+      "RNF-02",
+      "| RNF-02 | Operación offline | El flujo principal debe completarse con acceso a Internet deshabilitado y comunicación LAN disponible. No debe contactar servicios externos para transferir archivos. |"
+    ],
+    [
+      "RNF-03",
+      "| RNF-03 | Capacidad | Admitir archivos de 0 bytes hasta 500 MiB inclusive (524 288 000 bytes). Límites aprobados: hasta 10 archivos y 1 GiB (1 073 741 824 bytes) total por lote; hasta 10 lotes salientes esperando además de uno activo. Límites de recuperación aprobados: hasta 10 contextos suspendidos por dispositivo y 1 GiB de parciales conservados por dispositivo. Comprobar espacio y cuotas antes de autorizar, al reanudar y durante la recepción; reservar capacidad de contexto y parcial para la operación activa de modo que pueda suspenderse. Si no hay capacidad, rechazar la nueva operación con explicación (no borrar parciales válidos ajenos sin consentimiento). No reservar ni cargar todos los contenidos en RAM. |"
+    ],
+    [
+      "RNF-04",
+      "| RNF-04 | Memoria | Procesar archivos por streams con buffers acotados, sin leer un archivo completo en RAM. Verificarlo por revisión y pruebas de archivos de distintos tamaños. |"
+    ],
+    [
+      "RNF-05",
+      "| RNF-05 | Descubrimiento | Objetivo: detectar un equipo visible en hasta 10 s en una LAN de prueba compatible; expirar disponibilidad tras 15 s sin anuncios. Comprobar con varias ejecuciones y documentar condiciones. |"
+    ],
+    [
+      "RNF-06",
+      "| RNF-06 | Tiempos de espera | Conexión: 5 s; decisión humana (inicial o continuación): 60 s; inicio del primer archivo y del siguiente tras confirmación: 30 s; inactividad de transmisión: 30 s; vigencia aprobada del QR: 120 s desde su generación. Los demás tiempos de esta fila siguen pendientes de aprobación. Los plazos de solicitud empiezan cuando se activa el lote, no mientras está en cola. El timeout de transmisión puede producir interrupción recuperable; el plazo de recuperación de 24 h sigue corriendo en suspensión, en cola de continuación y en intentos fallidos. No se impone el plazo de inactividad a una transferencia que sigue avanzando. |"
+    ],
+    [
+      "RNF-07",
+      "| RNF-07 | Confidencialidad y autenticidad | Las transferencias y sus metadatos sensibles usan TLS con identidad verificada. Se rechaza una identidad no confiable; no se deshabilita la validación para evitar errores. Las claves privadas se protegen y no se incluyen en el repositorio. |"
+    ],
+    [
+      "RNF-08",
+      "| RNF-08 | Validación y mínimo privilegio | Validar formato, tamaño, nombre y autorización; restringir escritura a destinos permitidos y limitar conexiones y solicitudes. Comprobar entradas inválidas y operaciones no autorizadas. |"
+    ],
+    [
+      "RNF-09",
+      "| RNF-09 | Usabilidad | La interfaz permanece operable durante las tareas de red, muestra estados y errores comprensibles, distingue pausar, reanudar y cancelar definitivamente, informa de los datos recuperables y del vencimiento exacto o estimado. Con vigencia indeterminada, explica el bloqueo y ofrece la cancelación definitiva. La interfaz evita depender únicamente del color para comunicar resultados. |"
+    ],
+    [
+      "RNF-10",
+      "| RNF-10 | Persistencia | Historial, preferencias, manifiesto, checkpoints recuperables, evidencia temporal y vencimientos fijados se conservan tras reinicio. Los bytes confirmados deben tener correspondencia con datos duraderos; se reconcilian inconsistencias y temporales antes de aceptar una continuación. Los lotes ordinarios en espera no se restauran automáticamente; los autorizados válidos se ofrecen para reanudación manual, nunca se transmiten solos. No se declaran éxitos falsos. |"
+    ],
+    [
+      "RNF-11",
+      "| RNF-11 | Mantenibilidad | Separar interfaz, estado, lógica de transferencia, persistencia y servicios de red conforme a la arquitectura aprobada; documentar responsabilidades y contratos. |"
+    ],
+    [
+      "RNF-12",
+      "| RNF-12 | Verificabilidad | Mantener pruebas unitarias, de integración y al menos un flujo principal automatizado. Los requisitos tienen identificadores y criterios de aceptación trazables a escenarios y pruebas. |"
+    ],
+    [
+      "RNF-13",
+      "| RNF-13 | Privacidad y observabilidad | No registrar contenido, credenciales, tokens ni claves. Las métricas se conservan localmente y los datos de demostración son sintéticos. |"
+    ],
+    [
+      "RNF-14",
+      "| RNF-14 | Recuperación y almacenamiento | Verificar bloques con tamaño acotado y hash incremental, sin cargar todo el archivo en memoria. Tamaño de bloque candidato aprobado como referencia de diseño: 1 MiB (1 048 576 bytes), con último bloque de longitud real; el tamaño definitivo y su contrato se ratificarán en arquitectura/API. Mantener parciales bajo control local, sin acceso público ni publicación prematura; limpiar tras cancelación, corrupción o expiración. Comprobar recuperación ante cierres en puntos de escritura y persistencia de checkpoint. |"
+    ],
+    [
+      "AC-01",
+      "| AC-01 | Cambiar el nombre, reiniciar y verificar persistencia de identidad y configuración. | RF-01, RF-02, RF-20 |"
+    ],
+    [
+      "AC-02",
+      "| AC-02 | Descubrir un equipo, detectar su desaparición y conectar por IP manual o QR válido. | RF-03–RF-05, RF-23, RNF-05 |"
+    ],
+    [
+      "AC-03",
+      "| AC-03 | Emparejar equipos y bloquear una identidad no verificada o revocada. | RF-06, RF-07, RNF-07 |"
+    ],
+    [
+      "AC-04",
+      "| AC-04 | Transferir un lote de varios archivos sintéticos Android → Windows y Windows → Android; comparar tamaño y SHA-256 de cada archivo, revisar guardado y confirmaciones. | RF-08–RF-16, RNF-01 |"
+    ],
+    [
+      "AC-05",
+      "| AC-05 | Rechazar y expirar solicitudes; comprobar que no se transmitió contenido. | RF-09–RF-11, RNF-06 |"
+    ],
+    [
+      "AC-06",
+      "| AC-06 | Cancelar definitivamente una operación activa o suspendida; verificar liberación de recursos, invalidación de recuperación y limpieza de parciales. Repetir con el otro extremo desconectado y comprobar rechazo posterior y limpieza remota al contactar o expirar. | RF-14, RF-17, RF-27, RN-17 |"
+    ],
+    [
+      "AC-07",
+      "| AC-07 | Probar archivos alterados, tamaños incorrectos, nombres inválidos, autorización reutilizada, archivo ajeno al manifiesto y dispositivo ocupado. | RF-11, RF-15–RF-17, RF-24, RNF-08 |"
+    ],
+    [
+      "AC-08",
+      "| AC-08 | Cerrar y abrir LocalDrop; consultar registros, preferencias y estados terminales. | RF-18–RF-20, RNF-10 |"
+    ],
+    [
+      "AC-09",
+      "| AC-09 | Consultar diagnóstico y métricas reales; verificar que no se inventan mediciones. | RF-13, RF-21, RF-22 |"
+    ],
+    [
+      "AC-10",
+      "| AC-10 | Repetir el flujo principal sin Internet y con LAN disponible. | RNF-02, RN-12 |"
+    ],
+    [
+      "AC-11",
+      "| AC-11 | Transferir archivos sintéticos de 0 bytes, 1 MiB, 10 MiB, 100 MiB y 500 MiB; rechazar 500 MiB + 1 byte; aceptar lotes válidos de hasta 10 archivos y 1 GiB inclusive, y rechazar 11 archivos o 1 GiB + 1 byte. | RF-08, RF-15, RNF-03, RNF-04 |"
+    ],
+    [
+      "AC-12",
+      "| AC-12 | Simular pérdida de confirmación final; comprobar estados locales coherentes. | RF-16–RF-19, RN-10 |"
+    ],
+    [
+      "AC-13",
+      "| AC-13 | Encolar tres lotes, comprobar orden FIFO y ausencia de solapamiento, cancelar un pendiente y verificar que no se envió solicitud para él; comprobar el límite de 10 pendientes, rechazar un undécimo, y comprobar que la cabeza ocupada bloquea el avance de los siguientes hasta reintento manual o cancelación. | RF-09, RF-14, RF-24, RN-04, RNF-03 |"
+    ],
+    [
+      "AC-14",
+      "| AC-14 | Comprobar que solo se admite aceptar o rechazar el lote completo, sin selección parcial previa. Aceptar tres archivos e introducir un fallo no recuperable en el segundo: conservar el primero confirmado, marcar el segundo fallido, impedir el tercero y mostrar resultado parcial. Probar también cancelación y lote de archivos vacíos. | RF-12–RF-19, RN-13 |"
+    ],
+    [
+      "AC-15",
+      "| AC-15 | Generar y mostrar QR en ambas plataformas; escanear con cámara en Android e importar una imagen QR en ambas plataformas. Comprobar vigencia de 120 s y rechazo por el emisor del QR al vencer el plazo, incluso si el lector presenta una vigencia distinta. Rechazar QR inválido, expirado, fuera de LAN o de identidad discrepante; comprobar que no evita emparejamiento ni autorización. | RF-05–RF-07, RF-23, RN-14, RNF-06–RNF-08 |"
+    ],
+    [
+      "AC-16",
+      "| AC-16 | Reiniciar con lotes ordinarios pendientes o autorizados activos; comprobar historial reconciliado, recuperables separados y ausencia de envíos automáticos. | RF-18, RF-24, RF-26, RF-27, RNF-10 |"
+    ],
+    [
+      "AC-17",
+      "| AC-17 | Pausar manualmente un archivo sintético de 500 MiB en medio de un bloque, reanudar tras nuevo consentimiento y comprobar que el primer byte reenviado coincide con el checkpoint durable, sin reenviar bloques confirmados; comparar SHA-256 final. | RF-25–RF-27, RF-15, RN-15 |"
+    ],
+    [
+      "AC-18",
+      "| AC-18 | Cortar Wi-Fi durante el segundo archivo de un lote, restablecer la LAN y reanudar manualmente; conservar el primero sin duplicarlo, completar los pendientes y verificar todos los hashes. | RF-17, RF-26, RF-27, RN-18 |"
+    ],
+    [
+      "AC-19",
+      "| AC-19 | Cerrar y abrir ambas aplicaciones durante un lote autorizado; comprobar recuperación manual desde checkpoint, incluidos cierres entre escritura y confirmación; si la fuente pierde permiso, volver a seleccionar contenido idéntico. | RF-26, RF-27, RNF-10, RNF-14 |"
+    ],
+    [
+      "AC-20",
+      "| AC-20 | Alterar fuente, prefijo, hash de bloque, offset, manifiesto o identidad y comprobar rechazo seguro, sin publicar contenido inválido ni reusar permisos de sesión. Probar también rechazo explícito del receptor. | RF-07, RF-15, RF-26, RF-27, RN-15, RN-17 |"
+    ],
+    [
+      "AC-21",
+      "| AC-21 | Con relojes de prueba, comprobar vencimiento exacto tras suspensión registrada y estimado tras cierre abrupto sin instante fiable. Verificar el aviso de estimación, la conservación del plazo por reinicios, cola, negociación e intentos fallidos y que solo reanudar efectivamente y volver a suspender inicia otro plazo. Comprobar vigencia por extremo, bloqueo y retención privada dentro de las cuotas cuando la vigencia sea indeterminada. Demostrar cancelación y limpieza cuando se comprueba la expiración o invalidez, sin borrar confirmados. Al volver a poder comprobar la vigencia, verificar el mismo vencimiento. | RF-26, RF-27, RN-16, RNF-09, RNF-10, RNF-14 |"
+    ],
+    [
+      "AC-22",
+      "| AC-22 | Pausar un lote con otros esperando; verificar liberación del turno, incorporación de la continuación al final de FIFO, ausencia de solapamiento, tratamiento de cola llena/receptor ocupado y persistencia del vencimiento. Verificar los límites de 10 contextos suspendidos y 1 GiB de parciales por dispositivo: rechazar operaciones que excedan la capacidad reservable sin borrar parciales válidos ajenos. | RF-24–RF-27, RN-04, RNF-03, RNF-14 |"
+    ],
+    [
+      "FL-01",
+      "1. El usuario abre LocalDrop y configura o conserva el nombre sugerido.\n2. Habilita la disponibilidad y consulta los dispositivos encontrados.\n3. Selecciona un dispositivo, introduce su dirección manualmente o lee un QR mostrado por el otro equipo.\n4. Ambos usuarios verifican la identidad presentada por sus equipos.\n5. Si la verificación es correcta, se registra el emparejamiento. En caso contrario, se bloquea el intercambio."
+    ],
+    [
+      "FL-02",
+      "1. El emisor selecciona uno o varios archivos válidos y un receptor emparejado; puede hacerlo en cualquier orden.\n2. Revisa el manifiesto y añade el lote a la cola. Al llegar su turno, la aplicación revalida el destino y prepara tamaños y hashes mediante streams.\n3. El emisor solicita la transferencia del manifiesto mediante una conexión autenticada. Si el receptor está ocupado, se aplica FL-06.\n4. El receptor comprueba identidad, lista y espacio total disponible; acepta el lote completo.\n5. El emisor transmite cada archivo en secuencia; ambos consultan el progreso individual y global.\n6. El receptor verifica, guarda y confirma cada archivo antes de iniciar el siguiente. Una vez confirmados todos, el lote queda completado.\n7. Los equipos actualizan su historial y el receptor muestra cómo acceder a los archivos. Se libera el turno para el siguiente lote."
+    ],
+    [
+      "FL-03",
+      "1. El receptor rechaza la solicitud o no responde dentro del plazo definido.\n2. La solicitud pasa a rechazada o expirada según corresponda.\n3. No se inicia el envío de contenido. Se registra el resultado y se libera la operación."
+    ],
+    [
+      "FL-04",
+      "1. Durante un lote autorizado, cualquiera de las partes puede pausar; una pérdida de conexión, inactividad o cierre se registra como interrupción recuperable si existe contexto válido.\n2. En pausa o interrupción se cierran conexiones y archivos, se conserva el último checkpoint verificado y persistido, se descartan bytes posteriores no confirmados y se libera el turno. No se inicia otro archivo del lote suspendido.\n3. Ambos extremos muestran el estado conocido y la vigencia de recuperación. Si no pueden comunicarse, sus estados pueden diferir temporalmente; se reconcilian al volver a contactar.\n4. Si el usuario cancela definitivamente o se produce un fallo no recuperable, se invalida la recuperación, se limpia el parcial local y se conservan únicamente los archivos ya confirmados. La limpieza remota se ejecuta al recibir la cancelación o al vencer el plazo.\n5. Una operación suspendida puede continuar mediante FL-08; una terminal no recuperable requiere un lote nuevo y consentimiento nuevo."
+    ],
+    [
+      "FL-05",
+      "1. Si el tamaño o hash de un archivo no coincide, el receptor rechaza el temporal, comunica el fallo y detiene el lote; conserva los archivos ya confirmados.\n2. Si el archivo se verifica y guarda, pero se pierde la confirmación, el receptor conserva su resultado exitoso local y el emisor muestra un resultado no confirmado. El emisor no declara éxito sin confirmación.\n3. No se reenvía contenido automáticamente ni se continúa con el siguiente archivo si la confirmación se pierde. Si se recupera una operación suspendida, se reconcilian las confirmaciones persistidas del receptor sin duplicar archivos. Cuando no puede determinarse el resultado final, se mantiene el estado no confirmada; no se trata como un archivo parcial reanudable. Una nueva transferencia requiere una nueva autorización."
+    ],
+    [
+      "FL-06",
+      "1. Mientras una operación está activa, el emisor añade otros lotes a su cola local; no se envían solicitudes para estos todavía.\n2. Al liberar el turno, el primer lote FIFO se prepara y solicita autorización. Si el receptor está ocupado, la cabeza queda en espera; el usuario puede reintentar o cancelar. Los lotes siguientes no la adelantan.\n3. Tras un resultado terminal, pausa o interrupción, se libera el turno y se procesa el siguiente lote. Al cerrar inesperadamente la aplicación, los lotes ordinarios pendientes se registran como fallidos por cierre antes de autorizar y no se reenvían automáticamente; los autorizados recuperables aparecen aparte. Si el usuario solicita reanudar, el emisor lo añade al final de la cola."
+    ],
+    [
+      "FL-07",
+      "1. Un equipo visible muestra su QR temporal; el otro lo escanea en Android o importa una imagen QR seleccionada en Android o Windows.\n2. LocalDrop valida formato, vigencia y destino LAN, comprueba disponibilidad e identidad presentada; si falla, informa y ofrece IP manual.\n3. Si no existe confianza vigente, ambos usuarios realizan la verificación de identidad y confirman el emparejamiento. Leer el QR no autoriza recibir archivos."
+    ],
+    [
+      "FL-08",
+      "1. Tras una pausa o interrupción, incluido el cierre de una o ambas aplicaciones, el usuario consulta el lote, sus archivos confirmados, el checkpoint disponible y el vencimiento exacto o estimado. Si la vigencia es indeterminada, se informa el motivo del bloqueo y se ofrece cancelar definitivamente.\n2. El emisor solicita reanudar y encola la continuación al final de la FIFO; si el receptor lo solicita, se requiere acción del emisor. No se inicia una transmisión en segundo plano ni automáticamente al reconectar.\n3. Al disponer ambos equipos de turno y conexión, se verifica que las identidades emparejadas y el manifiesto original coincidan; el receptor confirma explícitamente la continuación. Se establece una nueva sesión de transferencia autenticada, sin reutilizar permisos de sesión anteriores.\n4. El emisor comprueba el contenido original mediante tamaño y SHA-256; si perdió acceso, el usuario puede seleccionar de nuevo un archivo idéntico. Cada extremo verifica la vigencia de su contexto local. El receptor valida espacio, prefijo y checkpoint durable contra los hashes esperados. Si hay bytes sin confirmar, se descartan.\n5. Se continúa el mismo archivo desde el offset validado por el receptor, sin reenviar bloques confirmados ni archivos ya guardados. Se verifica cada bloque restante y, al terminar el archivo, el tamaño y SHA-256 completo antes de publicarlo. Se procesan los archivos pendientes del mismo lote.\n6. Si el receptor está ocupado o no disponible, se espera una acción manual dentro de la vigencia. Si la vigencia es indeterminada, se bloquea la continuación y se aplica la retención de RN-16. Si rechaza la continuación, el contexto es inválido, se detecta corrupción o vence el plazo, no se transmite contenido; se termina la recuperación y se limpian parciales según corresponda. Si solo se pierde conectividad durante la negociación, el lote sigue recuperable mientras sea válido."
+    ]
+  ],
+  "architectureDiagrams": [
+    "9c5d5a68b174930fd4ce9b44e191521cc49e7ff83606dde0f37a728d40664e15",
+    "d012ac314235489e54008ae2ef970fc18905937433d77d0b6d77501b51399d3d",
+    "6b8a9946f2d2a278b1f5118443f40807eeae6a38942be4bd2ef202836645dd26",
+    "833b97185dbfac8c5d80f8268419e17c16da9695496329c57c135e73937867e3",
+    "2fcdf3add3db08c69187300b187ae0ee26e48f05e53073ebd3c3b159e26bd76b",
+    "b5d4b0a5b046bc09cf6adfef0bca321d70fc045766e2a9e0bdb19dd1f469368b",
+    "665baba41a7b848bca2d046e55366dd73d23319b00a46a019d36aa1a151b5f2a",
+    "874b509b39ba5cf5062cce52eb84f4c72c6fc86c1115d1760c1d7f66acf9675c"
+  ],
+  "adrs": [
+    "| ADR-01 |",
+    "| ADR-02 |",
+    "| ADR-03 |",
+    "| ADR-04 |",
+    "| ADR-05 |",
+    "| ADR-06 |",
+    "| ADR-07 |",
+    "| ADR-08 |",
+    "| ADR-09 |",
+    "| ADR-10 |",
+    "| ADR-11 |",
+    "| ADR-12 |",
+    "| ADR-13 |"
+  ]
+}

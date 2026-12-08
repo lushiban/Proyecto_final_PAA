@@ -1,0 +1,95 @@
+{
+  "alcance": "copias adjuntas; sin checkout Git ni ejecución de producto",
+  "files": {
+    "docs/propuesta.md": {
+      "original_sha256": "05cf47fbc206da496ebce6268ba1c5df8d77638ea21d0a42b6fe7b3386d7404b",
+      "candidato_sha256": "6f7cb2223cff5e66016f31c4f642fa7ecbe1f2dc5c9a996562e11f1865c0897d",
+      "estado": "candidato modificado"
+    },
+    "docs/seguridad.md": {
+      "original_sha256": "b50c3d1061dd7b0664cd476a20a669c58b3a7aa306d21d789223a7eeae5ebcd1",
+      "candidato_sha256": "b50c3d1061dd7b0664cd476a20a669c58b3a7aa306d21d789223a7eeae5ebcd1",
+      "estado": "sin cambios"
+    },
+    "docs/agent_skill.md": {
+      "original_sha256": "a2455fedbcb879498a3e5d9fbbccddace76545b5c2f9a80647d03ed75c25dc91",
+      "candidato_sha256": "30d31691d0453a38fcfabd56b48450a16525157fe129d79224aaf4f1de3c7311",
+      "estado": "candidato modificado"
+    },
+    "docs/api.md": {
+      "original_sha256": "85c91e5e803ea7be0218de18a063f2903fc11e62d2050ab04021e37cbc976cb5",
+      "candidato_sha256": "85c91e5e803ea7be0218de18a063f2903fc11e62d2050ab04021e37cbc976cb5",
+      "estado": "sin cambios"
+    },
+    "docs/arquitectura.md": {
+      "original_sha256": "c9d3689e40322f23715530ab64660bc8495d482688830efbf08bd73e7077a938",
+      "candidato_sha256": "c9d3689e40322f23715530ab64660bc8495d482688830efbf08bd73e7077a938",
+      "estado": "sin cambios"
+    },
+    "docs/bitacora_ia.md": {
+      "original_sha256": "0e51aca3b655bba24ddcddcee5e3c4fff1cf61255a16094d65e805fb3f3bb9dc",
+      "candidato_sha256": "3697e10686cdcfa948cae5793074152256fe6c991d5cdd3617c3433e6eb1106d",
+      "estado": "solo apéndice"
+    },
+    "docs/investigacion.md": {
+      "original_sha256": "0a140e5b4684797f10026a4cd808479e8824829fe1096358b8fa4d783751bb58",
+      "candidato_sha256": "422f782ed23e84d5f3612fb853f5d8e579f6197ac32f99a72ce514b9dfd4625c",
+      "estado": "candidato modificado"
+    },
+    "docs/mcp.md": {
+      "original_sha256": "0e8ed3c1f0286ab84e353880e0c3b4f5bb5d041d0773cbb0c5861b513a2f21b1",
+      "candidato_sha256": "476a7f417c689e86f8382b2cbce89992374a6a19828caef7787335e102ed198d",
+      "estado": "candidato modificado"
+    },
+    "AGENTS.md": {
+      "original_sha256": "2d98419564bc8beae96e83cfb07dfb65f67a0baa0a933843ab4f87b1ecf5a756",
+      "candidato_sha256": "92c06043f548bed411bac804fc55b2aa8750c124d9382e851d2889c621483b31",
+      "estado": "candidato modificado"
+    },
+    "spec/spec.md": {
+      "original_sha256": "ead4b45c13634a11f9eef44269927310b7d5bfe2adb4132ea29ed99923caa1a9",
+      "candidato_sha256": "ead4b45c13634a11f9eef44269927310b7d5bfe2adb4132ea29ed99923caa1a9",
+      "estado": "sin cambios"
+    },
+    "spec/tasks.md": {
+      "original_sha256": "6798bb465a41df4737b64b7e8bb958b7544769b71dfaf564e2811a23f12767e5",
+      "candidato_sha256": "bab32ad6f654ced75863f9cd5cb8d19b2387cbc1acfe0d131b1414f0e5207fac",
+      "estado": "candidato modificado"
+    },
+    "spec/escenarios.feature": {
+      "original_sha256": "29eaac1a34b1e53dec05b325e485628c2be08647f1584b37b09ccd2b5813475d",
+      "candidato_sha256": "29eaac1a34b1e53dec05b325e485628c2be08647f1584b37b09ccd2b5813475d",
+      "estado": "sin cambios"
+    },
+    "spec/plan.md": {
+      "original_sha256": "4b54a8f07f8d89968764be40497666fb5c7463a04ff50e2a45936e2756366434",
+      "candidato_sha256": "63743d9cf1e361e97c9b3e4d4dbb2d365a3c016756908b0f8e5ad617c893a647",
+      "estado": "candidato modificado"
+    }
+  },
+  "bdd": {
+    "definiciones": 143,
+    "escenarios_individuales": 97,
+    "outlines": 46,
+    "filas_examples": 175,
+    "casos_por_recuento_lexico": 272,
+    "parser_oficial_ejecutado": false,
+    "titulos_previos_conservados": 121,
+    "nuevos_vinculados": 22,
+    "reciprocidad_indice": true
+  },
+  "tareas": {
+    "ids": 89,
+    "dependencias_iguales": true,
+    "grafo_aciclico": true,
+    "raices": [
+      "TASK-00-01"
+    ]
+  },
+  "contratos": {
+    "endpoints": 19,
+    "CT": 38,
+    "ST": 40
+  },
+  "estado": "candidata para revisión humana G0; G1 no autorizada"
+}
