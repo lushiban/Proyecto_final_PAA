@@ -1,0 +1,186 @@
+import 'dart:isolate';
+import 'dart:math';
+
+import 'package:sqlite3/sqlite3.dart';
+
+class LocalSettings {
+  const LocalSettings(this.installationId, this.displayName);
+  final String installationId;
+  final String displayName;
+}
+
+class TransferRecord {
+  const TransferRecord({
+    required this.operationId,
+    required this.direction,
+    required this.name,
+    required this.size,
+    required this.sha256,
+    required this.status,
+    required this.bytes,
+    required this.startedAt,
+    required this.finishedAt,
+    required this.localPath,
+    required this.error,
+  });
+
+  final String operationId;
+  final String direction;
+  final String name;
+  final int size;
+  final String sha256;
+  final String status;
+  final int bytes;
+  final DateTime startedAt;
+  final DateTime finishedAt;
+  final String? localPath;
+  final String? error;
+}
+
+class HistoryStore {
+  const HistoryStore(this.path);
+  final String path;
+
+  Future<void> initialize() async {
+    final id = List<int>.generate(
+      16,
+      (_) => Random.secure().nextInt(256),
+    ).map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
+    final databasePath = path;
+    await Isolate.run(() {
+      final db = sqlite3.open(databasePath);
+      try {
+        final version =
+            db.select('PRAGMA user_version').single.columnAt(0) as int;
+        if (version > 1) throw StateError('Unsupported database version');
+        if (version == 0) {
+          db.execute('''CREATE TABLE IF NOT EXISTS settings (
+            id INTEGER PRIMARY KEY CHECK(id = 1),
+            installation_id TEXT NOT NULL,
+            display_name TEXT NOT NULL
+          )''');
+          db.execute('''CREATE TABLE IF NOT EXISTS transfers (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            operation_id TEXT NOT NULL,
+            direction TEXT NOT NULL,
+            name TEXT NOT NULL,
+            size INTEGER NOT NULL,
+            sha256 TEXT NOT NULL,
+            status TEXT NOT NULL,
+            bytes INTEGER NOT NULL,
+            started_at TEXT NOT NULL,
+            finished_at TEXT NOT NULL,
+            local_path TEXT,
+            error TEXT
+          )''');
+          db.execute('PRAGMA user_version = 1');
+        }
+        db.execute(
+          'INSERT OR IGNORE INTO settings (id, installation_id, display_name) VALUES (1, ?, ?)',
+          [id, 'LocalDrop'],
+        );
+      } finally {
+        db.close();
+      }
+    });
+  }
+
+  Future<LocalSettings> settings() async {
+    final databasePath = path;
+    return Isolate.run(() {
+      final db = sqlite3.open(databasePath);
+      try {
+        final row = db
+            .select(
+              'SELECT installation_id, display_name FROM settings WHERE id = 1',
+            )
+            .single;
+        return LocalSettings(
+          row['installation_id'] as String,
+          row['display_name'] as String,
+        );
+      } finally {
+        db.close();
+      }
+    });
+  }
+
+  Future<void> setDisplayName(String name) async {
+    if (name.trim() != name ||
+        name.isEmpty ||
+        name.length > 64 ||
+        name.codeUnits.any((code) => code < 32)) {
+      throw ArgumentError.value(name, 'name');
+    }
+    final databasePath = path;
+    await Isolate.run(() {
+      final db = sqlite3.open(databasePath);
+      try {
+        db.execute('UPDATE settings SET display_name = ? WHERE id = 1', [name]);
+      } finally {
+        db.close();
+      }
+    });
+  }
+
+  Future<void> add(TransferRecord record) async {
+    final databasePath = path;
+    await Isolate.run(() {
+      final db = sqlite3.open(databasePath);
+      try {
+        db.execute(
+          '''INSERT INTO transfers
+          (operation_id, direction, name, size, sha256, status, bytes,
+           started_at, finished_at, local_path, error)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
+          [
+            record.operationId,
+            record.direction,
+            record.name,
+            record.size,
+            record.sha256,
+            record.status,
+            record.bytes,
+            record.startedAt.toUtc().toIso8601String(),
+            record.finishedAt.toUtc().toIso8601String(),
+            record.localPath,
+            record.error,
+          ],
+        );
+      } finally {
+        db.close();
+      }
+    });
+  }
+
+  Future<List<TransferRecord>> recent() async {
+    final databasePath = path;
+    return Isolate.run(() {
+      final db = sqlite3.open(databasePath);
+      try {
+        return db
+            .select('''SELECT operation_id, direction, name, size, sha256,
+          status, bytes, started_at, finished_at, local_path, error
+          FROM transfers ORDER BY id DESC LIMIT 100''')
+            .map(
+              (row) => TransferRecord(
+                operationId: row['operation_id'] as String,
+                direction: row['direction'] as String,
+                name: row['name'] as String,
+                size: row['size'] as int,
+                sha256: row['sha256'] as String,
+                status: row['status'] as String,
+                bytes: row['bytes'] as int,
+                startedAt: DateTime.parse(row['started_at'] as String),
+                finishedAt: DateTime.parse(row['finished_at'] as String),
+                localPath: row['local_path'] as String?,
+                error: row['error'] as String?,
+              ),
+            )
+            .toList();
+      } finally {
+        db.close();
+      }
+    });
+  }
+}
