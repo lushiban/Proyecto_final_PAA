@@ -1,6 +1,6 @@
 # LocalDrop — matriz de entrega académica candidata
 
-**Fecha:** 08/12/2026 (Ecuador). **Rama:** `codex/mvp-paquete-a`. **Alcance:** [MVP ratificado](mvp_entrega.md), conservando la arquitectura original en `scope/pre-mvp-v1.3`. «Demostrado» se usa solo para la evidencia citada; la versión candidata aún no tiene validación física ni CI final.
+**Fecha:** 08/12/2026 (Ecuador). **Rama:** `codex/mvp-paquete-a`, [PR borrador #7](https://github.com/lushiban/Proyecto_final_PAA/pull/7). **Alcance:** [MVP ratificado](mvp_entrega.md), conservando la arquitectura original en `scope/pre-mvp-v1.3`. «Demostrado» se usa solo para la evidencia citada; la versión candidata aún no tiene validación física repetida.
 
 | Criterio | Estado | Evidencia y límite |
 | --- | --- | --- |
@@ -10,7 +10,7 @@
 | Streams, 50 MiB, integridad, no sobrescritura | Demostrado localmente | [Almacén](../Aplicacion/local_drop/lib/infrastructure/file_store.dart), [pruebas](../Aplicacion/local_drop/test/filesystem_safety_test.dart); el límite de 50 MiB se prueba en dominio, falta transferencia física al límite. |
 | SQLite e historial, tasa media | Demostrado localmente; parcial físico | [Prueba de persistencia](../Aplicacion/local_drop/test/history_store_test.dart), [cierre técnico](../evidencias/mvp/cierre-tecnico.md). La tasa mide operación completa, no red. |
 | Análisis, pruebas, cobertura y builds | Demostrado localmente | [Cierre técnico](../evidencias/mvp/cierre-tecnico.md): análisis 0 problemas, 21/21 pruebas, 51,94 % líneas, APK y Windows exit 0. |
-| CI/CD y protección de main | Parcial | [Workflow](../.github/workflows/ci.yml), [control negativo histórico](../evidencias/ci/TASK-01-05/resultado-proteccion-main.md). CI de esta rama aún sin comprobar. |
+| CI/CD y protección de main | Demostrado para PR #7; integración pendiente | [Workflow](../.github/workflows/ci.yml), [control negativo histórico](../evidencias/ci/TASK-01-05/resultado-proteccion-main.md). [Run 48127726658](https://github.com/lushiban/Proyecto_final_PAA/actions/runs/48127726658): Ubuntu y Windows concluyeron correctamente; tras este ajuste documental se requiere revisar el nuevo run. |
 | MCP real | Demostrado localmente | [Servidor y sesión stdio](mcp.md), [transcript](../evidencias/mcp/sesion-mvp.md); una herramienta de cinco previstas históricamente. |
 | Bloque avanzado | Demostrado como evaluación/HITL histórico; cierre pendiente | [Rúbrica y checkpoints](bloque_avanzado.md). H1 y release sin aprobación humana. |
 | Investigación aplicada | Demostrado en banco local | [INV-L01](investigacion.md), [CSV](../evidencias/investigacion/inv-l01-results.csv); hashing Python, no benchmark de red Flutter. |
@@ -22,6 +22,6 @@
 ## Acciones para cerrar
 
 1. Ejecutar ambos sentidos y negativos principales con el APK y Windows ZIP **candidatos**; comparar SHA-256 de origen y destino, verificar historial tras reiniciar y conservar capturas sanitizadas.
-2. Publicar la rama y comprobar CI del PR; corregir fallos concretos sin rebajar gates.
+2. Comprobar el run del último commit del [PR #7](https://github.com/lushiban/Proyecto_final_PAA/pull/7); corregir fallos concretos sin rebajar gates.
 3. Presentar diff, CI, límites y artefactos al responsable para ratificar H1, integrar el PR, decidir licencia y autorizar release `v1.0`.
 4. Confirmar con el profesor la aceptación del recorte y modalidad individual si aún falta evidencia externa, y grabar un video de respaldo manualmente.

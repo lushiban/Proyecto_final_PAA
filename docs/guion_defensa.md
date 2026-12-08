@@ -35,7 +35,7 @@ adb push "$env:TEMP\localdrop-demo-1mib.bin" /sdcard/Download/localdrop-demo-1mi
 
 **2:40–3:25 — Ingeniería.** Explicar tres vistas Flutter, coordinador de una operación, [`LiteHost`](../Aplicacion/local_drop/lib/infrastructure/lite_host.dart), [`LiteClient`](../Aplicacion/local_drop/lib/infrastructure/lite_client.dart), [`LocalFileStore`](../Aplicacion/local_drop/lib/infrastructure/file_store.dart) y SQLite en [`HistoryStore`](../Aplicacion/local_drop/lib/infrastructure/history_store.dart). [SDD](../spec/spec.md) define límites; [BDD](../spec/escenarios.feature) expresa comportamientos; tres cambios de cierre siguieron RED→GREEN, sin presentar BDD como pruebas ejecutadas.
 
-**3:25–4:10 — Calidad y CI.** Mostrar `flutter analyze --no-pub` sin problemas, `flutter test --coverage --no-pub` con 21 aprobadas y 51,94 % de cobertura local. El [workflow](../.github/workflows/ci.yml) construye Ubuntu y Windows; [control negativo](../evidencias/ci/TASK-01-05/resultado-proteccion-main.md) bloqueó un PR fallido. La CI del nuevo PR solo se afirma cuando termine.
+**3:25–4:10 — Calidad y CI.** Mostrar `flutter analyze --no-pub` sin problemas, `flutter test --coverage --no-pub` con 21 aprobadas y 51,94 % de cobertura local. El [workflow](../.github/workflows/ci.yml) construye Ubuntu y Windows; [control negativo](../evidencias/ci/TASK-01-05/resultado-proteccion-main.md) bloqueó un PR fallido. El [run 48127726658](https://github.com/lushiban/Proyecto_final_PAA/actions/runs/48127726658) del PR #7 concluyó verde; revisar el run del último commit antes de exponer.
 
 **4:10–4:50 — MCP real.** Desde la raíz ejecutar:
 

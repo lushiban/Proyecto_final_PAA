@@ -32,4 +32,6 @@ Los builds se ejecutaron en secuencia por el problema de memoria del equipo. El 
 | `LocalDrop-Android-v1.0-candidate.apk` | 55 991 089 | `62CB460E9B2208999E2E58E83FB7CAFEEBEF682134E398EF5F5E5D2ABD7CD944` |
 | `LocalDrop-Windows-x64-v1.0-candidate.zip` | 13 193 940 | `7F1EB78C79756E04D035CA36A856F2DA8529DAB54D5CF2ED42342C137179A7CA` |
 
-Pendientes: prueba física de la versión candidata en ambos sentidos, negativos físicos, CI real del PR, revisión humana, MCP funcional y bloque avanzado con evidencia. No declarar `v1.0` definitivo hasta resolver los bloqueos críticos y el checkpoint humano.
+CI del [PR borrador #7](https://github.com/lushiban/Proyecto_final_PAA/pull/7): [run 48127726658](https://github.com/lushiban/Proyecto_final_PAA/actions/runs/48127726658), código 0; Ubuntu concluyó formato, análisis, pruebas, cobertura y APK debug; Windows concluyó build x64 debug y ZIP. Este run corresponde al commit `8be4fc7`; el ajuste documental posterior requiere un nuevo check. [MCP](../mcp/sesion-mvp.md) y [bloque avanzado](../../docs/bloque_avanzado.md) tienen evidencia propia.
+
+Pendientes: prueba física de la versión candidata en ambos sentidos, negativos físicos, revisión humana y checkpoint de H1/integración/release. No declarar `v1.0` definitivo hasta resolver los bloqueos críticos.
