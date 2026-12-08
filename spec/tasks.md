@@ -2,8 +2,8 @@
 
 **Versión:** 0.2 ratificada en G0 · **Fecha:** 07/12/2026\
 **Destino:** `spec/tasks.md`\
-**Estado:** backlog ratificado por el usuario en G0 el 07/12/2026. Desarrollo pendiente de G1.\
-**Rama de planificación verificada en esta integración:** `planificacion_de_proyecto`.\
+**Estado:** backlog ratificado en G0. El usuario autorizó G1 el 07/12/2026 (Ecuador), limitada a infraestructura inicial y CI/CD de INC-01.\
+**Rama G0 publicada:** `planificacion_de_proyecto`. **Rama local INC-01:** `chore/ci-infrastructure`.\
 **Origen:** `spec/plan.md` v0.2 ratificado, INC-00–15, G0–G5, SDD v1.3, BDD vigente, arquitectura v1.2, API v1.1 y seguridad v1.0.
 
 ## 1. Uso y fuentes
@@ -23,7 +23,7 @@ Fuentes: versiones vigentes en el repositorio, cierres verificables, Gherkin ofi
 
 IDs `TASK-<INC>-<secuencia>` estables. Dependencias significan que el resultado previo debe estar aprobado/verificado según corresponda; una dependencia puede cubrir un módulo parcial sin cerrar un criterio de aceptación completo. G0, G1, G2, G3, G4, G5 son puertas humanas, nunca autoaprobaciones. `DOC`: documentación; `HUM`: decisión/revisión humana; `SPIKE`: experimento de viabilidad aislado; `TDD`: cambio funcional con RED–GREEN–REFACTOR; `VER`: ejecución/integración/verificación de un resultado. No imponer TDD ficticio a documentación ni prototipos exploratorios.
 
-INC-00 cerrado documentalmente por decisión G0 del usuario. TASK-01-01 queda pendiente de decisión humana G1; las tareas de desarrollo esperan sus puertas y dependencias. El usuario es responsable y único desarrollador asistido por agentes. Codex aporta evidencia y revisión técnica; el usuario aprueba. El profesor evalúa y confirma si corresponde revisión externa. Las acciones Git, instalaciones, cambios de permisos y ejecución siguen sujetos a AGENTS.md.
+INC-00 cerrado y publicado. TASK-01-01 registra G1 autorizada por el usuario. INC-01 puede avanzar según sus dependencias y permisos. Las fichas de otros incrementos indican puertas técnicas mínimas y esperan autorización de alcance. El usuario es responsable y único desarrollador asistido por agentes. Codex aporta evidencia y revisión técnica; el usuario aprueba. El profesor evalúa y confirma si corresponde revisión externa. Las acciones Git, instalaciones, cambios de permisos y ejecución siguen sujetos a AGENTS.md.
 
 Cada ficha contiene alcance, dependencias, tipo, trazabilidad, prueba, aceptación y evidencia. Los 143 IDs BDD-001–143 son índices locales: se conservan los primeros 121 por título exacto y se asignan 122–143 a las nuevas definiciones en orden de aparición. No equivalen a etiquetas Gherkin ni a pruebas ejecutadas. INC-14 verifica todos los casos concretos.
 
@@ -41,20 +41,20 @@ Plantilla de actualización: `estado: ...; responsable: ...; revisor: ...; autor
 | Puerta | Tarea de decisión | Condición |
 | --- | --- | --- |
 | G0 | TASK-00-06 | Auditoría, documentos y contratos aprobados o candidatos explícitos para spikes; no inicio de código. |
-| G1 | TASK-01-01 | Cambio de fase y permisos autorizados; CI inicial se verifica en TASK-01-02–05, antes de dominio/spikes. |
+| G1 | TASK-01-01 | Aprobada el 07/12/2026 (Ecuador) para INC-01. TASK-01-02–05 conservan sus verificaciones y autorizaciones específicas. |
 | G2 | TASK-02-06 | SP-01–05 y evidencia crítica SPK-SEC-01–06; autoriza integración dependiente, no declara ADR-06 completamente cerrado. SPK-SEC-07 en INC-14/15. |
 | G3 | TASK-06-06 | Corte vertical seguro de un archivo Android↔Windows, evidencia y CI. |
 | G4 | TASK-14-05 | AC-01–22 y RNF, regresión y pruebas físicas, revisión humana. |
 | G5 | TASK-15-04 | Entrega académica, MCP/Skill/investigación, candidato a release; publicación comprobada en TASK-15-05. |
 
-G1 permite trabajo puro INC-03 y verificadores MCP tempranos sin esperar G2, dentro de contratos vigentes. Toda integración sensible espera G2. Si el mecanismo de identidad o almacenamiento falla, no se acepta fallback inseguro. Riesgos R-01–12 de plan §12 se conservan; especial atención TLS, publicación, durabilidad, FIFO, reloj, cuotas, entorno, dependencia, agentes y CI. La prioridad es resolver riesgo antes de ampliar alcance; no fijar fechas ni recortar MVP sin revisión formal.
+La autorización G1 del 07/12/2026 comprende solo INC-01. INC-02, INC-03, MCP y las restantes actividades esperan autorización del usuario. Toda integración sensible espera G2. Si el mecanismo de identidad o almacenamiento falla, no se acepta fallback inseguro. Riesgos R-01–12 de plan §12 se conservan; especial atención TLS, publicación, durabilidad, FIFO, reloj, cuotas, entorno, dependencia, agentes y CI. La prioridad es resolver riesgo antes de ampliar alcance; no fijar fechas ni recortar MVP sin revisión formal.
 
 ## 3. Resumen del backlog
 
 | Incremento | Tareas | Condición inicial |
 | --- | ---: | --- |
 | INC-00 — Cierre de planificación | 6 | Cierre documental ratificado en G0 |
-| INC-01 — Base de desarrollo y CI | 5 | TASK-01-01 pendiente de G1; ejecución posterior bloqueada |
+| INC-01 — Base de desarrollo y CI | 5 | G1 registrada. TASK-01-02 verificada localmente. Workflow propuesto y ejecución en GitHub Actions pendiente. |
 | INC-02 — Pruebas de viabilidad críticas | 6 | Bloqueado por fase y dependencias |
 | INC-03 — Dominio y puertos | 6 | Bloqueado por fase y dependencias |
 | INC-04 — Persistencia, identidad local y archivos | 6 | Bloqueado por fase y dependencias |
@@ -146,58 +146,58 @@ G1 permite trabajo puro INC-03 y verificadores MCP tempranos sin esperar G2, den
 
 #### TASK-01-01 — Autorizar transición y G1
 
-- **Tipo / estado / puerta:** HUM · Pendiente de decisión humana · G0 completada; decisión G1.
+- **Tipo / estado / puerta:** HUM · Cerrada documentalmente · G1 autorizada por el usuario el 07/12/2026 (Ecuador) para INC-01.
 - **Dependencias:** TASK-00-06.
 - **Alcance previsto:** AGENTS.md, Git settings (solo autorizado).
 - **Trazabilidad:** Proceso académico/INC correspondiente (no asignar requisito funcional ficticio).
 - **BDD:** sin asignación primaria; usar pruebas técnicas/documentales de esta ficha y dependencias, sin declarar cobertura implícita.
-- **Método de revisión/verificación:** Decidir cambio de fase, comandos, entorno, ramas, permisos, dependencias y CI inicial. La decisión G1 puede autorizar una fase inicial acotada de CI aunque la integración documental permanezca pendiente de checks; tramitar el PR por separado conforme a la política Git.
+- **Método de revisión/verificación:** Registrar G0 publicado, rama CI derivada, alcance G1, distribución Ubuntu/Windows, revisión independiente y permisos de la fase. Tramitar el PR por separado conforme a la política Git.
 - **Aceptación:** G1 habilitación explícita y registro; no sustituye evidencia CI posterior.
-- **Evidencia prevista:** `evidencias/ci/TASK-01-01/` (ruta propuesta), oráculo, resultado, limitaciones, diff/PR cuando aplique; bitácora autorizada. Responsable/revisor: por asignar según §2.
+- **Evidencia y cierre:** [Acta G1](../evidencias/ci/TASK-01-01/acta-g1.md). Decisión del usuario y registro de Codex. La revisión independiente se aplica a los cambios de infraestructura.
 
 #### TASK-01-02 — Comprobar entorno reproducible
 
-- **Tipo / estado / puerta:** VER · Bloqueada por fase actual · G1; no requiere G2 para esta tarea pura/aislada.
+- **Tipo / estado / puerta:** VER · Verificada para la línea base local · INC-01 autorizado.
 - **Dependencias:** TASK-01-01.
 - **Alcance previsto:** Aplicacion/local_drop/, evidencias/ci/.
 - **Trazabilidad:** Proceso académico/INC correspondiente (no asignar requisito funcional ficticio).
 - **BDD:** sin asignación primaria; usar pruebas técnicas/documentales de esta ficha y dependencias, sin declarar cobertura implícita.
 - **Método de revisión/verificación:** Verificar SDK y licencias reales, dispositivos Android/Windows, herramientas de compilación y checkout limpio de referencia.
 - **Aceptación:** Versiones, comandos y salidas registrados; proyecto base preservado; cualquier fallo se bloquea, no se oculta.
-- **Evidencia prevista:** `evidencias/ci/TASK-01-02/` (ruta propuesta), oráculo, resultado, limitaciones, diff/PR cuando aplique; bitácora autorizada. Responsable/revisor: por asignar según §2.
+- **Evidencia de verificación local:** [Diagnóstico, análisis y prueba](../evidencias/ci/TASK-01-02/resultado-verificacion.md). Doctor, análisis y una prueba del esqueleto con salida 0. Builds de CI y verificación física pendientes.
 
 #### TASK-01-03 — CI análisis, pruebas y cobertura
 
-- **Tipo / estado / puerta:** VER · Bloqueada por fase actual · G1; no requiere G2 para esta tarea pura/aislada.
+- **Tipo / estado / puerta:** VER · **Aprobada por el responsable humano (07/12/2026 Ecuador)** · Verificación positiva (PR #2, run `47960086752`, cobertura LCOV 92.31 % del esqueleto) y control negativo (PR #3 cerrado sin merge, run `47966864773`) completados · INC-01 autorizado.
 - **Dependencias:** TASK-01-02.
 - **Alcance previsto:** .github/workflows/, Aplicacion/local_drop/test/.
 - **Trazabilidad:** RNF-12.
 - **BDD:** sin asignación primaria; usar pruebas técnicas/documentales de esta ficha y dependencias, sin declarar cobertura implícita.
 - **Método de revisión/verificación:** Comprobar workflow con cambio válido y uno negativo controlado; formato/analyze/test/coverage; permisos mínimos.
 - **Aceptación:** PR real con checks y reporte de cobertura; fallo detectable sin debilitar tests.
-- **Evidencia prevista:** `evidencias/ci/TASK-01-03/` (ruta propuesta), oráculo, resultado, limitaciones, diff/PR cuando aplique; bitácora autorizada. Responsable/revisor: por asignar según §2.
+- **Evidencia inicial:** [Propuesta y revisión CI](../evidencias/ci/TASK-01-03/propuesta-ci.md) · [Resultado CI positivo](../evidencias/ci/TASK-01-03/resultado-ci-positivo.md) · [Resultado CI negativo](../evidencias/ci/TASK-01-03/resultado-ci-negativo.md). Limpieza de rama/worktree experimental pendiente de autorización.
 
 #### TASK-01-04 — CI artefactos Android y Windows
 
-- **Tipo / estado / puerta:** VER · Bloqueada por fase actual · G1; no requiere G2 para esta tarea pura/aislada.
+- **Tipo / estado / puerta:** VER · **Aprobada por el responsable humano (07/12/2026 Ecuador)** · Compilaciones e inspección estática de artefactos verificadas en PR #2 (run `47960086752`) y dependencia TASK-01-03 aprobada · INC-01 autorizado.
 - **Dependencias:** TASK-01-03.
 - **Alcance previsto:** .github/workflows/.
 - **Trazabilidad:** RNF-01, RNF-12.
 - **BDD:** sin asignación primaria; usar pruebas técnicas/documentales de esta ficha y dependencias, sin declarar cobertura implícita.
 - **Método de revisión/verificación:** Construir APK y Windows en runners compatibles; verificar artefactos, retención y logs sanitizados.
 - **Aceptación:** Builds verificables o bloqueo de entorno explícito; no publicar release ni secretos.
-- **Evidencia prevista:** `evidencias/ci/TASK-01-04/` (ruta propuesta), oráculo, resultado, limitaciones, diff/PR cuando aplique; bitácora autorizada. Responsable/revisor: por asignar según §2.
+- **Evidencia inicial:** [Artefactos previstos y comprobaciones pendientes](../evidencias/ci/TASK-01-04/propuesta-artefactos.md) · [Resultado de artefactos](../evidencias/ci/TASK-01-04/resultado-artefactos.md).
 
 #### TASK-01-05 — Protección de main y revisión PR
 
-- **Tipo / estado / puerta:** HUM · Bloqueada por fase actual · G1; no requiere G2 para esta tarea pura/aislada.
+- **Tipo / estado / puerta:** HUM · En progreso — Ruleset `28986466` (`LocalDrop main protection`) creado y verificado en `main` bajo Opción A (07/12/2026 Ecuador); pendientes comprobación experimental de bloqueo de PR fallido, integración a `main` y cierre · INC-01 autorizado.
 - **Dependencias:** TASK-01-03.
 - **Alcance previsto:** GitHub settings, evidencias/ci/.
 - **Trazabilidad:** RNF-12.
 - **BDD:** sin asignación primaria; usar pruebas técnicas/documentales de esta ficha y dependencias, sin declarar cobertura implícita.
 - **Método de revisión/verificación:** Aprobar checks obligatorios, protección y revisión; demostrar PR fallido bloqueado sin alterar main.
 - **Aceptación:** Settings y PR reales comprobados; CI inicial de ambas plataformas cerrada tras 01-04.
-- **Evidencia prevista:** `evidencias/ci/TASK-01-05/` (ruta propuesta), oráculo, resultado, limitaciones, diff/PR cuando aplique; bitácora autorizada. Responsable/revisor: por asignar según §2.
+- **Evidencia prevista:** [Configuración de protección de main](../evidencias/ci/TASK-01-05/configuracion-proteccion-main.md); pendientes demostración de bloqueo, diff/PR hacia `main` y cierre autorizado. Responsable/revisor: `lushiban` (modalidad individual declarada, sin segundo colaborador en GitHub).
 
 ### INC-02 — Pruebas de viabilidad críticas
 
@@ -1279,7 +1279,7 @@ Total: 102/102 IDs citados por trazabilidad primaria o revisión técnica. RNF-1
 
 ## 7. Trabajo paralelo y primeros encargos
 
-G0 consta como aprobada en TASK-00-06. Siguiente decisión: TASK-01-01 (G1), y si se autoriza, 01-02 (entorno), siguientes tareas CI según dependencias, luego SP-01–05 y dominio puro en paralelo cuando proceda. No ejecutar todas las fichas juntas. MCP catálogo/integridad puede adelantarse bajo sus permisos; instrumentar desde INC-06/08. G2, G4 y G5 permanecen separados.
+G0 consta en TASK-00-06 y G1 limitada a INC-01 en TASK-01-01. TASK-01-02 verificó la línea base local. Revisar la propuesta de TASK-01-03 y TASK-01-04 y obtener autorización para publicar y ejecutar el primer PR de CI. TASK-01-05 depende de checks observados y permisos de GitHub. G2, G4 y G5 permanecen separados.
 
 Ejemplo de prompt futuro (solo cuando fase y dependencias estén autorizadas): «Ejecuta exclusivamente TASK-03-01 de spec/tasks.md. Lee AGENTS.md, SDD, BDD y plan vigentes; verifica rama, autorización y dependencias. Presenta archivos afectados y oráculo. Realiza RED–GREEN–REFACTOR con límites exactos, conserva salida y no cambies requisitos. Entrega diff, pruebas, limitaciones y evidencia; no hagas commit/push sin autorización». Hoy no autoriza ejecutar ese ejemplo.
 
