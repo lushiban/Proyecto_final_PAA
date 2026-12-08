@@ -415,6 +415,10 @@ class _LocalDropPageState extends State<LocalDropPage> {
                   Text(
                     'Duración: ${row.finishedAt.difference(row.startedAt).inMilliseconds} ms',
                   ),
+                  if (row.averageBytesPerSecond != null)
+                    Text(
+                      'Tasa media de operación: ${row.averageBytesPerSecond!.toStringAsFixed(1)} B/s',
+                    ),
                   if (row.localPath != null) ...[
                     SelectableText('Ubicación privada: ${row.localPath}'),
                     TextButton(

@@ -51,6 +51,7 @@ class LocalDropController extends ChangeNotifier {
         Directory('${root.path}${Platform.pathSeparator}LocalDrop'),
       );
       await files.root.create(recursive: true);
+      await files.cleanIncompleteAtStartup();
       history = HistoryStore(
         '${files.root.path}${Platform.pathSeparator}localdrop.sqlite3',
       );

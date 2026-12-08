@@ -4,6 +4,28 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:local_drop/infrastructure/history_store.dart';
 
 void main() {
+  test('L-RF-10: average operation rate uses elapsed microseconds', () {
+    TransferRecord record(DateTime end) => TransferRecord(
+      operationId: 'rate',
+      direction: 'androidToWindows',
+      name: 'x',
+      size: 1000,
+      sha256: '0' * 64,
+      status: 'completed',
+      bytes: 1000,
+      startedAt: DateTime.utc(2026),
+      finishedAt: end,
+      localPath: null,
+      error: null,
+    );
+    expect(
+      record(DateTime.utc(2026).add(const Duration(milliseconds: 1500)))
+          .averageBytesPerSecond,
+      closeTo(666.6667, 0.001),
+    );
+    expect(record(DateTime.utc(2026)).averageBytesPerSecond, isNull);
+  });
+
   late Directory root;
   setUp(
     () async => root = await Directory.systemTemp.createTemp('ld-db-test-'),

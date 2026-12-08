@@ -5,6 +5,40 @@ import 'package:local_drop/domain/transfer.dart';
 import 'package:local_drop/infrastructure/file_store.dart';
 
 void main() {
+  test('L-RF-12: startup cleans only owned incomplete work', () async {
+    final root = await Directory.systemTemp.createTemp('ld-startup-test-');
+    addTearDown(() async => root.delete(recursive: true));
+    final temp = Directory('${root.path}${Platform.pathSeparator}temp');
+    final oldSource = Directory(
+      '${temp.path}${Platform.pathSeparator}source-old',
+    );
+    final oldReceive = Directory(
+      '${temp.path}${Platform.pathSeparator}receive-old',
+    );
+    final unrelated = Directory(
+      '${temp.path}${Platform.pathSeparator}unrelated',
+    );
+    final confirmed = File(
+      '${root.path}${Platform.pathSeparator}received${Platform.pathSeparator}confirmed.bin',
+    );
+    await oldSource.create(recursive: true);
+    await oldReceive.create();
+    await unrelated.create();
+    await confirmed.parent.create(recursive: true);
+    await File('${oldSource.path}${Platform.pathSeparator}partial')
+        .writeAsBytes([1]);
+    await File('${oldReceive.path}${Platform.pathSeparator}partial')
+        .writeAsBytes([2]);
+    await confirmed.writeAsBytes([3]);
+
+    await LocalFileStore(root).cleanIncompleteAtStartup();
+
+    expect(await oldSource.exists(), isFalse);
+    expect(await oldReceive.exists(), isFalse);
+    expect(await unrelated.exists(), isTrue);
+    expect(await confirmed.readAsBytes(), [3]);
+  });
+
   late Directory root;
   setUp(
     () async => root = await Directory.systemTemp.createTemp('ld-file-test-'),

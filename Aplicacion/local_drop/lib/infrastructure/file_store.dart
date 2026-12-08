@@ -21,6 +21,20 @@ class LocalFileStore {
 
   final Directory root;
 
+  /// At launch no transfer is active. Remove only work directories created by
+  /// this store; published files and unrelated entries are outside this scope.
+  Future<void> cleanIncompleteAtStartup() async {
+    final tempRoot = Directory('${root.path}${Platform.pathSeparator}temp');
+    if (!await tempRoot.exists()) return;
+    await for (final entry in tempRoot.list(followLinks: false)) {
+      final name = entry.path.split(Platform.pathSeparator).last;
+      if (entry is Directory &&
+          (name.startsWith('source-') || name.startsWith('receive-'))) {
+        await entry.delete(recursive: true);
+      }
+    }
+  }
+
   Future<PreparedFile> prepareSource(
     String name,
     Stream<List<int>> source,

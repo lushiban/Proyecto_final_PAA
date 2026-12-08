@@ -8,10 +8,12 @@ import 'file_store.dart';
 import 'history_store.dart';
 
 class LiteHost {
-  LiteHost(this.files, this.history);
+  LiteHost(this.files, this.history, {DateTime Function()? now})
+    : _now = now ?? DateTime.now;
 
   final LocalFileStore files;
   final HistoryStore history;
+  final DateTime Function() _now;
   final coordinator = SingleTransferCoordinator();
   final _changes = StreamController<void>.broadcast();
   HttpServer? _server;
@@ -52,7 +54,7 @@ class LiteHost {
     final server = await HttpServer.bindSecure(address, port, context);
     server.autoCompress = false;
     _token = _randomHex(32);
-    _expires = DateTime.now().toUtc().add(const Duration(minutes: 10));
+    _expires = _now().toUtc().add(const Duration(minutes: 10));
     _failedAuth = 0;
     _server = server;
     server.listen(_handle);
@@ -78,7 +80,7 @@ class LiteHost {
       throw StateError('No upload awaiting decision');
     }
     coordinator.accept(id);
-    _acceptedAt = DateTime.now().toUtc();
+    _acceptedAt = _now().toUtc();
     _changes.add(null);
   }
 
@@ -103,7 +105,7 @@ class LiteHost {
       throw StateError('Host occupied');
     }
     _offeredSource = file;
-    _offeredAt = DateTime.now().toUtc();
+    _offeredAt = _now().toUtc();
     _changes.add(null);
   }
 
@@ -112,7 +114,7 @@ class LiteHost {
     final expiry = _expires;
     if (token == null ||
         expiry == null ||
-        DateTime.now().toUtc().isAfter(expiry) ||
+        !_now().toUtc().isBefore(expiry) ||
         _failedAuth >= 20) {
       return false;
     }
@@ -176,7 +178,7 @@ class LiteHost {
 
   void _expireOffer() {
     final state = coordinator.state;
-    final now = DateTime.now().toUtc();
+    final now = _now().toUtc();
     if ((state == TransferState.pending &&
             _offeredAt != null &&
             now.difference(_offeredAt!) > const Duration(seconds: 60)) ||
@@ -221,7 +223,7 @@ class LiteHost {
           await _reply(request, HttpStatus.conflict);
           return;
         }
-        _offeredAt = DateTime.now().toUtc();
+        _offeredAt = _now().toUtc();
         _changes.add(null);
         await _reply(request, HttpStatus.accepted, {
           'id': id,
@@ -277,7 +279,7 @@ class LiteHost {
       }
       if (json['accept'] == true) {
         coordinator.accept(id);
-        _acceptedAt = DateTime.now().toUtc();
+        _acceptedAt = _now().toUtc();
       } else {
         coordinator.reject(id);
         await _offeredSource?.dispose();
@@ -297,7 +299,7 @@ class LiteHost {
         return;
       }
       coordinator.begin(id);
-      _startedAt = DateTime.now().toUtc();
+      _startedAt = _now().toUtc();
       _receivedBytes = 0;
       _changes.add(null);
       try {
@@ -314,7 +316,7 @@ class LiteHost {
               coordinator.state == TransferState.transferring &&
               _token != null &&
               _expires != null &&
-              DateTime.now().toUtc().isBefore(_expires!),
+              _now().toUtc().isBefore(_expires!),
         );
         if (coordinator.state != TransferState.transferring) {
           throw StateError('Transfer cancelled before confirmation');
@@ -330,7 +332,7 @@ class LiteHost {
             status: 'completed',
             bytes: metadata.size,
             startedAt: _startedAt!,
-            finishedAt: DateTime.now().toUtc(),
+            finishedAt: _now().toUtc(),
             localPath: received.path,
             error: null,
           ),
@@ -357,7 +359,7 @@ class LiteHost {
       }
       final source = _offeredSource!;
       coordinator.begin(id);
-      _startedAt = DateTime.now().toUtc();
+      _startedAt = _now().toUtc();
       _changes.add(null);
       request.response.headers.set(HttpHeaders.cacheControlHeader, 'no-store');
       request.response.headers.contentType = ContentType.binary;
@@ -396,7 +398,7 @@ class LiteHost {
           status: 'completed',
           bytes: metadata.size,
           startedAt: _startedAt!,
-          finishedAt: DateTime.now().toUtc(),
+          finishedAt: _now().toUtc(),
           localPath: null,
           error: null,
         ),

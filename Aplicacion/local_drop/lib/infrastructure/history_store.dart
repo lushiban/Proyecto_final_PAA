@@ -35,6 +35,14 @@ class TransferRecord {
   final DateTime finishedAt;
   final String? localPath;
   final String? error;
+
+  /// Bytes observed locally divided by the full operation interval. This
+  /// includes consent, transfer, integrity checks and confirmation as applicable.
+  double? get averageBytesPerSecond {
+    final elapsed = finishedAt.difference(startedAt).inMicroseconds;
+    if (elapsed <= 0) return null;
+    return bytes * Duration.microsecondsPerSecond / elapsed;
+  }
 }
 
 class HistoryStore {
