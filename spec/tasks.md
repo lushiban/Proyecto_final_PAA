@@ -168,25 +168,25 @@ La autorización G1 del 07/12/2026 comprende solo INC-01. INC-02, INC-03, MCP y 
 
 #### TASK-01-03 — CI análisis, pruebas y cobertura
 
-- **Tipo / estado / puerta:** VER · Workflow propuesto y revisado estáticamente · Primer PR y ejecución de GitHub Actions pendientes.
+- **Tipo / estado / puerta:** VER · **Aprobada por el responsable humano (07/12/2026 Ecuador)** · Verificación positiva (PR #2, run `47960086752`, cobertura LCOV 92.31 % del esqueleto) y control negativo (PR #3 cerrado sin merge, run `47966864773`) completados · INC-01 autorizado.
 - **Dependencias:** TASK-01-02.
 - **Alcance previsto:** .github/workflows/, Aplicacion/local_drop/test/.
 - **Trazabilidad:** RNF-12.
 - **BDD:** sin asignación primaria; usar pruebas técnicas/documentales de esta ficha y dependencias, sin declarar cobertura implícita.
 - **Método de revisión/verificación:** Comprobar workflow con cambio válido y uno negativo controlado; formato/analyze/test/coverage; permisos mínimos.
 - **Aceptación:** PR real con checks y reporte de cobertura; fallo detectable sin debilitar tests.
-- **Evidencia inicial:** [Propuesta y revisión CI](../evidencias/ci/TASK-01-03/propuesta-ci.md). Quedan por registrar checks, negativo controlado y cobertura real del PR.
+- **Evidencia inicial:** [Propuesta y revisión CI](../evidencias/ci/TASK-01-03/propuesta-ci.md) · [Resultado CI positivo](../evidencias/ci/TASK-01-03/resultado-ci-positivo.md) · [Resultado CI negativo](../evidencias/ci/TASK-01-03/resultado-ci-negativo.md). Limpieza de rama/worktree experimental pendiente de autorización.
 
 #### TASK-01-04 — CI artefactos Android y Windows
 
-- **Tipo / estado / puerta:** VER · Pasos de compilación propuestos · Builds y artefactos reales pendientes.
+- **Tipo / estado / puerta:** VER · **Aprobada por el responsable humano (07/12/2026 Ecuador)** · Compilaciones e inspección estática de artefactos verificadas en PR #2 (run `47960086752`) y dependencia TASK-01-03 aprobada · INC-01 autorizado.
 - **Dependencias:** TASK-01-03.
 - **Alcance previsto:** .github/workflows/.
 - **Trazabilidad:** RNF-01, RNF-12.
 - **BDD:** sin asignación primaria; usar pruebas técnicas/documentales de esta ficha y dependencias, sin declarar cobertura implícita.
 - **Método de revisión/verificación:** Construir APK y Windows en runners compatibles; verificar artefactos, retención y logs sanitizados.
 - **Aceptación:** Builds verificables o bloqueo de entorno explícito; no publicar release ni secretos.
-- **Evidencia inicial:** [Artefactos previstos y comprobaciones pendientes](../evidencias/ci/TASK-01-04/propuesta-artefactos.md).
+- **Evidencia inicial:** [Artefactos previstos y comprobaciones pendientes](../evidencias/ci/TASK-01-04/propuesta-artefactos.md) · [Resultado de artefactos](../evidencias/ci/TASK-01-04/resultado-artefactos.md).
 
 #### TASK-01-05 — Protección de main y revisión PR
 
