@@ -190,14 +190,14 @@ La autorización G1 del 07/12/2026 comprende solo INC-01. INC-02, INC-03, MCP y 
 
 #### TASK-01-05 — Protección de main y revisión PR
 
-- **Tipo / estado / puerta:** HUM · Pendiente de TASK-01-03 y permisos de GitHub · INC-01 autorizado.
+- **Tipo / estado / puerta:** HUM · En progreso — Ruleset `28986466` (`LocalDrop main protection`) creado y verificado en `main` bajo Opción A (07/12/2026 Ecuador); pendientes comprobación experimental de bloqueo de PR fallido, integración a `main` y cierre · INC-01 autorizado.
 - **Dependencias:** TASK-01-03.
 - **Alcance previsto:** GitHub settings, evidencias/ci/.
 - **Trazabilidad:** RNF-12.
 - **BDD:** sin asignación primaria; usar pruebas técnicas/documentales de esta ficha y dependencias, sin declarar cobertura implícita.
 - **Método de revisión/verificación:** Aprobar checks obligatorios, protección y revisión; demostrar PR fallido bloqueado sin alterar main.
 - **Aceptación:** Settings y PR reales comprobados; CI inicial de ambas plataformas cerrada tras 01-04.
-- **Evidencia prevista:** `evidencias/ci/TASK-01-05/` (ruta propuesta), oráculo, resultado, limitaciones, diff/PR cuando aplique; bitácora autorizada. Responsable/revisor: por asignar según §2.
+- **Evidencia prevista:** [Configuración de protección de main](../evidencias/ci/TASK-01-05/configuracion-proteccion-main.md); pendientes demostración de bloqueo, diff/PR hacia `main` y cierre autorizado. Responsable/revisor: `lushiban` (modalidad individual declarada, sin segundo colaborador en GitHub).
 
 ### INC-02 — Pruebas de viabilidad críticas
 
