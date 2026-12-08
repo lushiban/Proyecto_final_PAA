@@ -1,5 +1,17 @@
 > **Nota de alcance 08/12/2026.** Plan histórico de investigación; B4 aplicará INV-L01 (stream frente a lectura completa) y conservará mTLS como INV-L02, sin presentar mediciones inexistentes. [MVP ratificado](mvp_entrega.md). El contenido siguiente se conserva como histórico hasta su actualización en el paquete correspondiente.
 
+## INV-L01 ejecutada para el MVP — hashing local sintético
+
+El 08/12/2026 se ejecutó [`tools/bench_stream.py`](../tools/bench_stream.py) con CPython 3.14.6 en Windows, un solo proceso, sin red ni Flutter. El script crea archivos sintéticos deterministas de 1, 10 y 50 MiB en un temporal, calcula SHA-256 del mismo contenido mediante lectura completa (`full`) y lectura de 64 KiB (`stream`), tres repeticiones por variante y tamaño, alternadas, y elimina los archivos al terminar. Mide tiempo con `perf_counter_ns` y pico de **asignaciones Python rastreadas** con `tracemalloc.get_traced_memory`; no mide RSS, memoria nativa, disco, TLS ni transferencia entre dispositivos. Los 18 hashes coincidieron. [CSV original](../evidencias/investigacion/inv-l01-results.csv).
+
+| MiB | Mediana completa: ms / pico MiB | Mediana stream: ms / pico MiB |
+| ---: | ---: | ---: |
+| 1 | 0,880 / 1,125 | 0,710 / 0,251 |
+| 10 | 9,286 / 10,126 | 8,011 / 0,251 |
+| 50 | 45,350 / 50,126 | 38,913 / 0,251 |
+
+En este banco, el pico rastreado de la variante completa crece con el tamaño y el de stream permanece cerca de 0,251 MiB. Los tiempos son de hashing local y pueden reflejar caché del sistema y orden de ejecución; no se infiere una mejora de velocidad de transferencia en LAN. [Python `tracemalloc`](https://docs.python.org/3/library/tracemalloc.html) define ese pico como bloques rastreados por el módulo; [Python `hashlib`](https://docs.python.org/3/library/hashlib.html) documenta el cálculo incremental con `update`. En LocalDrop, [`LocalFileStore`](../Aplicacion/local_drop/lib/infrastructure/file_store.dart) usa `openRead()`/streams para instantánea, recepción y SHA-256: esta medición apoya la decisión de evitar retener el archivo completo, pero no prueba el consumo de memoria real de Flutter en Android/Windows. La lectura completa permanece solo en el banco aislado. El commit de integración y la comparación física quedan pendientes de registro.
+
 # LocalDrop — Investigación aplicada
 
 ## 1. Tema, propósito y alcance
