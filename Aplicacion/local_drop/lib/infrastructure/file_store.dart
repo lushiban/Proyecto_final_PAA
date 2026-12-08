@@ -101,7 +101,11 @@ class LocalFileStore {
       await sink.close();
       return count;
     } catch (_) {
-      await sink.close();
+      try {
+        await sink.close();
+      } catch (_) {
+        // Keep the original stream or cancellation error.
+      }
       rethrow;
     }
   }
