@@ -1,0 +1,74 @@
+{
+  "versions": {
+    "node": "v24.20.0",
+    "gherkin": "43.0.0",
+    "messages": "35.0.0"
+  },
+  "input": {
+    "feature": "spec/escenarios.feature",
+    "featureSha256": "c21602237de6e77feec686762ff52a569ac5e264a46a072e650d7620c555387d",
+    "specification": "spec/spec.md",
+    "specSha256": "a0da8c957669200349194506323924c0d6961f13aeb147465102ad2977ced018"
+  },
+  "parser": "válido",
+  "compiler": "válido",
+  "syntaxErrors": [],
+  "language": "en",
+  "features": 1,
+  "rules": 15,
+  "backgrounds": 0,
+  "scenarios": 93,
+  "outlines": 43,
+  "scenarioDefinitions": 136,
+  "examples": 43,
+  "exampleRows": 159,
+  "compiledCases": 252,
+  "steps": 752,
+  "stepsByKeyword": {
+    "Given": 136,
+    "When": 159,
+    "Then": 159,
+    "And": 298
+  },
+  "tags": 819,
+  "distinctTags": 105,
+  "scenariosWithEightOrMoreSteps": 15,
+  "repeatedCompiledNameGroups": 0,
+  "checks": "sin incidencias",
+  "issues": [],
+  "coverage": {
+    "HU": {
+      "defined": 13,
+      "tagged": 13,
+      "missing": []
+    },
+    "RF": {
+      "defined": 27,
+      "tagged": 27,
+      "missing": []
+    },
+    "RNF": {
+      "defined": 14,
+      "tagged": 12,
+      "missing": [
+        "RNF-11",
+        "RNF-12"
+      ]
+    },
+    "RN": {
+      "defined": 18,
+      "tagged": 18,
+      "missing": []
+    },
+    "FL": {
+      "defined": 8,
+      "tagged": 8,
+      "missing": []
+    },
+    "AC": {
+      "defined": 22,
+      "tagged": 22,
+      "missing": []
+    }
+  }
+}

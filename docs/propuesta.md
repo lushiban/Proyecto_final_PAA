@@ -1,40 +1,25 @@
+# LocalDrop — Transferencia de archivos por red local
 
-# LocalDrop — Transferencia de archivos mediante redes locales
+## Problema y objetivo
 
-## 1. Descripción y problema
+Estudiantes, desarrolladores y otros usuarios necesitan mover archivos entre computadoras y teléfonos sin depender de servicios de mensajería, almacenamiento en la nube, cables ni acceso a Internet. LocalDrop propone una aplicación Flutter para intercambiar archivos directamente por una LAN IPv4. Cada equipo puede enviar y recibir y mantiene el control sobre sus conexiones y archivos.
 
-LocalDrop es una propuesta de aplicación multiplataforma desarrollada en Flutter que permitirá transferir archivos directamente entre computadoras y dispositivos móviles conectados a una misma red local (LAN), sin necesidad de Internet, cuentas de usuario ni servicios de almacenamiento en la nube.
+## Alcance del MVP
 
-La transferencia de archivos entre dispositivos de diferentes sistemas operativos suele depender de aplicaciones de mensajería, servicios externos o conexiones físicas. Estas alternativas pueden introducir restricciones de compatibilidad, privacidad y tamaño de los archivos. LocalDrop busca simplificar este proceso mediante una comunicación directa entre dispositivos.
+- Android 10/API 29+ y Windows 11 x64. Descubrimiento, contacto manual por IPv4 y puerto, y QR válido durante 120 s.
+- Lotes de 1 a 10 archivos regulares, entre 0 y 500 MiB por archivo y hasta 1 GiB por lote. Un turno por equipo y cola saliente FIFO.
+- Emparejamiento bilateral, verificación de huellas y TLS 1.3 con autenticación mutua. Los perfiles ALPN P y T separan el emparejamiento de la comunicación confiable. El receptor acepta o rechaza cada lote explícitamente.
+- Progreso, velocidad, tiempo restante, diagnóstico básico, historial y preferencias. Pausa, cancelación y recuperación manual de operaciones autorizadas desde su progreso durable.
+- Integridad SHA-256 por bloque y archivo, y publicación sin sobrescritura.
 
-## 2. Usuarios y objetivo
+La compresión adaptativa, carpetas completas, transferencias paralelas, reanudación automática, Wi-Fi Direct, Bluetooth y ejecución en segundo plano quedan fuera del MVP.
 
-La aplicación estará dirigida a estudiantes, desarrolladores y usuarios que necesiten intercambiar documentos, imágenes u otros archivos entre sus dispositivos de manera sencilla y segura. El objetivo es desarrollar una herramienta funcional que aplique conceptos de redes informáticas, sistemas distribuidos y seguridad de la información.
+## Diseño y verificación
 
-## 3. Alcance del producto mínimo viable (MVP)
+Flutter y Dart con MVVM, dominio puro y puertos/adaptadores. Cada instalación opera como cliente y servidor HTTPS. Se usa UDP para descubrimiento, HTTP/1.1 para control y bloques binarios de 2 MiB por streams. Drift/SQLite mantiene datos y checkpoints. Un journal registra la publicación y los archivos quedan fuera de la base de datos.
 
-La primera versión estará orientada a Android y Windows e incluirá:
+El desarrollo usa Codex, SDD, BDD, TDD y revisión de PR con GitHub Actions. Se prevén un MCP local de diagnóstico y un Skill propio de verificación. Con datos sintéticos se compararán memoria, duración y velocidad de streams frente a lectura completa en un banco separado. La validación comprobará transferencia, integridad, recuperación y seguridad en Android y Windows.
 
-- Descubrimiento de dispositivos compatibles en la red local y conexión manual mediante dirección IP.
-- Selección y transferencia de archivos entre dispositivos.
-- Solicitudes de recepción con aceptación o rechazo explícito.
-- Visualización del progreso, velocidad y estado de la transferencia.
-- Verificación de integridad mediante SHA-256, gestión de errores y cancelación.
-- Historial de transferencias y configuración persistente mediante SQLite.
-- Emparejamiento de dispositivos y comunicación cifrada mediante TLS con identidad verificada.
+El alcance vigente se define en [SDD v1.3](../spec/spec.md). Los contratos se detallan en [arquitectura v1.2](arquitectura.md), [API v1.1](api.md) y [seguridad v1.0](seguridad.md). ADR-06 permanece abierto técnicamente.
 
-El flujo principal consistirá en seleccionar un archivo y un dispositivo receptor, solicitar autorización, transmitir el contenido, verificar su integridad y registrar el resultado.
-
-## 4. Propuesta técnica y factor diferenciador
-
-Se utilizarán Flutter y Dart con una arquitectura MVVM y separación en capas. Cada dispositivo podrá actuar como cliente y servidor, utilizando UDP para el descubrimiento y HTTP sobre TLS para la transferencia de archivos mediante streams, evitando cargar todo su contenido en memoria.
-
-El factor diferenciador será combinar la transferencia de archivos con información técnica sobre la conexión y su rendimiento. Se investigará experimentalmente el impacto del procesamiento mediante streams sobre el consumo de memoria y los tiempos de transferencia. La compresión adaptativa y la reanudación de transferencias serán posibles ampliaciones, fuera del alcance obligatorio.
-
-## 5. Desarrollo asistido y seguridad
-
-Se utilizará Codex para el desarrollo asistido, aplicando SDD, escenarios BDD, TDD, revisión de código y CI/CD mediante GitHub Actions. Se propone construir un servidor MCP de diagnóstico y un Agent Skill especializado en pruebas del protocolo. Se incorporarán validación de entradas, mínimo privilegio y un modelo de amenazas. Las pruebas utilizarán archivos sintéticos y herramientas locales.
-
-## 6. Repositorio
-
-- **GitHub:** https://github.com/lushiban/Proyecto_final_PAA
+Repositorio académico en [GitHub](https://github.com/lushiban/Proyecto_final_PAA). Modalidad individual con autorización del profesor declarada por el usuario. GitHub muestra el repositorio como público.
