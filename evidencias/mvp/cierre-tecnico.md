@@ -34,4 +34,4 @@ Los builds se ejecutaron en secuencia por el problema de memoria del equipo. El 
 
 CI del [PR borrador #7](https://github.com/lushiban/Proyecto_final_PAA/pull/7): [run 48127726658](https://github.com/lushiban/Proyecto_final_PAA/actions/runs/48127726658), código 0; Ubuntu concluyó formato, análisis, pruebas, cobertura y APK debug; Windows concluyó build x64 debug y ZIP. Este run corresponde al commit `8be4fc7`; el ajuste documental posterior requiere un nuevo check. [MCP](../mcp/sesion-mvp.md) y [bloque avanzado](../../docs/bloque_avanzado.md) tienen evidencia propia.
 
-Pendientes: prueba física de la versión candidata en ambos sentidos, negativos físicos, revisión humana y checkpoint de H1/integración/release. No declarar `v1.0` definitivo hasta resolver los bloqueos críticos.
+Pendientes: prueba física de la versión candidata en ambos sentidos y negativos físicos, licencia, revisión académica si corresponde y autorización de release. El responsable [aprobó H1 y merge](aprobacion-h1.md) con el límite de no haber probado el candidato; no autorizó release. No declarar `v1.0` definitivo hasta resolver esos bloqueos.

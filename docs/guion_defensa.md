@@ -45,7 +45,7 @@ uv run --no-project --python 3.14 --with mcp==2.3.0 python tools/localdrop_diagn
 
 Se debe ver `initialize`, `tools/list` y `tools/call` con `PASS`, `FAIL`, `ERROR`. Explicar que verifica un fixture sintético allowlisted y no accede a archivos personales ni a la app en ejecución. [Código y límites](mcp.md), [transcript](../evidencias/mcp/sesion-mvp.md).
 
-**4:50–5:35 — Bloque avanzado e investigación.** Elegí evaluación y control humano: G0 y recorte tienen ratificación; H1/merge/release esperan decisión; [rúbrica](bloque_avanzado.md). INV-L01 comparó hashing local de 1/10/50 MiB; a 50 MiB el pico rastreado mediano fue 50,126 MiB para lectura completa y 0,251 MiB para streaming, sin afirmar velocidad de red. [Metodología/CSV](investigacion.md).
+**4:50–5:35 — Bloque avanzado e investigación.** Elegí evaluación y control humano: G0 y recorte tienen ratificación; el responsable [aprobó H1 y merge](../evidencias/mvp/aprobacion-h1.md), pero no release y aún no probó el candidato; [rúbrica](bloque_avanzado.md). INV-L01 comparó hashing local de 1/10/50 MiB; a 50 MiB el pico rastreado mediano fue 50,126 MiB para lectura completa y 0,251 MiB para streaming, sin afirmar velocidad de red. [Metodología/CSV](investigacion.md).
 
 **5:35–6:30 — Errores, seguridad y límites.** Tres fallos reales: opción Flutter Windows `--target-platform` inválida, script PowerShell con referencia sin inicializar ([registro CI](../evidencias/ci/TASK-01-03/errores-agente.md)) y `FastMCP` obsoleto para SDK 2.x ([MCP](../evidencias/mcp/sesion-mvp.md)); cada salida llevó a corrección y repetición. HTTPS verifica servidor y token autoriza peticiones, pero no es mTLS. Requiere LAN compatible, provisión manual, una operación, 50 MiB; no hay recuperación durable ni descubrimiento. [Seguridad](seguridad.md) y [matriz de entrega](entrega_final.md).
 
@@ -60,4 +60,4 @@ Abrir el APK y el build Windows ya compilados y recorrer las tres vistas sin exp
 - **¿Qué protege SQLite?** Persistencia del historial y ajustes entre reinicios, sin guardar archivos como BLOB ni tokens. Ver [`HistoryStore`](../Aplicacion/local_drop/lib/infrastructure/history_store.dart).
 - **¿Qué mide la tasa media?** Bytes observados / intervalo completo de operación hasta resultado local; incluye consentimiento y verificación, no es velocidad instantánea de red. Ver `TransferRecord.averageBytesPerSecond`.
 - **¿Qué comprueba el MCP?** Un hash de fixture sintético mediante stdio real; `PASS` no acredita transferencia física. Ver [`server.py`](../tools/localdrop_diagnostics/server.py).
-- **¿Qué queda para v1.0 definitivo?** Repetición física del candidato, CI del PR, revisión/aprobación humana, licencia y publicación autorizada. Ver [matriz](entrega_final.md).
+- **¿Qué queda para v1.0 definitivo?** Repetición física del candidato, licencia, revisión académica si corresponde y publicación autorizada; H1 y merge ya fueron aprobados. Ver [matriz](entrega_final.md).
