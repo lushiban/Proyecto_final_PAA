@@ -1,6 +1,8 @@
-# LocalDrop Lite — API activa v2.0
+# LocalDrop Lite — API activa v2.1
 
 Fuente ratificada: [MVP §6](mvp_entrega.md#6-api-rest-propuesta-contrato-pequeño). Namespace `/lite/v1`; no hay compatibilidad con los 19 endpoints de API v1.1 conservada en Git `scope/pre-mvp-v1.3`. HTTPS HTTP/1.1. Toda ruta exige `Authorization: Bearer <token temporal>` válido antes de leer cuerpo o revelar metadatos; `GET /session` responde solo versión y vigencia no sensible. Sin token válido: 401. Sin caché. JSON UTF-8 ≤8 KiB, tipado estrictamente; sin token en URL/JSON/log.
+
+El emparejamiento por QR no añade ni modifica endpoints: el QR transporta fuera del canal la IPv4, el puerto, el token temporal y el certificado público del anfitrión (formato en [arquitectura](arquitectura.md#emparejamiento)); Android lo usa para construir la base URL fija y fijar el certificado antes de la primera petición `/lite/v1`. Los endpoints siguientes son idénticos con conexión manual o por QR.
 
 | Método/ruta | Operación |
 | --- | --- |

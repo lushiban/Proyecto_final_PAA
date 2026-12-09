@@ -18,4 +18,4 @@ Lecciones concretas: comprobar las salidas de herramientas y sus versiones (el S
 
 ## Integración académica paralela
 
-El relevo de Claude aportó el MCP de cinco herramientas, una réplica independiente de INV-L01 y el paquete de defensa. La revalidación detectó coerción de tipos en stdio y verificó la corrección con el mismo cliente. Los experimentos coinciden en la reducción del pico de asignaciones Python con streaming. Queda documentada la diferencia entre bloques históricos de 2 MiB y los streams de Dart del MVP. [MCP](mcp.md) · [Investigación](investigacion.md) · [Defensa](INDICE_DEFENSA.md)
+El relevo de Claude aportó el MCP de cinco herramientas y una réplica independiente de INV-L01. La revalidación detectó coerción de tipos en stdio y verificó la corrección con el mismo cliente. Los experimentos coinciden en la reducción del pico de asignaciones Python con streaming. Queda documentada la diferencia entre bloques históricos de 2 MiB y los streams de Dart del MVP. [MCP](mcp.md) · [Investigación](investigacion.md) · [Evaluación agéntica](agentic_evaluacion.md)

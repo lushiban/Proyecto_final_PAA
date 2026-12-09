@@ -37,6 +37,7 @@ private.pem
 *-private.pem
 
 # Datos de ejecución y archivos personales
+/.codex-attachments/
 /.local/
 *.local.db
 *.local.sqlite
