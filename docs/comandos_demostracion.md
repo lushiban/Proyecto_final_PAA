@@ -35,7 +35,14 @@ Import-Csv evidencias/investigacion/claude/resumen.csv |
     Format-Table size_mib,variant,duration_median_ms,tracemalloc_peak_median_bytes,process_peak_working_set_median_bytes
 ```
 
-Para repetir Claude, usar el [comando que escribe en un directorio temporal](investigacion_anexo.md#7-reproducción). Para repetir Codex sin sobrescribir el CSV registrado, copiar su script en un directorio temporal con subcarpeta `tools` y ejecutarlo allí. [Metodología](investigacion.md)
+Para repetir Claude, usar el [comando que escribe en un directorio temporal](investigacion_anexo.md#7-reproducción). Para repetir Codex, ejecutar este bloque con Python 3.14 disponible. La copia escribe el CSV bajo el temporal. [Metodología](investigacion.md)
+
+```powershell
+$originalRun = Join-Path $env:TEMP ('localdrop-inv-codex-' + [guid]::NewGuid())
+$toolsDir = New-Item -ItemType Directory -Path (Join-Path $originalRun 'tools') -Force
+Copy-Item -LiteralPath 'tools/bench_stream.py' -Destination $toolsDir.FullName
+uv run --offline --no-project --no-python-downloads --python 3.14 python -B (Join-Path $toolsDir.FullName 'bench_stream.py')
+```
 
 ## 4. Producto con artefactos ya compilados
 

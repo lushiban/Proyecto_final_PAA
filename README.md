@@ -15,7 +15,7 @@ El código Flutter existente está en [Aplicacion/local_drop](Aplicacion/local_d
 
 ## Prueba y ejecución local del Paquete A
 
-Requisitos: Flutter/Dart 3.13.1, Android 10+ o Windows 11 x64, LAN IPv4 compatible. `flutter pub get`, `flutter analyze`, `flutter test`, `flutter build windows --release` y `flutter build apk --release` se ejecutan desde `Aplicacion/local_drop/`. El build de plugins en Windows requiere Modo de desarrollador. Las pruebas de CI y la prueba en dispositivos siguen siendo comprobaciones independientes.
+Requisitos para reproducir CI: Flutter 3.47.1 y Dart compatible con `^3.13.1`. Para la aplicación, Android 10+ o Windows 11 x64 y una LAN IPv4 compatible. `flutter pub get`, `flutter analyze`, `flutter test`, `flutter build windows --release` y `flutter build apk --release` se ejecutan desde `Aplicacion/local_drop/`. El build de plugins en Windows requiere Modo de desarrollador. Las pruebas de CI y la prueba en dispositivos siguen siendo comprobaciones independientes.
 
 Windows aloja HTTPS. Antes de iniciar, generar fuera de Git una clave P-256 y un certificado servidor autofirmado de entidad final con SAN IP que coincida exactamente con la IPv4 LAN usada, vigencia y EKU `serverAuth`; por ejemplo, con OpenSSL CLI mantenido:
 
