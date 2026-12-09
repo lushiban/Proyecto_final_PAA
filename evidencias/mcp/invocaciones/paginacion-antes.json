@@ -1,0 +1,275 @@
+{
+  "kind": "localdrop_mcp_protocol_session",
+  "started_at": "2026-12-09T03:51:46.529+00:00",
+  "client": "mcp SDK 2.3.0 ClientSession",
+  "transport": "stdio",
+  "command": {
+    "executable": "python.exe",
+    "transport": "stdio",
+    "module": "localdrop_mcp.server"
+  },
+  "steps": [
+    {
+      "at": "2026-12-09T03:51:48.646+00:00",
+      "step": "validacion_estricta",
+      "tool": "list_test_cases",
+      "arguments": {
+        "limit": true
+      },
+      "is_error": false,
+      "result": {
+        "schema_version": "1.0",
+        "tool": "list_test_cases",
+        "case_id": null,
+        "status": "PASS",
+        "code": "OK",
+        "data": {
+          "total": 6,
+          "offset": 0,
+          "limit": 1,
+          "returned": 1,
+          "cases": [
+            {
+              "case_id": "integridad_fail",
+              "type": "integridad",
+              "description": "El recibido difiere en un byte; se espera INTEGRITY_MISMATCH.",
+              "file_count": 1,
+              "files": [
+                "file_01"
+              ],
+              "artifacts": [
+                "manifest.json",
+                "original/file_01",
+                "received/file_01"
+              ]
+            }
+          ]
+        },
+        "limitations": [
+          "Servidor de solo lectura sobre fixtures sinteticos; no accede a archivos personales ni a la base SQLite real.",
+          "Los resultados describen exclusivamente el fixture registrado en catalog.json."
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T03:51:48.651+00:00",
+      "step": "validacion_estricta",
+      "tool": "list_test_cases",
+      "arguments": {
+        "offset": false
+      },
+      "is_error": false,
+      "result": {
+        "schema_version": "1.0",
+        "tool": "list_test_cases",
+        "case_id": null,
+        "status": "PASS",
+        "code": "OK",
+        "data": {
+          "total": 6,
+          "offset": 0,
+          "limit": 20,
+          "returned": 6,
+          "cases": [
+            {
+              "case_id": "integridad_fail",
+              "type": "integridad",
+              "description": "El recibido difiere en un byte; se espera INTEGRITY_MISMATCH.",
+              "file_count": 1,
+              "files": [
+                "file_01"
+              ],
+              "artifacts": [
+                "manifest.json",
+                "original/file_01",
+                "received/file_01"
+              ]
+            },
+            {
+              "case_id": "integridad_ok",
+              "type": "integridad",
+              "description": "Original y recibido identicos; el SHA-256 debe coincidir.",
+              "file_count": 1,
+              "files": [
+                "file_01"
+              ],
+              "artifacts": [
+                "manifest.json",
+                "original/file_01",
+                "received/file_01"
+              ]
+            },
+            {
+              "case_id": "manifest_invalido",
+              "type": "manifiesto",
+              "description": "Manifiesto con bloques faltantes y file_id duplicado.",
+              "file_count": 1,
+              "files": [
+                "file_01"
+              ],
+              "artifacts": [
+                "manifest.json"
+              ]
+            },
+            {
+              "case_id": "metricas_demo",
+              "type": "metricas",
+              "description": "Muestras exportadas de ejemplo para probar la agregacion.",
+              "file_count": 0,
+              "files": [],
+              "artifacts": [
+                "metrics.json"
+              ]
+            },
+            {
+              "case_id": "recuperacion_500",
+              "type": "recuperacion",
+              "description": "500 MiB con checkpoint durable en 350 MiB y reanudacion correcta.",
+              "file_count": 1,
+              "files": [
+                "file_01"
+              ],
+              "artifacts": [
+                "manifest.json",
+                "trace.json"
+              ]
+            },
+            {
+              "case_id": "recuperacion_invalida",
+              "type": "recuperacion",
+              "description": "Checkpoint declarado sobre bloques no validados; reanudacion desde cero.",
+              "file_count": 1,
+              "files": [
+                "file_01"
+              ],
+              "artifacts": [
+                "manifest.json",
+                "trace.json"
+              ]
+            }
+          ]
+        },
+        "limitations": [
+          "Servidor de solo lectura sobre fixtures sinteticos; no accede a archivos personales ni a la base SQLite real.",
+          "Los resultados describen exclusivamente el fixture registrado en catalog.json."
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T03:51:48.655+00:00",
+      "step": "validacion_estricta",
+      "tool": "list_test_cases",
+      "arguments": {
+        "limit": "1"
+      },
+      "is_error": false,
+      "result": {
+        "schema_version": "1.0",
+        "tool": "list_test_cases",
+        "case_id": null,
+        "status": "PASS",
+        "code": "OK",
+        "data": {
+          "total": 6,
+          "offset": 0,
+          "limit": 1,
+          "returned": 1,
+          "cases": [
+            {
+              "case_id": "integridad_fail",
+              "type": "integridad",
+              "description": "El recibido difiere en un byte; se espera INTEGRITY_MISMATCH.",
+              "file_count": 1,
+              "files": [
+                "file_01"
+              ],
+              "artifacts": [
+                "manifest.json",
+                "original/file_01",
+                "received/file_01"
+              ]
+            }
+          ]
+        },
+        "limitations": [
+          "Servidor de solo lectura sobre fixtures sinteticos; no accede a archivos personales ni a la base SQLite real.",
+          "Los resultados describen exclusivamente el fixture registrado en catalog.json."
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T03:51:48.659+00:00",
+      "step": "validacion_estricta",
+      "tool": "list_test_cases",
+      "arguments": {
+        "limit": 1.0
+      },
+      "is_error": false,
+      "result": {
+        "schema_version": "1.0",
+        "tool": "list_test_cases",
+        "case_id": null,
+        "status": "PASS",
+        "code": "OK",
+        "data": {
+          "total": 6,
+          "offset": 0,
+          "limit": 1,
+          "returned": 1,
+          "cases": [
+            {
+              "case_id": "integridad_fail",
+              "type": "integridad",
+              "description": "El recibido difiere en un byte; se espera INTEGRITY_MISMATCH.",
+              "file_count": 1,
+              "files": [
+                "file_01"
+              ],
+              "artifacts": [
+                "manifest.json",
+                "original/file_01",
+                "received/file_01"
+              ]
+            }
+          ]
+        },
+        "limitations": [
+          "Servidor de solo lectura sobre fixtures sinteticos; no accede a archivos personales ni a la base SQLite real.",
+          "Los resultados describen exclusivamente el fixture registrado en catalog.json."
+        ]
+      }
+    }
+  ],
+  "checks": [
+    {
+      "check": "paginacion estricta {'limit': True}",
+      "ok": false,
+      "problems": [
+        "el SDK acepto un valor no entero"
+      ]
+    },
+    {
+      "check": "paginacion estricta {'offset': False}",
+      "ok": false,
+      "problems": [
+        "el SDK acepto un valor no entero"
+      ]
+    },
+    {
+      "check": "paginacion estricta {'limit': '1'}",
+      "ok": false,
+      "problems": [
+        "el SDK acepto un valor no entero"
+      ]
+    },
+    {
+      "check": "paginacion estricta {'limit': 1.0}",
+      "ok": false,
+      "problems": [
+        "el SDK acepto un valor no entero"
+      ]
+    }
+  ],
+  "finished_at": "2026-12-09T03:51:48.858+00:00",
+  "failed_checks": 4
+}

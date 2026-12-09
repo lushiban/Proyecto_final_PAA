@@ -1,0 +1,1260 @@
+{
+  "case_id": "recuperacion_500",
+  "file_id": "file_01",
+  "file_size_bytes": 524288000,
+  "block_size_bytes": 2097152,
+  "declared_offset_bytes": 367001600,
+  "events": [
+    {
+      "seq": 0,
+      "event": "transfer_start",
+      "offset": 0
+    },
+    {
+      "seq": 1,
+      "event": "block_validated",
+      "offset": 0,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 2,
+      "event": "block_validated",
+      "offset": 2097152,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 3,
+      "event": "block_validated",
+      "offset": 4194304,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 4,
+      "event": "block_validated",
+      "offset": 6291456,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 5,
+      "event": "block_validated",
+      "offset": 8388608,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 6,
+      "event": "block_validated",
+      "offset": 10485760,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 7,
+      "event": "block_validated",
+      "offset": 12582912,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 8,
+      "event": "block_validated",
+      "offset": 14680064,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 9,
+      "event": "block_validated",
+      "offset": 16777216,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 10,
+      "event": "block_validated",
+      "offset": 18874368,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 11,
+      "event": "block_validated",
+      "offset": 20971520,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 12,
+      "event": "block_validated",
+      "offset": 23068672,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 13,
+      "event": "block_validated",
+      "offset": 25165824,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 14,
+      "event": "block_validated",
+      "offset": 27262976,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 15,
+      "event": "block_validated",
+      "offset": 29360128,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 16,
+      "event": "block_validated",
+      "offset": 31457280,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 17,
+      "event": "block_validated",
+      "offset": 33554432,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 18,
+      "event": "block_validated",
+      "offset": 35651584,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 19,
+      "event": "block_validated",
+      "offset": 37748736,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 20,
+      "event": "block_validated",
+      "offset": 39845888,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 21,
+      "event": "block_validated",
+      "offset": 41943040,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 22,
+      "event": "block_validated",
+      "offset": 44040192,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 23,
+      "event": "block_validated",
+      "offset": 46137344,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 24,
+      "event": "block_validated",
+      "offset": 48234496,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 25,
+      "event": "block_validated",
+      "offset": 50331648,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 26,
+      "event": "block_validated",
+      "offset": 52428800,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 27,
+      "event": "block_validated",
+      "offset": 54525952,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 28,
+      "event": "block_validated",
+      "offset": 56623104,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 29,
+      "event": "block_validated",
+      "offset": 58720256,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 30,
+      "event": "block_validated",
+      "offset": 60817408,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 31,
+      "event": "block_validated",
+      "offset": 62914560,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 32,
+      "event": "block_validated",
+      "offset": 65011712,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 33,
+      "event": "block_validated",
+      "offset": 67108864,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 34,
+      "event": "block_validated",
+      "offset": 69206016,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 35,
+      "event": "block_validated",
+      "offset": 71303168,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 36,
+      "event": "block_validated",
+      "offset": 73400320,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 37,
+      "event": "block_validated",
+      "offset": 75497472,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 38,
+      "event": "block_validated",
+      "offset": 77594624,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 39,
+      "event": "block_validated",
+      "offset": 79691776,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 40,
+      "event": "block_validated",
+      "offset": 81788928,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 41,
+      "event": "block_validated",
+      "offset": 83886080,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 42,
+      "event": "block_validated",
+      "offset": 85983232,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 43,
+      "event": "block_validated",
+      "offset": 88080384,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 44,
+      "event": "block_validated",
+      "offset": 90177536,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 45,
+      "event": "block_validated",
+      "offset": 92274688,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 46,
+      "event": "block_validated",
+      "offset": 94371840,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 47,
+      "event": "block_validated",
+      "offset": 96468992,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 48,
+      "event": "block_validated",
+      "offset": 98566144,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 49,
+      "event": "block_validated",
+      "offset": 100663296,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 50,
+      "event": "block_validated",
+      "offset": 102760448,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 51,
+      "event": "block_validated",
+      "offset": 104857600,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 52,
+      "event": "block_validated",
+      "offset": 106954752,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 53,
+      "event": "block_validated",
+      "offset": 109051904,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 54,
+      "event": "block_validated",
+      "offset": 111149056,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 55,
+      "event": "block_validated",
+      "offset": 113246208,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 56,
+      "event": "block_validated",
+      "offset": 115343360,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 57,
+      "event": "block_validated",
+      "offset": 117440512,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 58,
+      "event": "block_validated",
+      "offset": 119537664,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 59,
+      "event": "block_validated",
+      "offset": 121634816,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 60,
+      "event": "block_validated",
+      "offset": 123731968,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 61,
+      "event": "block_validated",
+      "offset": 125829120,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 62,
+      "event": "block_validated",
+      "offset": 127926272,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 63,
+      "event": "block_validated",
+      "offset": 130023424,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 64,
+      "event": "block_validated",
+      "offset": 132120576,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 65,
+      "event": "block_validated",
+      "offset": 134217728,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 66,
+      "event": "block_validated",
+      "offset": 136314880,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 67,
+      "event": "block_validated",
+      "offset": 138412032,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 68,
+      "event": "block_validated",
+      "offset": 140509184,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 69,
+      "event": "block_validated",
+      "offset": 142606336,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 70,
+      "event": "block_validated",
+      "offset": 144703488,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 71,
+      "event": "block_validated",
+      "offset": 146800640,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 72,
+      "event": "block_validated",
+      "offset": 148897792,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 73,
+      "event": "block_validated",
+      "offset": 150994944,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 74,
+      "event": "block_validated",
+      "offset": 153092096,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 75,
+      "event": "block_validated",
+      "offset": 155189248,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 76,
+      "event": "block_validated",
+      "offset": 157286400,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 77,
+      "event": "block_validated",
+      "offset": 159383552,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 78,
+      "event": "block_validated",
+      "offset": 161480704,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 79,
+      "event": "block_validated",
+      "offset": 163577856,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 80,
+      "event": "block_validated",
+      "offset": 165675008,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 81,
+      "event": "block_validated",
+      "offset": 167772160,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 82,
+      "event": "block_validated",
+      "offset": 169869312,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 83,
+      "event": "block_validated",
+      "offset": 171966464,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 84,
+      "event": "block_validated",
+      "offset": 174063616,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 85,
+      "event": "block_validated",
+      "offset": 176160768,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 86,
+      "event": "block_validated",
+      "offset": 178257920,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 87,
+      "event": "block_validated",
+      "offset": 180355072,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 88,
+      "event": "block_validated",
+      "offset": 182452224,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 89,
+      "event": "block_validated",
+      "offset": 184549376,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 90,
+      "event": "block_validated",
+      "offset": 186646528,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 91,
+      "event": "block_validated",
+      "offset": 188743680,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 92,
+      "event": "block_validated",
+      "offset": 190840832,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 93,
+      "event": "block_validated",
+      "offset": 192937984,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 94,
+      "event": "block_validated",
+      "offset": 195035136,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 95,
+      "event": "block_validated",
+      "offset": 197132288,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 96,
+      "event": "block_validated",
+      "offset": 199229440,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 97,
+      "event": "block_validated",
+      "offset": 201326592,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 98,
+      "event": "block_validated",
+      "offset": 203423744,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 99,
+      "event": "block_validated",
+      "offset": 205520896,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 100,
+      "event": "block_validated",
+      "offset": 207618048,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 101,
+      "event": "block_validated",
+      "offset": 209715200,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 102,
+      "event": "block_validated",
+      "offset": 211812352,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 103,
+      "event": "block_validated",
+      "offset": 213909504,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 104,
+      "event": "block_validated",
+      "offset": 216006656,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 105,
+      "event": "block_validated",
+      "offset": 218103808,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 106,
+      "event": "block_validated",
+      "offset": 220200960,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 107,
+      "event": "block_validated",
+      "offset": 222298112,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 108,
+      "event": "block_validated",
+      "offset": 224395264,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 109,
+      "event": "block_validated",
+      "offset": 226492416,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 110,
+      "event": "block_validated",
+      "offset": 228589568,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 111,
+      "event": "block_validated",
+      "offset": 230686720,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 112,
+      "event": "block_validated",
+      "offset": 232783872,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 113,
+      "event": "block_validated",
+      "offset": 234881024,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 114,
+      "event": "block_validated",
+      "offset": 236978176,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 115,
+      "event": "block_validated",
+      "offset": 239075328,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 116,
+      "event": "block_validated",
+      "offset": 241172480,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 117,
+      "event": "block_validated",
+      "offset": 243269632,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 118,
+      "event": "block_validated",
+      "offset": 245366784,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 119,
+      "event": "block_validated",
+      "offset": 247463936,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 120,
+      "event": "block_validated",
+      "offset": 249561088,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 121,
+      "event": "block_validated",
+      "offset": 251658240,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 122,
+      "event": "block_validated",
+      "offset": 253755392,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 123,
+      "event": "block_validated",
+      "offset": 255852544,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 124,
+      "event": "block_validated",
+      "offset": 257949696,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 125,
+      "event": "block_validated",
+      "offset": 260046848,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 126,
+      "event": "block_validated",
+      "offset": 262144000,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 127,
+      "event": "block_validated",
+      "offset": 264241152,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 128,
+      "event": "block_validated",
+      "offset": 266338304,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 129,
+      "event": "block_validated",
+      "offset": 268435456,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 130,
+      "event": "block_validated",
+      "offset": 270532608,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 131,
+      "event": "block_validated",
+      "offset": 272629760,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 132,
+      "event": "block_validated",
+      "offset": 274726912,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 133,
+      "event": "block_validated",
+      "offset": 276824064,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 134,
+      "event": "block_validated",
+      "offset": 278921216,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 135,
+      "event": "block_validated",
+      "offset": 281018368,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 136,
+      "event": "block_validated",
+      "offset": 283115520,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 137,
+      "event": "block_validated",
+      "offset": 285212672,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 138,
+      "event": "block_validated",
+      "offset": 287309824,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 139,
+      "event": "block_validated",
+      "offset": 289406976,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 140,
+      "event": "block_validated",
+      "offset": 291504128,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 141,
+      "event": "block_validated",
+      "offset": 293601280,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 142,
+      "event": "block_validated",
+      "offset": 295698432,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 143,
+      "event": "block_validated",
+      "offset": 297795584,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 144,
+      "event": "block_validated",
+      "offset": 299892736,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 145,
+      "event": "block_validated",
+      "offset": 301989888,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 146,
+      "event": "block_validated",
+      "offset": 304087040,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 147,
+      "event": "block_validated",
+      "offset": 306184192,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 148,
+      "event": "block_validated",
+      "offset": 308281344,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 149,
+      "event": "block_validated",
+      "offset": 310378496,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 150,
+      "event": "block_validated",
+      "offset": 312475648,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 151,
+      "event": "block_validated",
+      "offset": 314572800,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 152,
+      "event": "block_validated",
+      "offset": 316669952,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 153,
+      "event": "block_validated",
+      "offset": 318767104,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 154,
+      "event": "block_validated",
+      "offset": 320864256,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 155,
+      "event": "block_validated",
+      "offset": 322961408,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 156,
+      "event": "block_validated",
+      "offset": 325058560,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 157,
+      "event": "block_validated",
+      "offset": 327155712,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 158,
+      "event": "block_validated",
+      "offset": 329252864,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 159,
+      "event": "block_validated",
+      "offset": 331350016,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 160,
+      "event": "block_validated",
+      "offset": 333447168,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 161,
+      "event": "block_validated",
+      "offset": 335544320,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 162,
+      "event": "block_validated",
+      "offset": 337641472,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 163,
+      "event": "block_validated",
+      "offset": 339738624,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 164,
+      "event": "block_validated",
+      "offset": 341835776,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 165,
+      "event": "block_validated",
+      "offset": 343932928,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 166,
+      "event": "block_validated",
+      "offset": 346030080,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 167,
+      "event": "block_validated",
+      "offset": 348127232,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 168,
+      "event": "block_validated",
+      "offset": 350224384,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 169,
+      "event": "block_validated",
+      "offset": 352321536,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 170,
+      "event": "block_validated",
+      "offset": 354418688,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 171,
+      "event": "block_validated",
+      "offset": 356515840,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 172,
+      "event": "block_validated",
+      "offset": 358612992,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 173,
+      "event": "block_validated",
+      "offset": 360710144,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 174,
+      "event": "block_validated",
+      "offset": 362807296,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 175,
+      "event": "block_validated",
+      "offset": 364904448,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 176,
+      "event": "checkpoint_durable",
+      "offset": 367001600
+    },
+    {
+      "seq": 177,
+      "event": "session_closed"
+    },
+    {
+      "seq": 178,
+      "event": "session_resumed",
+      "offset": 367001600
+    },
+    {
+      "seq": 179,
+      "event": "block_validated",
+      "offset": 367001600,
+      "length": 2097152,
+      "sha256_ok": true
+    }
+  ]
+}

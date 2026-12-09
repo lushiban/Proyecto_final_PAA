@@ -1,0 +1,19 @@
+{
+  "case_id": "recuperacion_invalida",
+  "block_size_bytes": 2097152,
+  "files": [
+    {
+      "file_id": "file_01",
+      "size_bytes": 64,
+      "sha256": "e3d5026506c9271fc5e376cc0100a1c9113c46f332b98584d20e5a1e8949bb52",
+      "blocks": [
+        {
+          "index": 0,
+          "offset": 0,
+          "length": 64,
+          "sha256": "e3d5026506c9271fc5e376cc0100a1c9113c46f332b98584d20e5a1e8949bb52"
+        }
+      ]
+    }
+  ]
+}

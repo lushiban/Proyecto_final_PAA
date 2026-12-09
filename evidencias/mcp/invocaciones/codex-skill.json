@@ -1,0 +1,306 @@
+{
+  "client": "Codex CLI app-server 0.169.0",
+  "prompt": "En el MCP localdrop_diagnostics, comprueba los casos recuperacion_500 y recuperacion_invalida para file_01. Da el offset observado, los bloques durables y restantes del caso válido, las infracciones del caso inválido y el alcance respecto a la app Flutter. Usa solo esas herramientas MCP y el Skill si aparece adjunto. No uses web, shell ni modifiques archivos.",
+  "runs": [
+    {
+      "withSkill": true,
+      "model": "gpt-6.2-sol",
+      "skillInput": {
+        "type": "skill",
+        "name": "localdrop-protocol-verification",
+        "path": ".agents/skills/localdrop-protocol-verification/SKILL.md"
+      },
+      "skillDisabledInThread": false,
+      "turnStatus": "completed",
+      "calls": [
+        {
+          "server": "localdrop_diagnostics",
+          "tool": "list_test_cases",
+          "arguments": {
+            "limit": 20,
+            "offset": 0
+          },
+          "status": "completed",
+          "result": {
+            "schema_version": "1.0",
+            "tool": "list_test_cases",
+            "case_id": null,
+            "status": "PASS",
+            "code": "OK",
+            "data": {
+              "total": 6,
+              "offset": 0,
+              "limit": 20,
+              "returned": 6,
+              "cases": [
+                {
+                  "case_id": "integridad_fail",
+                  "type": "integridad",
+                  "description": "El recibido difiere en un byte; se espera INTEGRITY_MISMATCH.",
+                  "file_count": 1,
+                  "files": [
+                    "file_01"
+                  ],
+                  "artifacts": [
+                    "manifest.json",
+                    "original/file_01",
+                    "received/file_01"
+                  ]
+                },
+                {
+                  "case_id": "integridad_ok",
+                  "type": "integridad",
+                  "description": "Original y recibido identicos; el SHA-256 debe coincidir.",
+                  "file_count": 1,
+                  "files": [
+                    "file_01"
+                  ],
+                  "artifacts": [
+                    "manifest.json",
+                    "original/file_01",
+                    "received/file_01"
+                  ]
+                },
+                {
+                  "case_id": "manifest_invalido",
+                  "type": "manifiesto",
+                  "description": "Manifiesto con bloques faltantes y file_id duplicado.",
+                  "file_count": 1,
+                  "files": [
+                    "file_01"
+                  ],
+                  "artifacts": [
+                    "manifest.json"
+                  ]
+                },
+                {
+                  "case_id": "metricas_demo",
+                  "type": "metricas",
+                  "description": "Muestras exportadas de ejemplo para probar la agregacion.",
+                  "file_count": 0,
+                  "files": [],
+                  "artifacts": [
+                    "metrics.json"
+                  ]
+                },
+                {
+                  "case_id": "recuperacion_500",
+                  "type": "recuperacion",
+                  "description": "500 MiB con checkpoint durable en 350 MiB y reanudacion correcta.",
+                  "file_count": 1,
+                  "files": [
+                    "file_01"
+                  ],
+                  "artifacts": [
+                    "manifest.json",
+                    "trace.json"
+                  ]
+                },
+                {
+                  "case_id": "recuperacion_invalida",
+                  "type": "recuperacion",
+                  "description": "Checkpoint declarado sobre bloques no validados; reanudacion desde cero.",
+                  "file_count": 1,
+                  "files": [
+                    "file_01"
+                  ],
+                  "artifacts": [
+                    "manifest.json",
+                    "trace.json"
+                  ]
+                }
+              ]
+            },
+            "limitations": [
+              "Servidor de solo lectura sobre fixtures sinteticos; no accede a archivos personales ni a la base SQLite real.",
+              "Los resultados describen exclusivamente el fixture registrado en catalog.json."
+            ]
+          }
+        },
+        {
+          "server": "localdrop_diagnostics",
+          "tool": "inspect_recovery",
+          "arguments": {
+            "case_id": "recuperacion_invalida",
+            "file_id": "file_01"
+          },
+          "status": "completed",
+          "result": {
+            "schema_version": "1.0",
+            "tool": "inspect_recovery",
+            "case_id": "recuperacion_invalida",
+            "status": "FAIL",
+            "code": "INVARIANT_VIOLATION",
+            "data": {
+              "declared_offset_bytes": 367001600,
+              "validated_offset_bytes": 367001600,
+              "first_resumed_offset_bytes": 0,
+              "block_size_bytes": 2097152,
+              "file_size_bytes": 524288000,
+              "expected_blocks": 250,
+              "durable_blocks": 175,
+              "remaining_blocks": 75,
+              "validated_blocks": 100,
+              "violations": [
+                {
+                  "code": "INVARIANT_VIOLATION",
+                  "message": "Checkpoint durable sobre bloques no validados."
+                },
+                {
+                  "code": "INVARIANT_VIOLATION",
+                  "message": "La reanudacion no empieza en el checkpoint."
+                }
+              ],
+              "violation_count": 2
+            },
+            "limitations": [
+              "Servidor de solo lectura sobre fixtures sinteticos; no accede a archivos personales ni a la base SQLite real.",
+              "Los resultados describen exclusivamente el fixture registrado en catalog.json."
+            ]
+          }
+        },
+        {
+          "server": "localdrop_diagnostics",
+          "tool": "inspect_recovery",
+          "arguments": {
+            "case_id": "recuperacion_500",
+            "file_id": "file_01"
+          },
+          "status": "completed",
+          "result": {
+            "schema_version": "1.0",
+            "tool": "inspect_recovery",
+            "case_id": "recuperacion_500",
+            "status": "PASS",
+            "code": "OK",
+            "data": {
+              "declared_offset_bytes": 367001600,
+              "validated_offset_bytes": 367001600,
+              "first_resumed_offset_bytes": 367001600,
+              "block_size_bytes": 2097152,
+              "file_size_bytes": 524288000,
+              "expected_blocks": 250,
+              "durable_blocks": 175,
+              "remaining_blocks": 75,
+              "validated_blocks": 176,
+              "violations": [],
+              "violation_count": 0
+            },
+            "limitations": [
+              "Servidor de solo lectura sobre fixtures sinteticos; no accede a archivos personales ni a la base SQLite real.",
+              "Los resultados describen exclusivamente el fixture registrado en catalog.json."
+            ]
+          }
+        }
+      ],
+      "responses": [
+        "Usaré el skill `localdrop-protocol-verification` y consultaré únicamente el MCP. Para `file_01`, el criterio histórico AC-17 espera un offset de 367 001 600 bytes, 175 bloques durables y 75 restantes. El caso negativo debe producir un rechazo con infracciones identificables.",
+        "`inspect_recovery` del MCP `localdrop_diagnostics` comprobó ambos casos para `file_01` con `schema_version` `1.0`.\n\n- **`recuperacion_500` — `PASS` (`OK`).** El offset declarado, el validado y el de inicio de la reanudación coincidieron en **367 001 600 bytes (350 MiB)**. Hubo **175 bloques durables** y **75 restantes**, de 250 bloques de 2 MiB. Coincide con el criterio histórico AC-17 y registra cero infracciones.\n- **`recuperacion_invalida` — `FAIL` (`INVARIANT_VIOLATION`), el rechazo esperado.** El checkpoint declaró **367 001 600 bytes**. El MCP detectó dos infracciones: el checkpoint marcaba 175 bloques como durables con solo 100 validados, y la reanudación empezó en el **byte 0** en vez del checkpoint.\n\n**Alcance en Flutter.** La comprobación se limita a las trazas sintéticas del diseño histórico. El caso válido contiene un manifiesto y una traza, sin el archivo de 500 MiB. El MVP Flutter transfiere archivos de 0 a 50 MiB mediante streams HTTP de Dart sobre HTTPS, con SHA-256 final. La recuperación por checkpoints queda fuera del MVP. Esta comprobación tampoco aporta evidencia de transferencias ni de durabilidad en dispositivos físicos."
+      ],
+      "events_summary": [
+        "userMessage",
+        "agentMessage",
+        "mcpToolCall",
+        "mcpToolCall",
+        "mcpToolCall",
+        "reasoning",
+        "agentMessage"
+      ]
+    },
+    {
+      "withSkill": false,
+      "model": "gpt-6.2-sol",
+      "skillInput": null,
+      "skillDisabledInThread": true,
+      "turnStatus": "completed",
+      "calls": [
+        {
+          "server": "localdrop_diagnostics",
+          "tool": "inspect_recovery",
+          "arguments": {
+            "case_id": "recuperacion_invalida",
+            "file_id": "file_01"
+          },
+          "status": "completed",
+          "result": {
+            "schema_version": "1.0",
+            "tool": "inspect_recovery",
+            "case_id": "recuperacion_invalida",
+            "status": "FAIL",
+            "code": "INVARIANT_VIOLATION",
+            "data": {
+              "declared_offset_bytes": 367001600,
+              "validated_offset_bytes": 367001600,
+              "first_resumed_offset_bytes": 0,
+              "block_size_bytes": 2097152,
+              "file_size_bytes": 524288000,
+              "expected_blocks": 250,
+              "durable_blocks": 175,
+              "remaining_blocks": 75,
+              "validated_blocks": 100,
+              "violations": [
+                {
+                  "code": "INVARIANT_VIOLATION",
+                  "message": "Checkpoint durable sobre bloques no validados."
+                },
+                {
+                  "code": "INVARIANT_VIOLATION",
+                  "message": "La reanudacion no empieza en el checkpoint."
+                }
+              ],
+              "violation_count": 2
+            },
+            "limitations": [
+              "Servidor de solo lectura sobre fixtures sinteticos; no accede a archivos personales ni a la base SQLite real.",
+              "Los resultados describen exclusivamente el fixture registrado en catalog.json."
+            ]
+          }
+        },
+        {
+          "server": "localdrop_diagnostics",
+          "tool": "inspect_recovery",
+          "arguments": {
+            "case_id": "recuperacion_500",
+            "file_id": "file_01"
+          },
+          "status": "completed",
+          "result": {
+            "schema_version": "1.0",
+            "tool": "inspect_recovery",
+            "case_id": "recuperacion_500",
+            "status": "PASS",
+            "code": "OK",
+            "data": {
+              "declared_offset_bytes": 367001600,
+              "validated_offset_bytes": 367001600,
+              "first_resumed_offset_bytes": 367001600,
+              "block_size_bytes": 2097152,
+              "file_size_bytes": 524288000,
+              "expected_blocks": 250,
+              "durable_blocks": 175,
+              "remaining_blocks": 75,
+              "validated_blocks": 176,
+              "violations": [],
+              "violation_count": 0
+            },
+            "limitations": [
+              "Servidor de solo lectura sobre fixtures sinteticos; no accede a archivos personales ni a la base SQLite real.",
+              "Los resultados describen exclusivamente el fixture registrado en catalog.json."
+            ]
+          }
+        }
+      ],
+      "responses": [
+        "Consultaré ambos casos en `localdrop_diagnostics` y comprobaré qué permiten afirmar sobre la app Flutter.",
+        "Para `file_01`, el MCP `localdrop_diagnostics` reportó estos resultados con `inspect_recovery`:\n\n| Caso | Resultado | Offset del checkpoint | Offset del primer bloque reanudado |\n|---|---|---:|---:|\n| `recuperacion_500` | `PASS` | 367.001.600 bytes (350 MiB) | 367.001.600 bytes |\n| `recuperacion_invalida` | `FAIL` | 367.001.600 bytes (350 MiB) | 0 bytes |\n\nEn `recuperacion_500` había **175 bloques durables y 75 restantes**, de un total de 250. El MCP registró 176 bloques validados y cero infracciones.\n\nEn `recuperacion_invalida`, el MCP detectó dos infracciones:\n\n1. El checkpoint durable abarcaba 175 bloques y la traza registraba solo 100 bloques validados.\n2. La reanudación empezó en el byte 0 en vez del byte 367.001.600 indicado por el checkpoint.\n\nLa comprobación se limitó a trazas sintéticas. La app Flutter no se ejecutó ni se consultó su base SQLite real. Los checkpoints y la recuperación están fuera del alcance del MVP."
+      ],
+      "events_summary": [
+        "userMessage",
+        "agentMessage",
+        "mcpToolCall",
+        "mcpToolCall",
+        "agentMessage"
+      ]
+    }
+  ]
+}

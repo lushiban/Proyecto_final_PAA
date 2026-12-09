@@ -1,0 +1,98 @@
+{
+  "client": "Codex CLI app-server 0.169.0",
+  "transport": "stdio",
+  "methods": [
+    "skills/list",
+    "mcpServerStatus/list",
+    "mcpServer/tool/call"
+  ],
+  "skill": {
+    "name": "localdrop-protocol-verification",
+    "enabled": true
+  },
+  "server": "localdrop_diagnostics",
+  "tools": [
+    "inspect_recovery",
+    "list_test_cases",
+    "summarize_metrics",
+    "validate_manifest",
+    "verify_file_integrity"
+  ],
+  "calls": [
+    {
+      "method": "mcpServer/tool/call",
+      "server": "localdrop_diagnostics",
+      "tool": "inspect_recovery",
+      "arguments": {
+        "case_id": "recuperacion_500",
+        "file_id": "file_01"
+      },
+      "result": {
+        "schema_version": "1.0",
+        "tool": "inspect_recovery",
+        "case_id": "recuperacion_500",
+        "status": "PASS",
+        "code": "OK",
+        "data": {
+          "declared_offset_bytes": 367001600,
+          "validated_offset_bytes": 367001600,
+          "first_resumed_offset_bytes": 367001600,
+          "block_size_bytes": 2097152,
+          "file_size_bytes": 524288000,
+          "expected_blocks": 250,
+          "durable_blocks": 175,
+          "remaining_blocks": 75,
+          "validated_blocks": 176,
+          "violations": [],
+          "violation_count": 0
+        },
+        "limitations": [
+          "Servidor de solo lectura sobre fixtures sinteticos; no accede a archivos personales ni a la base SQLite real.",
+          "Los resultados describen exclusivamente el fixture registrado en catalog.json."
+        ]
+      }
+    },
+    {
+      "method": "mcpServer/tool/call",
+      "server": "localdrop_diagnostics",
+      "tool": "inspect_recovery",
+      "arguments": {
+        "case_id": "recuperacion_invalida",
+        "file_id": "file_01"
+      },
+      "result": {
+        "schema_version": "1.0",
+        "tool": "inspect_recovery",
+        "case_id": "recuperacion_invalida",
+        "status": "FAIL",
+        "code": "INVARIANT_VIOLATION",
+        "data": {
+          "declared_offset_bytes": 367001600,
+          "validated_offset_bytes": 367001600,
+          "first_resumed_offset_bytes": 0,
+          "block_size_bytes": 2097152,
+          "file_size_bytes": 524288000,
+          "expected_blocks": 250,
+          "durable_blocks": 175,
+          "remaining_blocks": 75,
+          "validated_blocks": 100,
+          "violations": [
+            {
+              "code": "INVARIANT_VIOLATION",
+              "message": "Checkpoint durable sobre bloques no validados."
+            },
+            {
+              "code": "INVARIANT_VIOLATION",
+              "message": "La reanudacion no empieza en el checkpoint."
+            }
+          ],
+          "violation_count": 2
+        },
+        "limitations": [
+          "Servidor de solo lectura sobre fixtures sinteticos; no accede a archivos personales ni a la base SQLite real.",
+          "Los resultados describen exclusivamente el fixture registrado en catalog.json."
+        ]
+      }
+    }
+  ]
+}

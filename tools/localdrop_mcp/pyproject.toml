@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "localdrop-mcp"
+version = "1.0.0"
+description = "Servidor MCP de diagnostico de solo lectura para LocalDrop (fixtures sinteticos)."
+requires-python = ">=3.11,<3.12"
+dependencies = ["mcp==2.3.0", "pydantic==2.14.4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+localdrop_mcp = ["py.typed"]

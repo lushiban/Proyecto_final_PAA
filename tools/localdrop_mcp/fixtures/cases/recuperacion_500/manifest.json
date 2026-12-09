@@ -1,0 +1,19 @@
+{
+  "case_id": "recuperacion_500",
+  "block_size_bytes": 2097152,
+  "files": [
+    {
+      "file_id": "file_01",
+      "size_bytes": 64,
+      "sha256": "493136c5313af0d5db7f4a1cf0f5176bc4e47ca07db21b1e100440656043bd29",
+      "blocks": [
+        {
+          "index": 0,
+          "offset": 0,
+          "length": 64,
+          "sha256": "493136c5313af0d5db7f4a1cf0f5176bc4e47ca07db21b1e100440656043bd29"
+        }
+      ]
+    }
+  ]
+}

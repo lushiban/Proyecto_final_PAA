@@ -1,0 +1,777 @@
+{
+  "kind": "localdrop_mcp_protocol_session",
+  "started_at": "2026-12-09T04:05:28.797+00:00",
+  "client": "mcp SDK 2.3.0 ClientSession",
+  "transport": "stdio",
+  "command": {
+    "executable": "python.exe",
+    "transport": "stdio",
+    "module": "localdrop_mcp.server"
+  },
+  "steps": [
+    {
+      "at": "2026-12-09T04:05:30.152+00:00",
+      "step": "initialize",
+      "elapsed_ms": 1302.309,
+      "protocol_version": "2025-11-25",
+      "server_info": {
+        "name": "localdrop_diagnostics",
+        "version": "1.0.0"
+      },
+      "capabilities": [
+        "prompts",
+        "resources",
+        "tools"
+      ]
+    },
+    {
+      "at": "2026-12-09T04:05:30.155+00:00",
+      "step": "tools/list",
+      "tools": [
+        {
+          "name": "list_test_cases",
+          "title": null,
+          "readOnlyHint": true
+        },
+        {
+          "name": "validate_manifest",
+          "title": null,
+          "readOnlyHint": true
+        },
+        {
+          "name": "verify_file_integrity",
+          "title": null,
+          "readOnlyHint": true
+        },
+        {
+          "name": "inspect_recovery",
+          "title": null,
+          "readOnlyHint": true
+        },
+        {
+          "name": "summarize_metrics",
+          "title": null,
+          "readOnlyHint": true
+        }
+      ]
+    },
+    {
+      "at": "2026-12-09T04:05:30.270+00:00",
+      "step": "tools/call",
+      "tool": "list_test_cases",
+      "arguments": {
+        "limit": 10
+      },
+      "is_error": false,
+      "elapsed_ms": 114.821,
+      "result": {
+        "schema_version": "1.0",
+        "tool": "list_test_cases",
+        "case_id": null,
+        "status": "PASS",
+        "code": "OK",
+        "data": {
+          "total": 6,
+          "offset": 0,
+          "limit": 10,
+          "returned": 6,
+          "cases": [
+            {
+              "case_id": "integridad_fail",
+              "type": "integridad",
+              "description": "El recibido difiere en un byte; se espera INTEGRITY_MISMATCH.",
+              "file_count": 1,
+              "files": [
+                "file_01"
+              ],
+              "artifacts": [
+                "manifest.json",
+                "original/file_01",
+                "received/file_01"
+              ]
+            },
+            {
+              "case_id": "integridad_ok",
+              "type": "integridad",
+              "description": "Original y recibido identicos; el SHA-256 debe coincidir.",
+              "file_count": 1,
+              "files": [
+                "file_01"
+              ],
+              "artifacts": [
+                "manifest.json",
+                "original/file_01",
+                "received/file_01"
+              ]
+            },
+            {
+              "case_id": "manifest_invalido",
+              "type": "manifiesto",
+              "description": "Manifiesto con bloques faltantes y file_id duplicado.",
+              "file_count": 1,
+              "files": [
+                "file_01"
+              ],
+              "artifacts": [
+                "manifest.json"
+              ]
+            },
+            {
+              "case_id": "metricas_demo",
+              "type": "metricas",
+              "description": "Muestras exportadas de ejemplo para probar la agregacion.",
+              "file_count": 0,
+              "files": [],
+              "artifacts": [
+                "metrics.json"
+              ]
+            },
+            {
+              "case_id": "recuperacion_500",
+              "type": "recuperacion",
+              "description": "500 MiB con checkpoint durable en 350 MiB y reanudacion correcta.",
+              "file_count": 1,
+              "files": [
+                "file_01"
+              ],
+              "artifacts": [
+                "manifest.json",
+                "trace.json"
+              ]
+            },
+            {
+              "case_id": "recuperacion_invalida",
+              "type": "recuperacion",
+              "description": "Checkpoint declarado sobre bloques no validados; reanudacion desde cero.",
+              "file_count": 1,
+              "files": [
+                "file_01"
+              ],
+              "artifacts": [
+                "manifest.json",
+                "trace.json"
+              ]
+            }
+          ]
+        },
+        "limitations": [
+          "Servidor de solo lectura sobre fixtures sinteticos; no accede a archivos personales ni a la base SQLite real.",
+          "Los resultados describen exclusivamente el fixture registrado en catalog.json."
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T04:05:30.276+00:00",
+      "step": "tools/call",
+      "tool": "validate_manifest",
+      "arguments": {
+        "case_id": "integridad_ok"
+      },
+      "is_error": false,
+      "elapsed_ms": 6.49,
+      "result": {
+        "schema_version": "1.0",
+        "tool": "validate_manifest",
+        "case_id": "integridad_ok",
+        "status": "PASS",
+        "code": "OK",
+        "data": {
+          "expected_case_id": "integridad_ok",
+          "declared_block_size_bytes": 2097152,
+          "file_count": 1,
+          "total_bytes": 1048576,
+          "files": [
+            {
+              "file_id": "file_01",
+              "size_bytes": 1048576,
+              "block_size_bytes": 2097152,
+              "block_count": 1
+            }
+          ],
+          "violations": [],
+          "violation_count": 0
+        },
+        "limitations": [
+          "Servidor de solo lectura sobre fixtures sinteticos; no accede a archivos personales ni a la base SQLite real.",
+          "Los resultados describen exclusivamente el fixture registrado en catalog.json."
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T04:05:30.280+00:00",
+      "step": "tools/call",
+      "tool": "validate_manifest",
+      "arguments": {
+        "case_id": "manifest_invalido"
+      },
+      "is_error": false,
+      "elapsed_ms": 3.379,
+      "result": {
+        "schema_version": "1.0",
+        "tool": "validate_manifest",
+        "case_id": "manifest_invalido",
+        "status": "FAIL",
+        "code": "INVALID_SCHEMA",
+        "data": {
+          "expected_case_id": "manifest_invalido",
+          "declared_block_size_bytes": 2097152,
+          "file_count": 2,
+          "total_bytes": 2097152,
+          "files": [
+            {
+              "file_id": "file_01",
+              "size_bytes": 1048576,
+              "block_size_bytes": 2097152,
+              "block_count": 1
+            },
+            {
+              "file_id": "file_01",
+              "size_bytes": 1048576,
+              "block_size_bytes": 2097152,
+              "block_count": 1
+            }
+          ],
+          "violations": [
+            {
+              "code": "INVALID_SCHEMA",
+              "message": "Se esperaban 1 bloques y se declararon 0.",
+              "file_id": "file_01"
+            },
+            {
+              "code": "INVALID_SCHEMA",
+              "message": "file_id duplicado en el manifiesto.",
+              "file_id": "file_01"
+            },
+            {
+              "code": "INVALID_SCHEMA",
+              "message": "Se esperaban 1 bloques y se declararon 0.",
+              "file_id": "file_01"
+            }
+          ],
+          "violation_count": 3
+        },
+        "limitations": [
+          "Servidor de solo lectura sobre fixtures sinteticos; no accede a archivos personales ni a la base SQLite real.",
+          "Los resultados describen exclusivamente el fixture registrado en catalog.json."
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T04:05:30.295+00:00",
+      "step": "tools/call",
+      "tool": "verify_file_integrity",
+      "arguments": {
+        "case_id": "integridad_ok",
+        "file_id": "file_01"
+      },
+      "is_error": false,
+      "elapsed_ms": 14.786,
+      "result": {
+        "schema_version": "1.0",
+        "tool": "verify_file_integrity",
+        "case_id": "integridad_ok",
+        "status": "PASS",
+        "code": "OK",
+        "data": {
+          "file_id": "file_01",
+          "expected_size_bytes": 1048576,
+          "received_size_bytes": 1048576,
+          "expected_sha256": "08b2a8da54e3e185f025ac53633deae5a583c8880a72a21e169a1da022baa003",
+          "received_sha256": "08b2a8da54e3e185f025ac53633deae5a583c8880a72a21e169a1da022baa003",
+          "match": true,
+          "hash_chunk_bytes": 65536,
+          "original_hash_ms": 2.588,
+          "received_hash_ms": 4.107
+        },
+        "limitations": [
+          "Servidor de solo lectura sobre fixtures sinteticos; no accede a archivos personales ni a la base SQLite real.",
+          "Los resultados describen exclusivamente el fixture registrado en catalog.json."
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T04:05:30.305+00:00",
+      "step": "tools/call",
+      "tool": "verify_file_integrity",
+      "arguments": {
+        "case_id": "integridad_fail",
+        "file_id": "file_01"
+      },
+      "is_error": false,
+      "elapsed_ms": 9.585,
+      "result": {
+        "schema_version": "1.0",
+        "tool": "verify_file_integrity",
+        "case_id": "integridad_fail",
+        "status": "FAIL",
+        "code": "INTEGRITY_MISMATCH",
+        "data": {
+          "file_id": "file_01",
+          "expected_size_bytes": 1048576,
+          "received_size_bytes": 1048576,
+          "expected_sha256": "d27fe3c012c8ef70941e04176f46b638b174677f2de98b817f3b4f172d5c6743",
+          "received_sha256": "c17749fdbf42079431007355dfdb748e3b481775a338f812ec00224e4f506ba3",
+          "match": false,
+          "hash_chunk_bytes": 65536,
+          "original_hash_ms": 2.432,
+          "received_hash_ms": 2.998
+        },
+        "limitations": [
+          "Servidor de solo lectura sobre fixtures sinteticos; no accede a archivos personales ni a la base SQLite real.",
+          "Los resultados describen exclusivamente el fixture registrado en catalog.json."
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T04:05:30.314+00:00",
+      "step": "tools/call",
+      "tool": "inspect_recovery",
+      "arguments": {
+        "case_id": "recuperacion_500",
+        "file_id": "file_01"
+      },
+      "is_error": false,
+      "elapsed_ms": 8.998,
+      "result": {
+        "schema_version": "1.0",
+        "tool": "inspect_recovery",
+        "case_id": "recuperacion_500",
+        "status": "PASS",
+        "code": "OK",
+        "data": {
+          "declared_offset_bytes": 367001600,
+          "validated_offset_bytes": 367001600,
+          "first_resumed_offset_bytes": 367001600,
+          "block_size_bytes": 2097152,
+          "file_size_bytes": 524288000,
+          "expected_blocks": 250,
+          "durable_blocks": 175,
+          "remaining_blocks": 75,
+          "validated_blocks": 176,
+          "violations": [],
+          "violation_count": 0
+        },
+        "limitations": [
+          "Servidor de solo lectura sobre fixtures sinteticos; no accede a archivos personales ni a la base SQLite real.",
+          "Los resultados describen exclusivamente el fixture registrado en catalog.json."
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T04:05:30.320+00:00",
+      "step": "tools/call",
+      "tool": "inspect_recovery",
+      "arguments": {
+        "case_id": "recuperacion_invalida",
+        "file_id": "file_01"
+      },
+      "is_error": false,
+      "elapsed_ms": 5.837,
+      "result": {
+        "schema_version": "1.0",
+        "tool": "inspect_recovery",
+        "case_id": "recuperacion_invalida",
+        "status": "FAIL",
+        "code": "INVARIANT_VIOLATION",
+        "data": {
+          "declared_offset_bytes": 367001600,
+          "validated_offset_bytes": 367001600,
+          "first_resumed_offset_bytes": 0,
+          "block_size_bytes": 2097152,
+          "file_size_bytes": 524288000,
+          "expected_blocks": 250,
+          "durable_blocks": 175,
+          "remaining_blocks": 75,
+          "validated_blocks": 100,
+          "violations": [
+            {
+              "code": "INVARIANT_VIOLATION",
+              "message": "Checkpoint durable sobre bloques no validados."
+            },
+            {
+              "code": "INVARIANT_VIOLATION",
+              "message": "La reanudacion no empieza en el checkpoint."
+            }
+          ],
+          "violation_count": 2
+        },
+        "limitations": [
+          "Servidor de solo lectura sobre fixtures sinteticos; no accede a archivos personales ni a la base SQLite real.",
+          "Los resultados describen exclusivamente el fixture registrado en catalog.json."
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T04:05:30.326+00:00",
+      "step": "tools/call",
+      "tool": "summarize_metrics",
+      "arguments": {
+        "case_id": "metricas_demo"
+      },
+      "is_error": false,
+      "elapsed_ms": 6.22,
+      "result": {
+        "schema_version": "1.0",
+        "tool": "summarize_metrics",
+        "case_id": "metricas_demo",
+        "status": "PASS",
+        "code": "OK",
+        "data": {
+          "exported_sample_count": 12,
+          "rejected_sample_count": 0,
+          "group_count": 4,
+          "groups": [
+            {
+              "variant": "A_full_read",
+              "file_size_bytes": 1048576,
+              "sample_size": 3,
+              "duration_ms_min": 41.9,
+              "duration_ms_median": 42.6,
+              "duration_ms_max": 43.3,
+              "content_speed_bytes_per_s": 24614460.094,
+              "content_speed_note": null,
+              "peak_rss_bytes_median": 73400000,
+              "peak_rss_bytes_max": 73400000,
+              "integrity_ok_count": 3,
+              "integrity_sample_count": 3
+            },
+            {
+              "variant": "A_full_read",
+              "file_size_bytes": 10485760,
+              "sample_size": 3,
+              "duration_ms_min": 387.2,
+              "duration_ms_median": 387.9,
+              "duration_ms_max": 388.6,
+              "content_speed_bytes_per_s": 27032121.681,
+              "content_speed_note": null,
+              "peak_rss_bytes_median": 118900000,
+              "peak_rss_bytes_max": 118900000,
+              "integrity_ok_count": 3,
+              "integrity_sample_count": 3
+            },
+            {
+              "variant": "B_streamed",
+              "file_size_bytes": 1048576,
+              "sample_size": 3,
+              "duration_ms_min": 40.5,
+              "duration_ms_median": 41.2,
+              "duration_ms_max": 41.9,
+              "content_speed_bytes_per_s": 25450873.786,
+              "content_speed_note": null,
+              "peak_rss_bytes_median": 12300000,
+              "peak_rss_bytes_max": 12300000,
+              "integrity_ok_count": 3,
+              "integrity_sample_count": 3
+            },
+            {
+              "variant": "B_streamed",
+              "file_size_bytes": 10485760,
+              "sample_size": 3,
+              "duration_ms_min": 372.8,
+              "duration_ms_median": 373.5,
+              "duration_ms_max": 374.2,
+              "content_speed_bytes_per_s": 28074323.963,
+              "content_speed_note": null,
+              "peak_rss_bytes_median": 14100000,
+              "peak_rss_bytes_max": 14100000,
+              "integrity_ok_count": 3,
+              "integrity_sample_count": 3
+            }
+          ],
+          "violations": [],
+          "violation_count": 0
+        },
+        "limitations": [
+          "Servidor de solo lectura sobre fixtures sinteticos; no accede a archivos personales ni a la base SQLite real.",
+          "Los resultados describen exclusivamente el fixture registrado en catalog.json.",
+          "La velocidad refleja bytes de contenido entre duracion medida; no es un benchmark de red."
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T04:05:30.327+00:00",
+      "step": "verificacion_independiente",
+      "archivos": {
+        "original": {
+          "size_bytes": 1048576,
+          "sha256": "08b2a8da54e3e185f025ac53633deae5a583c8880a72a21e169a1da022baa003"
+        },
+        "received": {
+          "size_bytes": 1048576,
+          "sha256": "08b2a8da54e3e185f025ac53633deae5a583c8880a72a21e169a1da022baa003"
+        }
+      }
+    },
+    {
+      "at": "2026-12-09T04:05:30.329+00:00",
+      "step": "tools/call_rejected",
+      "tool": "validate_manifest",
+      "arguments": {
+        "case_id": "no_existe"
+      },
+      "elapsed_ms": 1.768,
+      "is_error": false,
+      "result": {
+        "schema_version": "1.0",
+        "tool": "validate_manifest",
+        "case_id": "no_existe",
+        "status": "FAIL",
+        "code": "CASE_NOT_FOUND",
+        "data": {
+          "reason": "El caso no esta registrado en catalog.json."
+        },
+        "limitations": [
+          "Servidor de solo lectura sobre fixtures sinteticos; no accede a archivos personales ni a la base SQLite real.",
+          "Los resultados describen exclusivamente el fixture registrado en catalog.json."
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T04:05:30.331+00:00",
+      "step": "tools/call_rejected",
+      "tool": "validate_manifest",
+      "arguments": {
+        "case_id": "../secreto"
+      },
+      "elapsed_ms": 1.357,
+      "is_error": false,
+      "result": {
+        "schema_version": "1.0",
+        "tool": "validate_manifest",
+        "case_id": "../secreto",
+        "status": "FAIL",
+        "code": "INVALID_ARGUMENT",
+        "data": {
+          "reason": "'case_id' no cumple el patron [A-Za-z0-9_-]{1,64}."
+        },
+        "limitations": [
+          "Servidor de solo lectura sobre fixtures sinteticos; no accede a archivos personales ni a la base SQLite real.",
+          "Los resultados describen exclusivamente el fixture registrado en catalog.json."
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T04:05:30.333+00:00",
+      "step": "tools/call_rejected",
+      "tool": "verify_file_integrity",
+      "arguments": {
+        "case_id": "integridad_ok",
+        "file_id": "../../catalog"
+      },
+      "elapsed_ms": 1.389,
+      "is_error": false,
+      "result": {
+        "schema_version": "1.0",
+        "tool": "verify_file_integrity",
+        "case_id": "integridad_ok",
+        "status": "FAIL",
+        "code": "INVALID_ARGUMENT",
+        "data": {
+          "reason": "'file_id' no cumple el patron [A-Za-z0-9_-]{1,64}."
+        },
+        "limitations": [
+          "Servidor de solo lectura sobre fixtures sinteticos; no accede a archivos personales ni a la base SQLite real.",
+          "Los resultados describen exclusivamente el fixture registrado en catalog.json."
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T04:05:30.334+00:00",
+      "step": "tools/call_rejected",
+      "tool": "list_test_cases",
+      "arguments": {
+        "limit": 51
+      },
+      "elapsed_ms": 1.4,
+      "is_error": false,
+      "result": {
+        "schema_version": "1.0",
+        "tool": "list_test_cases",
+        "case_id": null,
+        "status": "FAIL",
+        "code": "INVALID_ARGUMENT",
+        "data": {
+          "reason": "'limit' debe estar entre 1 y 50."
+        },
+        "limitations": [
+          "Servidor de solo lectura sobre fixtures sinteticos; no accede a archivos personales ni a la base SQLite real.",
+          "Los resultados describen exclusivamente el fixture registrado en catalog.json."
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T04:05:30.338+00:00",
+      "step": "tools/call_rejected",
+      "tool": "verify_file_integrity",
+      "arguments": {
+        "case_id": "integridad_ok"
+      },
+      "elapsed_ms": 4.057,
+      "is_error": true,
+      "result": null
+    },
+    {
+      "at": "2026-12-09T04:05:30.339+00:00",
+      "step": "tools/call_rejected",
+      "tool": "no_such_tool",
+      "arguments": {},
+      "elapsed_ms": 1.251,
+      "is_error": true,
+      "result": null
+    },
+    {
+      "at": "2026-12-09T04:05:30.341+00:00",
+      "step": "validacion_estricta",
+      "tool": "list_test_cases",
+      "arguments": {
+        "limit": true
+      },
+      "is_error": true,
+      "result": null
+    },
+    {
+      "at": "2026-12-09T04:05:30.342+00:00",
+      "step": "validacion_estricta",
+      "tool": "list_test_cases",
+      "arguments": {
+        "offset": false
+      },
+      "is_error": true,
+      "result": null
+    },
+    {
+      "at": "2026-12-09T04:05:30.344+00:00",
+      "step": "validacion_estricta",
+      "tool": "list_test_cases",
+      "arguments": {
+        "limit": "1"
+      },
+      "is_error": true,
+      "result": null
+    },
+    {
+      "at": "2026-12-09T04:05:30.345+00:00",
+      "step": "validacion_estricta",
+      "tool": "list_test_cases",
+      "arguments": {
+        "limit": 1.0
+      },
+      "is_error": true,
+      "result": null
+    }
+  ],
+  "checks": [
+    {
+      "check": "initialize devuelve serverInfo",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "check": "tools/list expone las cinco herramientas",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "check": "todas las herramientas son de solo lectura",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "check": "list_test_cases con {'limit': 10}",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "check": "validate_manifest con {'case_id': 'integridad_ok'}",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "check": "validate_manifest con {'case_id': 'manifest_invalido'}",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "check": "verify_file_integrity con {'case_id': 'integridad_ok', 'file_id': 'file_01'}",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "check": "verify_file_integrity con {'case_id': 'integridad_fail', 'file_id': 'file_01'}",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "check": "inspect_recovery con {'case_id': 'recuperacion_500', 'file_id': 'file_01'}",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "check": "inspect_recovery con {'case_id': 'recuperacion_invalida', 'file_id': 'file_01'}",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "check": "summarize_metrics con {'case_id': 'metricas_demo'}",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "check": "verificacion independiente de sha256 y tamano",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "check": "rechazo de validate_manifest {'case_id': 'no_existe'}",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "check": "rechazo de validate_manifest {'case_id': '../secreto'}",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "check": "rechazo de verify_file_integrity {'case_id': 'integridad_ok', 'file_id': '../../catalog'}",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "check": "rechazo de list_test_cases {'limit': 51}",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "check": "rechazo de verify_file_integrity {'case_id': 'integridad_ok'}",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "check": "rechazo de no_such_tool {}",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "check": "paginacion estricta {'limit': True}",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "check": "paginacion estricta {'offset': False}",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "check": "paginacion estricta {'limit': '1'}",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "check": "paginacion estricta {'limit': 1.0}",
+      "ok": true,
+      "problems": []
+    }
+  ],
+  "finished_at": "2026-12-09T04:05:30.438+00:00",
+  "failed_checks": 0
+}

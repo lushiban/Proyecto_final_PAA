@@ -1,4 +1,36 @@
-> **Nota de alcance 08/12/2026.** Diseño histórico de cinco tools; B2 definirá el MCP mínimo según el MVP ratificado. No es contrato activo de A1–A4 ni implementación comprobada. [MVP ratificado](mvp_entrega.md). El contenido siguiente se conserva como histórico hasta su actualización en el paquete correspondiente.
+# LocalDrop — MCP de diagnóstico
+
+El servidor recomendado para el proyecto es [localdrop_mcp](../tools/localdrop_mcp/README.md). Ofrece cinco herramientas de solo lectura sobre seis casos sintéticos con stdio. El servidor mínimo de una herramienta y su sesión siguen disponibles para reproducir el Paquete A. [Contratos, límites y comparación](mcp_anexo.md) · [Evidencias](../evidencias/mcp/INDICE.md)
+
+| Implementación | Integridad | Otros contratos |
+| --- | --- | --- |
+| Completa, `tools/localdrop_mcp` | `verify_file_integrity(case_id, file_id)` compara los dos fixtures registrados. | `list_test_cases`, `validate_manifest`, `inspect_recovery`, `summarize_metrics`; sobre 1.0 con `status`, `code`, `data` y `limitations`. |
+| Mínima, `tools/localdrop_diagnostics` | `verify_file_integrity(case_id, expected_sha256)` compara el caso `demo` con un oráculo del solicitante. | Evidencia del MVP, fuera de la configuración de Codex. |
+
+## Preparar y verificar
+
+Desde la raíz del repositorio, con Python 3.11 y `uv` disponibles:
+
+```powershell
+uv venv --python 3.11 --no-python-downloads .local/localdrop-mcp
+uv pip sync --python .local/localdrop-mcp tools/localdrop_mcp/requirements.lock
+uv pip check --python .local/localdrop-mcp
+$mcpPython = '.local/localdrop-mcp/Scripts/python.exe'
+& $mcpPython -B -m unittest discover -s tools/localdrop_mcp/tests -v
+& $mcpPython -B tools/localdrop_mcp/scripts/mcp_client_probe.py --fixture-root tools/localdrop_mcp/fixtures --output (Join-Path $env:TEMP 'localdrop-mcp-demo.json')
+```
+
+Codex inicia directamente el intérprete de `.local/localdrop-mcp` por stdio. La configuración versionada usa una ruta relativa para Windows. En Linux o macOS el binario del entorno está en `.local/localdrop-mcp/bin/python` y requiere ajustar `command` para esa plataforma. La preparación inicial puede consultar PyPI. En Windows se instalaron y validaron 29 paquetes con `uv pip check`. La consulta de esas mismas versiones a OSV devolvió cero coincidencias en la revisión del 08/12/2026. Los avisos del SDK sobre referencias externas y OAuth de versiones previas se revisaron para la versión fijada y el transporte stdio local. [Aviso de esquemas](https://github.com/advisories/GHSA-rwrf-2pqf-9j8j) · [Aviso de OAuth](https://github.com/advisories/GHSA-qx49-fqc8-xw99)
+
+## Usar desde Codex
+
+Abrir una sesión nueva desde la raíz de un proyecto de confianza, con [configuración de proyecto](../.codex/config.toml). Ejecutar `codex mcp get localdrop_diagnostics --json` para verificar el registro y `/mcp` en la interfaz interactiva para comprobar el arranque y las cinco herramientas. El cliente real de Codex 0.169.0 descubrió las cinco herramientas y llamó a `inspect_recovery` para dos casos. [Registro del app-server](../evidencias/mcp/invocaciones/codex-app-server.json) La configuración queda dentro del proyecto. [Configuración oficial de MCP](https://developers.openai.com/codex/mcp)
+
+Para probar el Skill escriba el encargo reproducible de la [guía del Skill](agent_skill.md). Las herramientas verifican evidencias sintéticas del diseño y funcionan independientemente de Flutter.
+
+## Diseño previo y sesión mínima
+
+El texto que sigue registra el diseño inicial y el servidor mínimo de Paquete A. Sus requisitos de protocolo de 2 MiB, lotes y recuperación pertenecen al alcance histórico. Los comandos de configuración de esa sección son propuestas archivadas.
 
 # LocalDrop — Diseño del servidor MCP de diagnóstico y verificación
 

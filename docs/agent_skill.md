@@ -1,9 +1,26 @@
-> **Nota de alcance 08/12/2026.** Diseño histórico del Skill para protocolo anterior; B3 deberá ajustarlo y evaluar activación con el MVP. No se atribuye activación ni mejora. [MVP ratificado](mvp_entrega.md). El contenido siguiente se conserva como histórico hasta su actualización en el paquete correspondiente.
+# LocalDrop — Skill de verificación
 
-# LocalDrop — Diseño y evaluación del Agent Skill propio
+El Skill local [localdrop-protocol-verification v0.2](../.agents/skills/localdrop-protocol-verification/SKILL.md) emplea el [MCP completo](mcp.md). El bloque avanzado de la entrega se apoya en [control humano y evaluación](bloque_avanzado.md).
 
-**Estado:** borrador de instrucciones y protocolo de evaluación; pendiente de revisión humana, instalación/activación y resultados reales.
-**Skill:** `localdrop-protocol-verification` · **Archivo de instrucciones v0.1:** [SKILL.md](../.agents/skills/localdrop-protocol-verification/SKILL.md).
+## Prueba en una nueva sesión de Codex
+
+1. Preparar el entorno siguiendo la [guía de MCP](mcp.md). Abrir un chat en la raíz del repositorio como proyecto de confianza y verificar `localdrop_diagnostics` con `/mcp`.
+2. Seleccionar el Skill con `$` o escribir su nombre en el encargo:
+
+   > Usa explícitamente $localdrop-protocol-verification. En el MCP localdrop_diagnostics, comprueba los casos recuperacion_500 y recuperacion_invalida para file_01. Da el offset observado, los bloques durables y restantes del caso válido, las infracciones del caso inválido y el alcance respecto a la app Flutter. Usa solo el MCP y el Skill. No uses web, shell ni modifiques archivos.
+
+3. Registrar el nombre del Skill cargado, las llamadas reales con argumentos y estado y los datos observados. El oráculo histórico espera 367 001 600 bytes, 175 bloques durables y 75 pendientes. La traza negativa contiene infracciones y el resultado debe preservar ese hallazgo.
+4. Para comparar, abrir dos sesiones independientes con el mismo modelo, configuración y MCP. En la segunda, desactivar el Skill solo para la prueba y ejecutar el mismo encargo sin el prefijo de activación. Puntuar si se citan los valores y estados, si se vincula un oráculo y si el alcance distingue correctamente fixture y Flutter. Una pareja de ejecuciones describe esa muestra y carece de fuerza para generalizar una mejora.
+
+[Documentación oficial de Skills](https://developers.openai.com/codex/skills)
+
+## Activación y comparación observadas
+
+Dos sesiones efímeras de Codex 0.169.0 usaron el mismo encargo, GPT-6.2 Sol, modo de solo lectura y el mismo MCP. La primera recibió el adjunto explícito de tipo `skill` del app-server. La segunda desactivó el Skill en la configuración de su propia sesión. Ambas invocaron `inspect_recovery` sobre los dos casos y reportaron los valores e infracciones correctos. [Entrada de activación, llamadas y respuestas](../evidencias/mcp/invocaciones/codex-skill.json)
+
+La sesión con Skill fijó el oráculo AC-17 antes de invocar, registró el código y la versión del sobre y consultó el catálogo. La sesión sin Skill omitió esa llamada y presentó correctamente ambos offsets de reanudación. Las dos acotaron sus resultados a trazas sintéticas. Esta pareja documenta diferencias observadas en la explicación. La mejora general requiere más repeticiones.
+
+## Diseño histórico de evaluación
 
 ## 1. Justificación académica y técnica
 

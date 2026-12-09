@@ -1,0 +1,113 @@
+{
+  "case_id": "metricas_demo",
+  "samples": [
+    {
+      "variant": "A_full_read",
+      "file_size_bytes": 1048576,
+      "block_size_bytes": 2097152,
+      "repeat": 1,
+      "duration_ms": 41.9,
+      "peak_rss_bytes": 73400000,
+      "integrity_ok": true
+    },
+    {
+      "variant": "A_full_read",
+      "file_size_bytes": 1048576,
+      "block_size_bytes": 2097152,
+      "repeat": 2,
+      "duration_ms": 42.6,
+      "peak_rss_bytes": 73400000,
+      "integrity_ok": true
+    },
+    {
+      "variant": "A_full_read",
+      "file_size_bytes": 1048576,
+      "block_size_bytes": 2097152,
+      "repeat": 3,
+      "duration_ms": 43.3,
+      "peak_rss_bytes": 73400000,
+      "integrity_ok": true
+    },
+    {
+      "variant": "A_full_read",
+      "file_size_bytes": 10485760,
+      "block_size_bytes": 2097152,
+      "repeat": 1,
+      "duration_ms": 387.2,
+      "peak_rss_bytes": 118900000,
+      "integrity_ok": true
+    },
+    {
+      "variant": "A_full_read",
+      "file_size_bytes": 10485760,
+      "block_size_bytes": 2097152,
+      "repeat": 2,
+      "duration_ms": 387.9,
+      "peak_rss_bytes": 118900000,
+      "integrity_ok": true
+    },
+    {
+      "variant": "A_full_read",
+      "file_size_bytes": 10485760,
+      "block_size_bytes": 2097152,
+      "repeat": 3,
+      "duration_ms": 388.6,
+      "peak_rss_bytes": 118900000,
+      "integrity_ok": true
+    },
+    {
+      "variant": "B_streamed",
+      "file_size_bytes": 1048576,
+      "block_size_bytes": 2097152,
+      "repeat": 1,
+      "duration_ms": 40.5,
+      "peak_rss_bytes": 12300000,
+      "integrity_ok": true
+    },
+    {
+      "variant": "B_streamed",
+      "file_size_bytes": 1048576,
+      "block_size_bytes": 2097152,
+      "repeat": 2,
+      "duration_ms": 41.2,
+      "peak_rss_bytes": 12300000,
+      "integrity_ok": true
+    },
+    {
+      "variant": "B_streamed",
+      "file_size_bytes": 1048576,
+      "block_size_bytes": 2097152,
+      "repeat": 3,
+      "duration_ms": 41.9,
+      "peak_rss_bytes": 12300000,
+      "integrity_ok": true
+    },
+    {
+      "variant": "B_streamed",
+      "file_size_bytes": 10485760,
+      "block_size_bytes": 2097152,
+      "repeat": 1,
+      "duration_ms": 372.8,
+      "peak_rss_bytes": 14100000,
+      "integrity_ok": true
+    },
+    {
+      "variant": "B_streamed",
+      "file_size_bytes": 10485760,
+      "block_size_bytes": 2097152,
+      "repeat": 2,
+      "duration_ms": 373.5,
+      "peak_rss_bytes": 14100000,
+      "integrity_ok": true
+    },
+    {
+      "variant": "B_streamed",
+      "file_size_bytes": 10485760,
+      "block_size_bytes": 2097152,
+      "repeat": 3,
+      "duration_ms": 374.2,
+      "peak_rss_bytes": 14100000,
+      "integrity_ok": true
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+[mcp_servers.localdrop_diagnostics]
+command = "./.local/localdrop-mcp/Scripts/python.exe"
+args = ["-B", "-m", "localdrop_mcp.server", "--fixture-root", "tools/localdrop_mcp/fixtures"]
+env = { PYTHONPATH = "tools/localdrop_mcp/src" }
+startup_timeout_sec = 15
+tool_timeout_sec = 30
