@@ -1,17 +1,17 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
-import 'package:crypto/crypto.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../domain/pairing_code.dart' as pairing;
 import '../domain/transfer.dart';
 import '../infrastructure/file_store.dart';
 import '../infrastructure/history_store.dart';
 import '../infrastructure/lite_client.dart';
 import '../infrastructure/lite_host.dart';
+import '../infrastructure/windows_pairing.dart';
 
 class LocalDropController extends ChangeNotifier {
   LocalDropController();
@@ -28,6 +28,15 @@ class LocalDropController extends ChangeNotifier {
   PreparedFile? prepared;
   RemoteOffer? remoteOffer;
   StreamSubscription<void>? _hostEvents;
+  Timer? _networkTimer;
+  Future<void>? _networkCheck;
+  String? _hostNetworkProfiles;
+  Uint8List? _hostCertificate;
+  DateTime? _hostCertificateExpiry;
+  bool hostNetworkChanged = false;
+  bool changingHost = false;
+  bool connecting = false;
+  bool _disposed = false;
   String? hostCertificatePath;
   String? hostKeyPath;
   List<int>? trustedCertificate;
@@ -39,10 +48,32 @@ class LocalDropController extends ChangeNotifier {
   bool busy = false;
 
   bool get connected => client != null;
-  String? get token => host?.token;
+  String? get token => host?.canPair == true ? host?.token : null;
   TransferState? get hostState => host?.coordinator.state;
   TransferMetadata? get hostMetadata => host?.coordinator.metadata;
   TransferDirection? get hostDirection => host?.coordinator.direction;
+  bool get canShowHostQr =>
+      host?.canPair == true &&
+      _hostNetworkProfiles != null &&
+      !hostNetworkChanged &&
+      _hostCertificateExpiry?.isAfter(DateTime.now()) == true;
+
+  Future<void> refreshAddresses() async {
+    final interfaces = await NetworkInterface.list(
+      type: InternetAddressType.IPv4,
+      includeLoopback: false,
+      includeLinkLocal: false,
+    );
+    if (_disposed) return;
+    final previous = selectedAddress?.address;
+    addresses = {
+      for (final interface in interfaces)
+        for (final address in interface.addresses) address.address: address,
+    }.values.toList();
+    selectedAddress =
+        addresses.where((ip) => ip.address == previous).firstOrNull ??
+        addresses.firstOrNull;
+  }
 
   Future<void> initialize() async {
     try {
@@ -58,15 +89,7 @@ class LocalDropController extends ChangeNotifier {
       await history.initialize();
       settings = await history.settings();
       await reloadHistory();
-      if (isWindows) {
-        final interfaces = await NetworkInterface.list(
-          type: InternetAddressType.IPv4,
-          includeLoopback: false,
-          includeLinkLocal: false,
-        );
-        addresses = interfaces.expand((i) => i.addresses).toList();
-        if (addresses.isNotEmpty) selectedAddress = addresses.first;
-      }
+      if (isWindows) await refreshAddresses();
       status = 'Listo';
     } catch (error) {
       status = 'Inicio falló: ${error.runtimeType}';
@@ -86,19 +109,9 @@ class LocalDropController extends ChangeNotifier {
   }
 
   void chooseAddress(InternetAddress address) {
+    if (host != null || changingHost) return;
     selectedAddress = address;
     notifyListeners();
-  }
-
-  String _fingerprint(List<int> pem) {
-    final text = utf8.decode(pem);
-    final body = text
-        .split('\n')
-        .map((line) => line.trim())
-        .where((line) => line.isNotEmpty && !line.startsWith('-----'))
-        .join();
-    final der = base64.decode(body);
-    return sha256.convert(der).toString();
   }
 
   Future<void> chooseHostCertificate() async {
@@ -111,8 +124,9 @@ class LocalDropController extends ChangeNotifier {
     }
     final bytes = await chosen.readAsBytes();
     if (bytes.length > 8192) throw StateError('Certificado demasiado grande');
+    final der = pairing.publicCertificateDer(bytes);
     hostCertificatePath = chosen.path;
-    certificateFingerprint = _fingerprint(bytes);
+    certificateFingerprint = pairing.certificateFingerprint(der);
     notifyListeners();
   }
 
@@ -136,8 +150,9 @@ class LocalDropController extends ChangeNotifier {
     // Android returns content URIs, so read through the picker, not File(path).
     final bytes = await chosen.readAsBytes();
     if (bytes.length > 8192) throw StateError('Certificado demasiado grande');
+    final der = pairing.publicCertificateDer(bytes);
     trustedCertificate = bytes;
-    certificateFingerprint = _fingerprint(bytes);
+    certificateFingerprint = pairing.certificateFingerprint(der);
     fingerprintConfirmed = false;
     notifyListeners();
   }
@@ -147,59 +162,238 @@ class LocalDropController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> startHost(int port) async {
-    final address = selectedAddress;
-    if (address == null || hostCertificatePath == null || hostKeyPath == null) {
-      throw StateError('Elige IP, certificado y clave');
+  Future<HostIdentity> _manualIdentity(InternetAddress address) async {
+    final path = hostCertificatePath;
+    final key = hostKeyPath;
+    if (path == null || key == null) {
+      throw StateError('Elige el certificado público y la clave privada');
     }
-    final service = LiteHost(files, history);
-    await service.start(
-      address: address,
-      port: port,
-      certificatePath: hostCertificatePath!,
-      keyPath: hostKeyPath!,
+    final bytes = await File(path).readAsBytes();
+    final der = pairing.publicCertificateDer(bytes);
+    return (
+      context: SecurityContext()
+        ..useCertificateChainBytes(bytes)
+        ..usePrivateKey(key),
+      certificateDer: der,
+      expires: await WindowsPairing.certificateExpiry(address, der),
     );
-    host = service;
-    _hostEvents = service.changes.listen((_) {
-      notifyListeners();
-      if (service.coordinator.state == TransferState.completed) {
-        unawaited(reloadHistory());
+  }
+
+  Future<void> startHost(int port, {bool manual = false}) async {
+    if (changingHost || host != null || _disposed) return;
+    if (settings == null) throw StateError('LocalDrop aún no está listo');
+    if (port < 1 || port > 65535) throw StateError('Puerto HTTPS inválido');
+    final requestedIp = selectedAddress?.address;
+    changingHost = true;
+    notifyListeners();
+    try {
+      await refreshAddresses();
+      final address = selectedAddress;
+      if (address == null) throw StateError('No hay una IPv4 LAN disponible');
+      if (requestedIp != null && requestedIp != address.address) {
+        throw StateError(
+          'La IPv4 cambió. Revisa la selección e inicia de nuevo.',
+        );
       }
+      final profiles = await WindowsPairing.connectedProfiles();
+      final HostIdentity identity;
+      if (manual) {
+        identity = await _manualIdentity(address);
+      } else {
+        try {
+          identity = await WindowsPairing.autoIdentity(address);
+        } catch (_) {
+          throw StateError(
+            'Windows no pudo preparar el certificado. Puedes usar la configuración manual.',
+          );
+        }
+      }
+      if (_disposed) return;
+      final service = LiteHost(files, history);
+      await service.startWithContext(
+        address: address,
+        port: port,
+        context: identity.context,
+      );
+      if (_disposed) {
+        await service.stop();
+        return;
+      }
+      host = service;
+      _hostNetworkProfiles = profiles;
+      _hostCertificate = identity.certificateDer;
+      _hostCertificateExpiry = identity.expires;
+      hostNetworkChanged = false;
+      certificateFingerprint = pairing.certificateFingerprint(
+        identity.certificateDer,
+      );
+      _hostEvents = service.changes.listen((_) {
+        if (_disposed || host != service) return;
+        notifyListeners();
+        if (service.coordinator.state == TransferState.completed) {
+          unawaited(reloadHistory());
+        }
+      });
+      status = 'Anfitrión HTTPS activo';
+      _networkTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+        unawaited(checkHostNetwork());
+      });
+      await checkHostNetwork();
+    } finally {
+      changingHost = false;
+      if (!_disposed) notifyListeners();
+    }
+  }
+
+  Future<void> checkHostNetwork() {
+    final service = host;
+    if (service == null || hostNetworkChanged || _disposed) {
+      return Future.value();
+    }
+    return _networkCheck ??= _checkHostNetwork(service).whenComplete(() {
+      _networkCheck = null;
     });
-    status = 'Anfitrión HTTPS activo';
+  }
+
+  Future<void> _checkHostNetwork(LiteHost service) async {
+    final String? profiles;
+    try {
+      await refreshAddresses();
+      profiles = await WindowsPairing.connectedProfiles();
+    } on SocketException {
+      if (!_disposed && host == service) _invalidateHostNetwork(service);
+      return;
+    }
+    if (_disposed || host != service) return;
+    final ip = service.address?.address;
+    if (!addresses.any((address) => address.address == ip) ||
+        (_hostNetworkProfiles != null && profiles != _hostNetworkProfiles)) {
+      _invalidateHostNetwork(service);
+    } else if (!canShowHostQr || !service.canPair) {
+      notifyListeners();
+    }
+  }
+
+  void _invalidateHostNetwork(LiteHost service) {
+    hostNetworkChanged = true;
+    service.suspendPairing();
     notifyListeners();
   }
 
-  Future<void> stopHost() async {
-    await _hostEvents?.cancel();
-    await host?.stop();
-    host = null;
-    status = 'Anfitrión detenido';
+  Future<String> hostQr() async {
+    final service = host;
+    await checkHostNetwork();
+    if (service == null || host != service || !canShowHostQr) {
+      throw StateError(
+        'El QR no está disponible. Revisa la red y reinicia el anfitrión o usa la conexión manual.',
+      );
+    }
+    final tokenExpiry = service.expires!;
+    final certExpiry = _hostCertificateExpiry!;
+    return pairing.PairingCode.encodeSession(
+      ip: service.address!.address,
+      port: service.port!,
+      token: service.token!,
+      expires: certExpiry.isBefore(tokenExpiry) ? certExpiry : tokenExpiry,
+      certificateDer: _hostCertificate!,
+      now: DateTime.now(),
+    );
+  }
+
+  Future<void> saveHostCertificate() async {
+    final der = _hostCertificate;
+    if (der == null) throw StateError('Inicia el anfitrión');
+    final pem = pairing.pemCertificate(der);
+    await FilePicker.saveFileFromStream(
+      fileName: 'localdrop-publico.pem',
+      data: Stream.value(pem),
+    );
+  }
+
+  Future<void> stopHost({bool interrupt = false}) async {
+    final service = host;
+    if (service == null || changingHost) return;
+    if (service.coordinator.busy && !interrupt) {
+      throw StateError('Hay una transferencia en curso');
+    }
+    changingHost = true;
+    service.suspendPairing();
+    _networkTimer?.cancel();
     notifyListeners();
+    try {
+      await _hostEvents?.cancel();
+      await service.stop();
+      status = 'Anfitrión detenido';
+    } finally {
+      host = null;
+      _hostCertificate = null;
+      _hostCertificateExpiry = null;
+      _hostNetworkProfiles = null;
+      hostNetworkChanged = false;
+      certificateFingerprint = null;
+      changingHost = false;
+      if (!_disposed) notifyListeners();
+    }
   }
 
   Future<void> connect(String ip, int port, String token) async {
     if (trustedCertificate == null || !fingerprintConfirmed) {
       throw StateError('Importa y comprueba la huella pública primero');
     }
-    final connection = LiteClient(
-      host: ip,
-      port: port,
-      trustedCertificate: trustedCertificate!,
-      token: token,
-      files: files,
-      history: history,
-    );
-    try {
-      await connection.checkSession();
-    } catch (_) {
-      connection.close();
-      rethrow;
+    await _connect(ip, port, token, trustedCertificate!);
+  }
+
+  Future<void> connectWithQr(pairing.PairingCode code) async {
+    if (!DateTime.now().isBefore(code.expires)) {
+      throw const FormatException(
+        'El QR ha caducado. Escanea un código vigente.',
+      );
     }
-    client?.close();
-    client = connection;
-    status = 'Sesión HTTPS verificada';
+    await _connect(
+      code.ip,
+      code.port,
+      code.token,
+      pairing.pemCertificate(code.certificateDer),
+      pin: code.certificateDer,
+    );
+  }
+
+  Future<void> _connect(
+    String ip,
+    int port,
+    String token,
+    List<int> certificate, {
+    List<int>? pin,
+  }) async {
+    if (connecting || client != null || _disposed) return;
+    if (settings == null) throw StateError('LocalDrop aún no está listo');
+    LiteClient? connection;
+    connecting = true;
     notifyListeners();
+    try {
+      connection = LiteClient(
+        host: ip,
+        port: port,
+        trustedCertificate: certificate,
+        pinnedCertificateDer: pin,
+        token: token,
+        files: files,
+        history: history,
+      );
+      await connection.checkSession();
+      if (_disposed) {
+        connection.close();
+        return;
+      }
+      client = connection;
+      status = 'Sesión HTTPS verificada';
+    } catch (_) {
+      connection?.close();
+      rethrow;
+    } finally {
+      connecting = false;
+      if (!_disposed) notifyListeners();
+    }
   }
 
   void disconnect() {
@@ -341,6 +535,8 @@ class LocalDropController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
+    _networkTimer?.cancel();
     unawaited(_hostEvents?.cancel());
     if (host != null) unawaited(host!.stop());
     client?.close();

@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+
 import '../domain/transfer.dart';
 import 'file_store.dart';
 import 'history_store.dart';
@@ -22,6 +24,7 @@ class LiteClient {
     required this.token,
     required this.files,
     required this.history,
+    List<int>? pinnedCertificateDer,
   }) {
     if (InternetAddress.tryParse(host)?.type != InternetAddressType.IPv4 ||
         port < 1 ||
@@ -36,6 +39,41 @@ class LiteClient {
     _http.connectionTimeout = const Duration(seconds: 5);
     _http.maxConnectionsPerHost = 1;
     _http.autoUncompress = false;
+    if (pinnedCertificateDer != null) {
+      final pin = List<int>.unmodifiable(pinnedCertificateDer);
+      _http.connectionFactory = (uri, proxyHost, proxyPort) async {
+        if (uri.scheme != 'https' ||
+            uri.host != host ||
+            uri.port != port ||
+            proxyHost != null ||
+            proxyPort != null) {
+          throw const HandshakeException('Destino distinto al QR');
+        }
+        final task = await SecureSocket.startConnect(
+          host,
+          port,
+          context: context,
+        );
+        return ConnectionTask.fromSocket(
+          task.socket.then((socket) {
+            final peer = socket.peerCertificate;
+            final now = DateTime.now();
+            if (peer == null ||
+                !listEquals(peer.der, pin) ||
+                now.isBefore(peer.startValidity) ||
+                !now.isBefore(peer.endValidity)) {
+              socket.destroy();
+              throw const HandshakeException(
+                'El certificado no coincide con el QR o ha caducado',
+              );
+            }
+            // Hand the verified socket to HttpClient before it can send headers.
+            return socket;
+          }),
+          task.cancel,
+        );
+      };
+    }
   }
 
   final String host;

@@ -36,7 +36,9 @@ dependencies:
   cupertino_icons: ^1.0.8
   crypto: 3.0.8
   file_picker: 13.5.0
+  mobile_scanner: 7.5.0
   path_provider: 2.1.6
+  pretty_qr_code: 3.6.0
   sqlite3: 3.9.3
 
 dev_dependencies:
