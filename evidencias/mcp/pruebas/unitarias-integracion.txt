@@ -1,0 +1,24 @@
+test_catalog_is_valid_json (test_core.CatalogTests.test_catalog_is_valid_json) ... ok
+test_catalog_loads_and_unknown_case_raises (test_core.CatalogTests.test_catalog_loads_and_unknown_case_raises) ... ok
+test_rejects_catalog_symlink_outside_root (test_core.CatalogTests.test_rejects_catalog_symlink_outside_root) ... ok
+test_rejects_hardlinked_catalog (test_core.CatalogTests.test_rejects_hardlinked_catalog) ... ok
+test_empty_file_digest (test_core.IntegrityTests.test_empty_file_digest) ... ok
+test_hash_matches_hashlib_and_counts_chunks (test_core.IntegrityTests.test_hash_matches_hashlib_and_counts_chunks) ... ok
+test_hash_rejects_file_over_budget (test_core.IntegrityTests.test_hash_rejects_file_over_budget) ... ok
+test_block_count_formula (test_core.ManifestTests.test_block_count_formula) ... ok
+test_duplicate_json_keys_rejected (test_core.ManifestTests.test_duplicate_json_keys_rejected) ... ok
+test_invalid_manifest_reports_violations (test_core.ManifestTests.test_invalid_manifest_reports_violations) ... ok
+test_nan_rejected (test_core.ManifestTests.test_nan_rejected) ... ok
+test_valid_manifest_passes (test_core.ManifestTests.test_valid_manifest_passes) ... ok
+test_summary_uses_exported_samples (test_core.MetricsTests.test_summary_uses_exported_samples) ... ok
+test_accepts_documented_pattern (test_core.PolicyTests.test_accepts_documented_pattern) ... ok
+test_rejects_bool_and_non_int (test_core.PolicyTests.test_rejects_bool_and_non_int) ... ok
+test_rejects_symlink_component (test_core.PolicyTests.test_rejects_symlink_component) ... ok
+test_rejects_traversal_and_separators (test_core.PolicyTests.test_rejects_traversal_and_separators) ... ok
+test_invalid_trace_flags_checkpoint (test_core.RecoveryTests.test_invalid_trace_flags_checkpoint) ... ok
+test_valid_trace_passes (test_core.RecoveryTests.test_valid_trace_passes) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.031s
+
+OK

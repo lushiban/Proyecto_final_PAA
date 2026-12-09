@@ -12,6 +12,14 @@ El 08/12/2026 se ejecutó [`tools/bench_stream.py`](../tools/bench_stream.py) co
 
 En este banco, el pico rastreado de la variante completa crece con el tamaño y el de stream permanece cerca de 0,251 MiB. Los tiempos son de hashing local y pueden reflejar caché del sistema y orden de ejecución; no se infiere una mejora de velocidad de transferencia en LAN. [Python `tracemalloc`](https://docs.python.org/3/library/tracemalloc.html) define ese pico como bloques rastreados por el módulo; [Python `hashlib`](https://docs.python.org/3/library/hashlib.html) documenta el cálculo incremental con `update`. En LocalDrop, [`LocalFileStore`](../Aplicacion/local_drop/lib/infrastructure/file_store.dart) usa `openRead()`/streams para instantánea, recepción y SHA-256: esta medición apoya la decisión de evitar retener el archivo completo, pero no prueba el consumo de memoria real de Flutter en Android/Windows. La lectura completa permanece solo en el banco aislado. Script y CSV: commit `e6bdfcb`; la comparación física de memoria queda pendiente.
 
+
+### Réplica independiente de Claude
+
+La [réplica](investigacion_anexo.md) usa CPython 3.11.9 en Windows y cinco repeticiones por tamaño y variante. Genera sus propios fixtures deterministas y ejecuta cada medición en un subproceso. Mide tanto el pico de asignaciones Python con `tracemalloc` como el pico de Working Set que informa Windows, y conserva por separado la duración de arranque. Los 30 hashes coinciden. [CSV y gráficas](../evidencias/investigacion/claude/INDICE.md)
+
+Las dos ejecuciones mantienen prácticamente constante el pico rastreado al usar streaming de 64 KiB y muestran crecimiento proporcional al tamaño con lectura completa. A 50 MiB, la mediana de Codex fue 50,126 frente a 0,251 MiB de asignaciones rastreadas. La réplica midió 52 437 727 frente a 131 631 bytes para esa métrica y, por separado, 75 657 216 frente a 23 212 032 bytes de Working Set. Las medianas de tiempo fueron 45,350 frente a 38,913 ms en Codex y 116,020 frente a 47,434 ms en la réplica. El intérprete, la base de memoria, el aislamiento por proceso, los fixtures y la dispersión de tiempos limitan una comparación directa. El resultado común se limita a hashing local de archivos sintéticos.
+
+El runtime Flutter usa streams de Dart y SHA-256 final, con límite de 50 MiB por operación. Los 2 MiB del texto histórico corresponden al diseño previo con bloques lógicos.
 # LocalDrop — Investigación aplicada
 
 ## 1. Tema, propósito y alcance

@@ -1,0 +1,19 @@
+{
+  "case_id": "integridad_fail",
+  "block_size_bytes": 2097152,
+  "files": [
+    {
+      "file_id": "file_01",
+      "size_bytes": 1048576,
+      "sha256": "d27fe3c012c8ef70941e04176f46b638b174677f2de98b817f3b4f172d5c6743",
+      "blocks": [
+        {
+          "index": 0,
+          "offset": 0,
+          "length": 1048576,
+          "sha256": "d27fe3c012c8ef70941e04176f46b638b174677f2de98b817f3b4f172d5c6743"
+        }
+      ]
+    }
+  ]
+}

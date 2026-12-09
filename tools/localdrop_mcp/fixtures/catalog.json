@@ -1,0 +1,76 @@
+{
+  "catalog_version": "1.0",
+  "fixtures_are_synthetic": true,
+  "cases": [
+    {
+      "case_id": "integridad_fail",
+      "type": "integridad",
+      "description": "El recibido difiere en un byte; se espera INTEGRITY_MISMATCH.",
+      "files": [
+        "file_01"
+      ],
+      "artifacts": [
+        "manifest.json",
+        "original/file_01",
+        "received/file_01"
+      ]
+    },
+    {
+      "case_id": "integridad_ok",
+      "type": "integridad",
+      "description": "Original y recibido identicos; el SHA-256 debe coincidir.",
+      "files": [
+        "file_01"
+      ],
+      "artifacts": [
+        "manifest.json",
+        "original/file_01",
+        "received/file_01"
+      ]
+    },
+    {
+      "case_id": "manifest_invalido",
+      "type": "manifiesto",
+      "description": "Manifiesto con bloques faltantes y file_id duplicado.",
+      "files": [
+        "file_01"
+      ],
+      "artifacts": [
+        "manifest.json"
+      ]
+    },
+    {
+      "case_id": "metricas_demo",
+      "type": "metricas",
+      "description": "Muestras exportadas de ejemplo para probar la agregacion.",
+      "files": [],
+      "artifacts": [
+        "metrics.json"
+      ]
+    },
+    {
+      "case_id": "recuperacion_500",
+      "type": "recuperacion",
+      "description": "500 MiB con checkpoint durable en 350 MiB y reanudacion correcta.",
+      "files": [
+        "file_01"
+      ],
+      "artifacts": [
+        "manifest.json",
+        "trace.json"
+      ]
+    },
+    {
+      "case_id": "recuperacion_invalida",
+      "type": "recuperacion",
+      "description": "Checkpoint declarado sobre bloques no validados; reanudacion desde cero.",
+      "files": [
+        "file_01"
+      ],
+      "artifacts": [
+        "manifest.json",
+        "trace.json"
+      ]
+    }
+  ]
+}

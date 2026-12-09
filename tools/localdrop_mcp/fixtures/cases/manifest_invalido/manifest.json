@@ -1,0 +1,18 @@
+{
+  "case_id": "manifest_invalido",
+  "block_size_bytes": 2097152,
+  "files": [
+    {
+      "file_id": "file_01",
+      "size_bytes": 1048576,
+      "sha256": "30badd5b70d2ef6d629735984f601cfee1aae5433f8c6f1bb9e17642a6317c52",
+      "blocks": []
+    },
+    {
+      "file_id": "file_01",
+      "size_bytes": 1048576,
+      "sha256": "30badd5b70d2ef6d629735984f601cfee1aae5433f8c6f1bb9e17642a6317c52",
+      "blocks": []
+    }
+  ]
+}

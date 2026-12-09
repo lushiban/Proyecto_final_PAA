@@ -1,0 +1,19 @@
+{
+  "case_id": "integridad_ok",
+  "block_size_bytes": 2097152,
+  "files": [
+    {
+      "file_id": "file_01",
+      "size_bytes": 1048576,
+      "sha256": "08b2a8da54e3e185f025ac53633deae5a583c8880a72a21e169a1da022baa003",
+      "blocks": [
+        {
+          "index": 0,
+          "offset": 0,
+          "length": 1048576,
+          "sha256": "08b2a8da54e3e185f025ac53633deae5a583c8880a72a21e169a1da022baa003"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Bloque avanzado elegido: evaluación y control humano
 
-**Estado 08/12/2026:** opción demostrable mediante decisiones y controles reales. No se afirma activación ni mejora cuantificada del Skill propio. La evaluación se limita al trabajo observado y no sustituye aprobación del profesor.
+**Estado 08/12/2026:** opción demostrable mediante decisiones y controles reales. La prueba del Skill y sus límites se registran en [su guía](agent_skill.md). La evaluación se limita al trabajo observado y no sustituye aprobación del profesor.
 
 ## Checkpoints y decisiones observadas
 
@@ -22,3 +22,7 @@
 | Integración y release | PR, CI, revisión y aprobación humana antes de publicar | Parcial: [CI del PR #7](https://github.com/lushiban/Proyecto_final_PAA/actions/runs/48129500253) verde sobre `cd2b532`; [H1 y merge autorizados](../evidencias/mvp/aprobacion-h1.md). Release, prueba física del candidato y revisión externa pendientes. |
 
 La evaluación distingue resultados del agente, observación física comunicada por el usuario y decisiones humanas. La protección de `main` y la negativa de una revisión automática aportan controles adicionales, pero no se cuentan como una decisión humana. El checkpoint final debe presentar al responsable el diff, CI, artefactos y límites para aprobar H1, integración y publicación por separado o en una sola decisión explícita.
+
+## Entregables paralelos integrados
+
+La [evaluación de Claude](agentic_evaluacion.md) aporta extractos sanitizados y correcciones contrastadas. La categoría de migración del SDK figura también en el trabajo previo y se contabiliza una sola vez. El PR académico requiere una decisión humana propia. H1 y la aprobación de merge de #7 corresponden al candidato Flutter.

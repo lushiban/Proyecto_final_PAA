@@ -1,0 +1,16 @@
+{
+  "capturado_en": "2026-12-08T18:36:29+00:00",
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "implementacion": "CPython",
+  "compilador": "MSC v.1938 64 bit (AMD64)",
+  "sistema": "Windows",
+  "version_so": "10.0.26200",
+  "maquina": "AMD64",
+  "procesador": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+  "nucleos_logicos": 22,
+  "ram_total_bytes": 16866729984,
+  "chunk_bytes": 65536,
+  "hash": "SHA-256 (hashlib, bloque de 64 KiB en la variante B)",
+  "seed": 20261208,
+  "metodo_memoria": "tracemalloc para asignaciones Python (pico asignado); pico exacto de Working Set del proceso via PSAPI GetProcessMemoryInfo (PeakWorkingSetSize) al final de un subproceso dedicado a una sola medicion. El pico de Working Set incluye la linea base del interprete (~22 MB), identica en todas las variantes."
+}
