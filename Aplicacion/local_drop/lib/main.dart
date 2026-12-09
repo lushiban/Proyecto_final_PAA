@@ -3,9 +3,12 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:pretty_qr_code/pretty_qr_code.dart';
 
+import 'domain/pairing_code.dart';
 import 'domain/transfer.dart';
 import 'presentation/app_controller.dart';
+import 'presentation/pairing_scanner_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,6 +41,10 @@ class _LocalDropPageState extends State<LocalDropPage> {
   final name = TextEditingController();
   int page = 0;
   String? error;
+  bool manualHost = false;
+  bool manualClient = false;
+  String? pairingQr;
+  Timer? hideQr;
   bool showHostToken = false;
   Timer? hideHostToken;
 
@@ -59,7 +66,11 @@ class _LocalDropPageState extends State<LocalDropPage> {
   }
 
   void _changed() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {
+      if (!controller.canShowHostQr) pairingQr = null;
+      if (controller.token == null) showHostToken = false;
+    });
   }
 
   Future<void> act(Future<void> Function() action) async {
@@ -73,9 +84,82 @@ class _LocalDropPageState extends State<LocalDropPage> {
 
   int get selectedPort => int.tryParse(port.text.trim()) ?? -1;
 
+  Future<void> _showQr() async {
+    final data = await controller.hostQr();
+    if (!mounted || !controller.canShowHostQr) return;
+    hideQr?.cancel();
+    setState(() => pairingQr = data);
+    hideQr = Timer(const Duration(seconds: 90), () {
+      if (mounted) setState(() => pairingQr = null);
+    });
+  }
+
+  Future<void> _scanQr() async {
+    final code = await Navigator.of(context).push<PairingCode>(
+      MaterialPageRoute(builder: (_) => const PairingScannerPage()),
+    );
+    if (!mounted || code == null) return;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Conectar con QR'),
+        content: Text(
+          'HTTPS en ${code.ip}:${code.port}. Continúa si escaneaste el QR directamente de tu anfitrión.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Conectar'),
+          ),
+        ],
+      ),
+    );
+    if (mounted && confirm == true) await controller.connectWithQr(code);
+  }
+
+  Future<void> _stopHost() async {
+    var interrupt = false;
+    if (controller.host?.coordinator.busy == true) {
+      interrupt =
+          await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('Detener la transferencia'),
+              content: const Text(
+                'Detener el anfitrión interrumpe la transferencia en curso.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('Volver'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: const Text('Detener'),
+                ),
+              ],
+            ),
+          ) ??
+          false;
+      if (!mounted || !interrupt) return;
+    }
+    hideHostToken?.cancel();
+    hideQr?.cancel();
+    setState(() {
+      pairingQr = null;
+      showHostToken = false;
+    });
+    await controller.stopHost(interrupt: interrupt);
+  }
+
   @override
   void dispose() {
     hideHostToken?.cancel();
+    hideQr?.cancel();
     controller.removeListener(_changed);
     controller.dispose();
     ip.dispose();
@@ -158,122 +242,232 @@ class _LocalDropPageState extends State<LocalDropPage> {
                   ),
                 )
                 .toList(),
-            onChanged: (value) {
-              if (value != null) controller.chooseAddress(value);
-            },
+            onChanged: controller.host != null || controller.changingHost
+                ? null
+                : (value) {
+                    if (value != null) controller.chooseAddress(value);
+                  },
           ),
           TextField(
             controller: port,
+            enabled: controller.host == null && !controller.changingHost,
             keyboardType: TextInputType.number,
             decoration: const InputDecoration(labelText: 'Puerto HTTPS'),
-          ),
-          OutlinedButton(
-            onPressed: () => act(controller.chooseHostCertificate),
-            child: Text(
-              controller.hostCertificatePath == null
-                  ? 'Elegir certificado público PEM'
-                  : 'Certificado elegido',
-            ),
-          ),
-          OutlinedButton(
-            onPressed: () => act(controller.chooseHostKey),
-            child: Text(
-              controller.hostKeyPath == null
-                  ? 'Elegir clave privada local'
-                  : 'Clave elegida',
-            ),
           ),
           if (controller.certificateFingerprint != null)
             SelectableText(
               'Huella SHA-256 DER: ${controller.certificateFingerprint}',
             ),
           const SizedBox(height: 8),
-          if (controller.host?.running != true)
+          if (controller.host?.running != true) ...[
             FilledButton(
-              onPressed: () => act(() async {
-                hideHostToken?.cancel();
-                setState(() => showHostToken = false);
-                await controller.startHost(selectedPort);
-              }),
-              child: const Text('Iniciar anfitrión'),
-            )
-          else ...[
-            Text(
-              'HTTPS en ${controller.selectedAddress?.address}:${controller.host?.port}',
-            ),
-            const Text('Token temporal disponible.'),
-            FilledButton.tonal(
-              onPressed: revealHostToken,
-              child: const Text('Mostrar token 90 segundos'),
-            ),
-            if (showHostToken && controller.token != null)
-              SelectableText(controller.token!),
-            FilledButton.tonal(
-              onPressed: controller.token == null
+              onPressed: controller.changingHost || controller.settings == null
                   ? null
-                  : () async {
-                      await Clipboard.setData(
-                        ClipboardData(text: controller.token!),
-                      );
-                    },
-              child: const Text('Copiar token temporal'),
+                  : () => act(
+                      () => controller.startHost(
+                        selectedPort,
+                        manual: manualHost,
+                      ),
+                    ),
+              child: const Text('Iniciar anfitrión'),
             ),
-            Text('Expira: ${controller.host?.expires?.toLocal()}'),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Usar certificado y clave manualmente'),
+              value: manualHost,
+              onChanged: controller.changingHost
+                  ? null
+                  : (value) => setState(() => manualHost = value),
+            ),
+            if (manualHost) ...[
+              OutlinedButton(
+                onPressed: controller.changingHost
+                    ? null
+                    : () => act(controller.chooseHostCertificate),
+                child: Text(
+                  controller.hostCertificatePath == null
+                      ? 'Elegir certificado público PEM'
+                      : 'Cambiar certificado público',
+                ),
+              ),
+              OutlinedButton(
+                onPressed: controller.changingHost
+                    ? null
+                    : () => act(controller.chooseHostKey),
+                child: Text(
+                  controller.hostKeyPath == null
+                      ? 'Elegir clave privada local'
+                      : 'Cambiar clave privada',
+                ),
+              ),
+            ],
+          ] else ...[
+            Text(
+              'HTTPS en ${controller.host?.address?.address}:${controller.host?.port}',
+            ),
+            if (controller.hostNetworkChanged) ...[
+              const Text(
+                'Cambió la red o la IPv4. Reinicia el anfitrión para volver a emparejar.',
+              ),
+              if (controller.host?.coordinator.busy == true)
+                const Text(
+                  'La transferencia en curso puede continuar si la red lo permite.',
+                ),
+            ] else if (controller.token == null)
+              const Text(
+                'El token ya no está disponible. Reinicia el anfitrión para emparejar.',
+              ),
+            if (controller.canShowHostQr)
+              FilledButton.icon(
+                onPressed: () => act(_showQr),
+                icon: const Icon(Icons.qr_code_2),
+                label: const Text('Mostrar QR'),
+              )
+            else if (controller.token != null)
+              const Text(
+                'El QR no está disponible. Puedes conectar manualmente.',
+              ),
+            if (pairingQr case final data?) ...[
+              Align(
+                alignment: Alignment.center,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 460),
+                  child: PrettyQrView.data(
+                    data: data,
+                    errorCorrectLevel: QrErrorCorrectLevel.M,
+                    decoration: const PrettyQrDecoration(
+                      background: Colors.white,
+                      quietZone: PrettyQrQuietZone.modules(4),
+                    ),
+                    errorBuilder: (_, _, _) => const Text(
+                      'El certificado no cabe en un QR. Usa la conexión manual.',
+                    ),
+                  ),
+                ),
+              ),
+              const Text(
+                'Escanéalo desde el otro dispositivo. El código incluye el token temporal.',
+              ),
+              TextButton(
+                onPressed: () {
+                  hideQr?.cancel();
+                  setState(() => pairingQr = null);
+                },
+                child: const Text('Ocultar QR'),
+              ),
+            ],
+            ExpansionTile(
+              title: const Text('Conexión manual'),
+              children: [
+                OutlinedButton(
+                  onPressed: () => act(controller.saveHostCertificate),
+                  child: const Text('Guardar certificado público'),
+                ),
+                if (controller.token case final value?) ...[
+                  FilledButton.tonal(
+                    onPressed: revealHostToken,
+                    child: const Text('Mostrar token 90 segundos'),
+                  ),
+                  if (showHostToken) SelectableText(value),
+                  FilledButton.tonal(
+                    onPressed: () =>
+                        Clipboard.setData(ClipboardData(text: value)),
+                    child: const Text('Copiar token temporal'),
+                  ),
+                  Text('Expira: ${controller.host?.expires?.toLocal()}'),
+                ],
+              ],
+            ),
+            if (controller.hostNetworkChanged &&
+                controller.host?.coordinator.busy == false)
+              FilledButton.tonal(
+                onPressed: controller.changingHost
+                    ? null
+                    : () => act(() async {
+                        await _stopHost();
+                        if (controller.host == null) {
+                          await controller.startHost(
+                            selectedPort,
+                            manual: manualHost,
+                          );
+                        }
+                      }),
+                child: const Text('Reiniciar anfitrión'),
+              ),
             FilledButton.tonal(
-              onPressed: () => act(() async {
-                hideHostToken?.cancel();
-                setState(() => showHostToken = false);
-                await controller.stopHost();
-              }),
+              onPressed: controller.changingHost ? null : () => act(_stopHost),
               child: const Text('Detener anfitrión'),
             ),
           ],
         ] else ...[
-          TextField(
-            controller: ip,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'IPv4 del anfitrión'),
-          ),
-          TextField(
-            controller: port,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Puerto HTTPS'),
-          ),
-          OutlinedButton(
-            onPressed: () => act(controller.chooseTrustedCertificate),
-            child: const Text('Importar certificado público PEM'),
-          ),
-          if (controller.certificateFingerprint != null) ...[
-            SelectableText(
-              'Huella SHA-256 DER importada: ${controller.certificateFingerprint}',
+          if (Platform.isAndroid && !controller.connected) ...[
+            FilledButton.icon(
+              onPressed: controller.connecting || controller.settings == null
+                  ? null
+                  : () => act(_scanQr),
+              icon: const Icon(Icons.qr_code_scanner),
+              label: const Text('Escanear QR'),
             ),
-            CheckboxListTile(
-              value: controller.fingerprintConfirmed,
-              onChanged: (value) =>
-                  controller.confirmFingerprint(value ?? false),
-              title: const Text(
-                'Comprobé esta huella por un canal independiente',
+            TextButton(
+              onPressed: () => setState(() => manualClient = !manualClient),
+              child: Text(
+                manualClient
+                    ? 'Ocultar conexión manual'
+                    : 'Conectar manualmente',
               ),
             ),
           ],
-          TextField(
-            controller: token,
-            obscureText: true,
-            autocorrect: false,
-            decoration: const InputDecoration(labelText: 'Token temporal'),
-          ),
-          if (!controller.connected)
-            FilledButton(
-              onPressed: () => act(
-                () => controller.connect(
-                  ip.text.trim(),
-                  selectedPort,
-                  token.text.trim(),
+          if (!controller.connected &&
+              (!Platform.isAndroid || manualClient)) ...[
+            TextField(
+              controller: ip,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'IPv4 del anfitrión',
+              ),
+            ),
+            TextField(
+              controller: port,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Puerto HTTPS'),
+            ),
+            OutlinedButton(
+              onPressed: () => act(controller.chooseTrustedCertificate),
+              child: const Text('Importar certificado público PEM'),
+            ),
+            if (controller.certificateFingerprint != null) ...[
+              SelectableText(
+                'Huella SHA-256 DER importada: ${controller.certificateFingerprint}',
+              ),
+              CheckboxListTile(
+                value: controller.fingerprintConfirmed,
+                onChanged: (value) =>
+                    controller.confirmFingerprint(value ?? false),
+                title: const Text(
+                  'Comprobé esta huella por un canal independiente',
                 ),
               ),
+            ],
+            TextField(
+              controller: token,
+              obscureText: true,
+              autocorrect: false,
+              decoration: const InputDecoration(labelText: 'Token temporal'),
+            ),
+            FilledButton(
+              onPressed: controller.connecting
+                  ? null
+                  : () => act(
+                      () => controller.connect(
+                        ip.text.trim(),
+                        selectedPort,
+                        token.text.trim(),
+                      ),
+                    ),
               child: const Text('Conectar y verificar'),
-            )
-          else
+            ),
+          ],
+          if (controller.connected)
             FilledButton.tonal(
               onPressed: controller.disconnect,
               child: const Text('Desconectar'),
@@ -305,7 +499,7 @@ class _LocalDropPageState extends State<LocalDropPage> {
           ),
         if (controller.isWindows) ...[
           FilledButton(
-            onPressed: host?.running == true && controller.prepared != null
+            onPressed: host?.canPair == true && controller.prepared != null
                 ? () => act(controller.offerDownload)
                 : null,
             child: const Text('Ofrecer a Android (P1)'),

@@ -12,6 +12,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:local_drop/domain/pairing_code.dart';
 import 'package:local_drop/domain/transfer.dart';
 import 'package:local_drop/infrastructure/file_store.dart';
 import 'package:local_drop/infrastructure/history_store.dart';
@@ -264,6 +265,49 @@ void main() {
   });
 
   group('L-AC-02: TLS peer identity', () {
+    test(
+      'a valid TLS connection with the wrong QR pin sends no HTTP request',
+      () async {
+        final server = await HttpServer.bindSecure(
+          InternetAddress.loopbackIPv4,
+          0,
+          SecurityContext()
+            ..useCertificateChain(hostCertPath)
+            ..usePrivateKey(hostKeyPath),
+        );
+        var requests = 0;
+        server.listen((request) async {
+          requests++;
+          request.response.write('{"version":1}');
+          await request.response.close();
+        });
+        LiteClient probe(List<int> certificatePem) => LiteClient(
+          host: '127.0.0.1',
+          port: server.port,
+          trustedCertificate: hostFixture.certificatePem,
+          pinnedCertificateDer: publicCertificateDer(certificatePem),
+          token: 'ab' * 32,
+          files: androidStore,
+          history: androidDb,
+        );
+        final wrong = probe(otherFixture.certificatePem);
+        final right = probe(hostFixture.certificatePem);
+        try {
+          await expectLater(
+            wrong.checkSession(),
+            throwsA(isA<HandshakeException>()),
+          );
+          expect(requests, 0);
+          await right.checkSession();
+          expect(requests, 1);
+        } finally {
+          wrong.close();
+          right.close();
+          await server.close(force: true);
+        }
+      },
+    );
+
     test('client rejects a certificate it was not configured with', () async {
       final running = await startHost();
       final probe = LiteClient(
@@ -302,6 +346,54 @@ void main() {
   });
 
   group('L-AC-03: content before consent', () {
+    test(
+      'a network change blocks new pairing and preserves the admitted upload',
+      () async {
+        final running = await startHost();
+        final prepared = await source('before-change.bin', [5, 6, 7]);
+        client = LiteClient(
+          host: '127.0.0.1',
+          port: running.port!,
+          trustedCertificate: hostFixture.certificatePem,
+          token: running.token!,
+          files: androidStore,
+          history: androidDb,
+        );
+        final sending = client!.send(prepared, (_, _) {});
+        await _waitFor(
+          () => running.coordinator.state == TransferState.pending,
+        );
+        running.suspendPairing();
+        expect(running.running, isTrue);
+        expect(running.coordinator.state, TransferState.pending);
+        direct = rawClient(trustedHostContext());
+        final stale = await _request(
+          direct!,
+          'GET',
+          running.port!,
+          '/lite/v1/session',
+          token: running.token!,
+        );
+        expect(stale.statusCode, HttpStatus.serviceUnavailable);
+        final newOffer = await _request(
+          direct!,
+          'POST',
+          running.port!,
+          '/lite/v1/transfers',
+          token: running.token!,
+          body: utf8.encode(
+            '{"name":"new.bin","size":0,"sha256":"${'0' * 64}"}',
+          ),
+        );
+        expect(newOffer.statusCode, HttpStatus.serviceUnavailable);
+        running.acceptCurrent();
+        await sending;
+        final record = (await winDb.recent()).single;
+        expect(record.status, 'completed');
+        expect(await File(record.localPath!).readAsBytes(), [5, 6, 7]);
+      },
+    );
+
     test(
       'upload content before decision is refused and file kept intact',
       () async {

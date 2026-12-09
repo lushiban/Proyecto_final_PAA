@@ -25,13 +25,30 @@ class LiteHost {
   DateTime? _startedAt;
   int _failedAuth = 0;
   int _receivedBytes = 0;
+  bool _pairingSuspended = false;
 
   Stream<void> get changes => _changes.stream;
   String? get token => _token;
   int? get port => _server?.port;
+  InternetAddress? get address => _server?.address;
   bool get running => _server != null;
   DateTime? get expires => _expires;
   int get receivedBytes => _receivedBytes;
+  bool get canPair => running && !_pairingSuspended && _tokenIsValid;
+
+  bool get _tokenIsValid {
+    final expiry = _expires;
+    return _token != null &&
+        expiry != null &&
+        _now().toUtc().isBefore(expiry) &&
+        _failedAuth < 20;
+  }
+
+  void suspendPairing() {
+    if (_pairingSuspended) return;
+    _pairingSuspended = true;
+    _changes.add(null);
+  }
 
   static String _randomHex(int count) {
     final rng = Random.secure();
@@ -46,16 +63,25 @@ class LiteHost {
     required int port,
     required String certificatePath,
     required String keyPath,
-  }) async {
-    if (_server != null) throw StateError('Host already running');
+  }) {
     final context = SecurityContext()
       ..useCertificateChain(certificatePath)
       ..usePrivateKey(keyPath);
+    return startWithContext(address: address, port: port, context: context);
+  }
+
+  Future<void> startWithContext({
+    required InternetAddress address,
+    required int port,
+    required SecurityContext context,
+  }) async {
+    if (_server != null) throw StateError('Host already running');
     final server = await HttpServer.bindSecure(address, port, context);
     server.autoCompress = false;
     _token = _randomHex(32);
     _expires = _now().toUtc().add(const Duration(minutes: 10));
     _failedAuth = 0;
+    _pairingSuspended = false;
     _server = server;
     server.listen(_handle);
     _changes.add(null);
@@ -95,7 +121,9 @@ class LiteHost {
   }
 
   Future<void> offerDownload(PreparedFile file) async {
-    if (_server == null || _token == null) throw StateError('Host not running');
+    if (!canPair) {
+      throw StateError('Reinicia el anfitrión para iniciar otra transferencia');
+    }
     final id = _randomHex(16);
     if (!coordinator.offer(
       id,
@@ -111,11 +139,7 @@ class LiteHost {
 
   bool _authorized(HttpRequest request) {
     final token = _token;
-    final expiry = _expires;
-    if (token == null ||
-        expiry == null ||
-        !_now().toUtc().isBefore(expiry) ||
-        _failedAuth >= 20) {
+    if (token == null || !_tokenIsValid) {
       return false;
     }
     final header = request.headers.value(HttpHeaders.authorizationHeader);
@@ -200,9 +224,21 @@ class LiteHost {
       final path = request.uri.path;
       final method = request.method;
       if (method == 'GET' && path == '/lite/v1/session') {
-        await _reply(request, HttpStatus.ok, {'version': 1});
+        if (_pairingSuspended) {
+          await _reply(request, HttpStatus.serviceUnavailable);
+        } else {
+          await _reply(request, HttpStatus.ok, {'version': 1});
+        }
       } else if (method == 'POST' && path == '/lite/v1/transfers') {
+        if (_pairingSuspended) {
+          await _reply(request, HttpStatus.serviceUnavailable);
+          return;
+        }
         final json = await _body(request);
+        if (_pairingSuspended) {
+          await _reply(request, HttpStatus.serviceUnavailable);
+          return;
+        }
         if (json.length != 3 ||
             json['name'] is! String ||
             json['size'] is! int ||

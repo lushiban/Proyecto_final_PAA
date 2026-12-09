@@ -58,4 +58,4 @@ Get-FileHash -Algorithm SHA256 -LiteralPath $sample
 adb push $sample /sdcard/Download/
 ```
 
-Usar el dispositivo aprobado y el bundle completo de Windows. Seguir la [provisión HTTPS](../README.md#prueba-y-ejecución-local-del-paquete-a). Mostrar huella y consentimiento, y tapar la clave privada y el token. Si la demo en vivo falla, mostrar la [prueba física anterior del Paquete A](../evidencias/mvp/paquete-a.md) e identificar el build que produjo esa evidencia.
+Usar el dispositivo aprobado y el bundle completo de Windows. Seguir el [emparejamiento HTTPS](../README.md#conectar-android-y-windows) o su alternativa manual. Mostrar el consentimiento y mantener el QR y el token fuera de las capturas públicas. Si la demo en vivo falla, mostrar la [prueba física anterior del Paquete A](../evidencias/mvp/paquete-a.md) e identificar el build que produjo esa evidencia.
