@@ -35,7 +35,8 @@ class WindowsPairing {
         expires: DateTime.fromMillisecondsSinceEpoch(expiry, isUtc: true),
       );
     } finally {
-      key.fillRange(0, key.length, 0);
+      // The platform channel can return a read-only view. Clear only the PEM
+      // buffer allocated here, which is owned by LocalDrop.
       privatePem.fillRange(0, privatePem.length, 0);
     }
   }

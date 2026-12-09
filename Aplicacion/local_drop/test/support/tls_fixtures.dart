@@ -24,6 +24,18 @@ class TestTlsFixture {
   final Uint8List certificatePem;
   final Uint8List privateKeyPem;
 
+  Uint8List get privateKeyPkcs8Der {
+    final lines = const LineSplitter().convert(ascii.decode(privateKeyPem));
+    final pkcs1 = base64.decode(lines.sublist(1, lines.length - 1).join());
+    return Uint8List.fromList(
+      _derSequence([
+        _derInteger(BigInt.zero),
+        _derSequence([_derOid(_oidRsaEncryption), _derNull()]),
+        _derOctetString(pkcs1),
+      ]),
+    );
+  }
+
   /// Writes both PEM blobs into [directory] and returns the file paths.
   ({String certificatePath, String keyPath}) writeTo(Directory directory) {
     final cert = File('${directory.path}${Platform.pathSeparator}cert.pem');
