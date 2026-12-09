@@ -2,9 +2,16 @@
 
 Flutter para transferir un archivo por operación en LAN IPv4 sin Internet. Windows es anfitrión HTTPS y Android inicia conexiones manuales por IP/puerto. El MVP ratificado el 08/12/2026 incluye Android → Windows y Windows → Android, certificado público confiable fuera de banda, token temporal, consentimiento, stream, tamaño/SHA-256, guardado privado sin sobrescritura e historial SQLite.
 
-**Estado:** P0 y P1 fueron observados en equipos físicos por el usuario con hashes verificados; esos resultados corresponden al build anterior a las correcciones de cierre. La versión actual compila en Android y Windows, pasó 21 pruebas locales y análisis estático, y el [PR #7](https://github.com/lushiban/Proyecto_final_PAA/pull/7) obtuvo ambos jobs CI verdes en el run `48127726658`. Falta repetir la prueba física sobre esta versión. No consta aprobación del profesor. No usar datos personales o secretos para probar. El alcance original y sus 89 tareas se conservan en `scope/pre-mvp-v1.3`; [decisión de recorte](docs/cambio_alcance.md), [MVP y plan](docs/mvp_entrega.md), [SDD activa](spec/spec.md), [BDD](spec/escenarios.feature), [API](docs/api.md), [arquitectura](docs/arquitectura.md), [seguridad](docs/seguridad.md), [backlog activo](spec/tasks.md) y [matriz de entrega](docs/entrega_final.md).
+**Estado:** P0 y P1 fueron observados en equipos físicos por el usuario con hashes verificados; esos resultados corresponden al build anterior a las correcciones de cierre. La versión actual compila en Android y Windows, pasó 21 pruebas locales y análisis estático, y el [PR #7](https://github.com/lushiban/Proyecto_final_PAA/pull/7) se integró en `main` como `7b605e8` con ambos jobs verdes en el [run 48131988112](https://github.com/lushiban/Proyecto_final_PAA/actions/runs/48131988112). Falta repetir la prueba física sobre esta versión. No consta aprobación del profesor. No usar datos personales o secretos para probar. El alcance original y sus 89 tareas se conservan en `scope/pre-mvp-v1.3`; [decisión de recorte](docs/cambio_alcance.md), [MVP y plan](docs/mvp_entrega.md), [SDD activa](spec/spec.md), [BDD](spec/escenarios.feature), [API](docs/api.md), [arquitectura](docs/arquitectura.md), [seguridad](docs/seguridad.md), [backlog activo](spec/tasks.md) y [matriz de entrega](docs/entrega_final.md).
 
 El código Flutter existente está en [Aplicacion/local_drop](Aplicacion/local_drop/). Los comandos de provisión y ejecución aparecen abajo; ningún certificado privado o token debe entrar en Git o en un release. CI y protección de `main` existentes se conservan.
+
+## Desarrollo y defensa
+
+- [MCP de diagnóstico y comandos](docs/mcp.md), con cinco herramientas sobre fixtures sintéticos.
+- [Skill de verificación](docs/agent_skill.md) y [evaluación de asistencia agéntica](docs/agentic_evaluacion.md).
+- [INV-L01 y réplica independiente](docs/investigacion.md).
+- [Índice de defensa](docs/INDICE_DEFENSA.md) y [estado de la entrega](docs/entrega_final.md).
 
 ## Prueba y ejecución local del Paquete A
 
