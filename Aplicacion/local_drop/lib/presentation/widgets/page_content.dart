@@ -15,6 +15,7 @@ String stateLabel(String value) => switch (value) {
   'pending' => 'Esperando aceptación',
   'accepted' => 'Aceptada',
   'transferring' => 'En curso',
+  'paused' => 'Pausada',
   'verifying' => 'Verificando',
   'completed' => 'Completada',
   'rejected' => 'Rechazada',

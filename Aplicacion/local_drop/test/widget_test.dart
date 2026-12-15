@@ -24,6 +24,9 @@ void main() {
     expect(find.text('Historial'), findsOneWidget);
     await tester.tap(find.text('Transferencias'));
     await tester.pumpAndSettle();
+    expect(find.text('Elegir un archivo (hasta 10 GiB)'), findsOneWidget);
+    runtime.connection.setCompatibility(true);
+    await tester.pumpAndSettle();
     expect(find.text('Elegir un archivo (0–50 MiB)'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });

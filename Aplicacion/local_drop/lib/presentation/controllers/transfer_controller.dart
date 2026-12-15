@@ -5,11 +5,13 @@ import 'package:flutter/foundation.dart';
 
 import '../../domain/app_failure.dart';
 import '../../domain/transfer.dart';
+import '../../infrastructure/chunk_store.dart';
 import '../../infrastructure/file_store.dart';
 import '../../infrastructure/lite_client.dart';
 import '../../infrastructure/managed_storage.dart';
 import '../../infrastructure/operation_store.dart';
 import '../../infrastructure/secure_recovery_store.dart';
+import '../../infrastructure/session_service.dart';
 import '../../infrastructure/v2_client.dart';
 import '../../protocol/v2/protocol_error.dart';
 import 'connection_controller.dart';
@@ -24,6 +26,7 @@ class TransferController extends ChangeNotifier {
     this.storage,
     this.operations,
     this.secrets,
+    this.chunkStore,
   }) {
     connection.addListener(_changed);
   }
@@ -34,7 +37,9 @@ class TransferController extends ChangeNotifier {
   final ManagedStorage? storage;
   final OperationStore? operations;
   final SecureRecoveryStore? secrets;
+  final ChunkStore? chunkStore;
   PreparedFile? prepared;
+  PreparedChunkedSource? preparedChunked;
   RemoteOffer? remoteOffer;
   String status = 'Selecciona un archivo para revisar antes de enviarlo';
   bool busy = false;
@@ -42,11 +47,16 @@ class TransferController extends ChangeNotifier {
   bool _disposed = false;
   int progressBytes = 0;
   int progressTotal = 0;
+  int prepareProgressBytes = 0;
   DateTime? _started;
   int _samples = 0;
   int managedBytes = 0;
   List<StoredOperation> recoverableOperations = const [];
   Future<void>? _refreshingOps;
+
+  TransferMetadata? get preparedMetadata =>
+      preparedChunked?.metadata ?? prepared?.metadata;
+  bool get hasPrepared => prepared != null || preparedChunked != null;
 
   bool get occupied => busy || preparing || connection.hostBusy;
   double? get bytesPerSecond {
@@ -70,7 +80,11 @@ class TransferController extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
-  Future<void> prepare(String name, Stream<List<int>> bytes) async {
+  Future<void> prepare(
+    String name,
+    Stream<List<int>> bytes, {
+    int? declaredSize,
+  }) async {
     if (occupied) {
       throw const AppFailure(
         'busy',
@@ -78,21 +92,55 @@ class TransferController extends ChangeNotifier {
       );
     }
     preparing = true;
+    prepareProgressBytes = 0;
     status = 'Preparando copia privada y verificando integridad';
     _changed();
     try {
-      final result = await files.prepareSource(name, bytes);
-      if (_disposed) {
-        await result.dispose();
-        return;
+      if (!connection.compatibilityMode && chunkStore != null) {
+        final result = await chunkStore!.prepareSource(
+          operationId: randomHex(16),
+          direction: connection.isWindows
+              ? 'windowsToAndroid'
+              : 'androidToWindows',
+          name: name,
+          source: bytes,
+          declaredSize: declaredSize,
+          now: now(),
+          onProgress: (preparedBytes) {
+            prepareProgressBytes = preparedBytes;
+            _changed();
+          },
+        );
+        if (_disposed) {
+          await result.dispose();
+          return;
+        }
+        await prepared?.dispose();
+        await preparedChunked?.dispose();
+        prepared = null;
+        if (_disposed) {
+          await result.dispose();
+          return;
+        }
+        preparedChunked = result;
+        status = 'Revisa el archivo antes de ofrecerlo al otro equipo';
+        await refreshManagedOperations();
+      } else {
+        final result = await files.prepareSource(name, bytes);
+        if (_disposed) {
+          await result.dispose();
+          return;
+        }
+        await prepared?.dispose();
+        await preparedChunked?.dispose();
+        preparedChunked = null;
+        if (_disposed) {
+          await result.dispose();
+          return;
+        }
+        prepared = result;
+        status = 'Revisa el archivo antes de ofrecerlo al otro equipo';
       }
-      await prepared?.dispose();
-      if (_disposed) {
-        await result.dispose();
-        return;
-      }
-      prepared = result;
-      status = 'Revisa el archivo antes de ofrecerlo al otro equipo';
     } catch (error) {
       status = AppFailure.from(error).message;
       rethrow;
@@ -106,20 +154,29 @@ class TransferController extends ChangeNotifier {
     final chosen = await FilePicker.pickFile(dialogTitle: 'Elegir un archivo');
     if (chosen == null || _disposed) return;
     final length = chosen.lengthSync() ?? await chosen.length();
-    if (length != null && length > maximumFileBytes) {
-      throw const AppFailure(
+    final limit = connection.compatibilityMode
+        ? maximumFileBytes
+        : maximumV2FileBytes;
+    if (length != null && length > limit) {
+      throw AppFailure(
         'file_too_large',
-        'El modo actual admite archivos de hasta 50 MiB.',
+        connection.compatibilityMode
+            ? 'El modo compatible admite archivos de hasta 50 MiB.'
+            : 'LocalDrop admite archivos de hasta 10 GiB.',
       );
     }
-    await prepare(chosen.name, chosen.readAsByteStream());
+    await prepare(chosen.name, chosen.readAsByteStream(), declaredSize: length);
   }
 
   Future<void> discard() async {
     if (occupied) return;
     final source = prepared;
+    final chunked = preparedChunked;
     prepared = null;
+    preparedChunked = null;
     await source?.dispose();
+    await chunked?.dispose();
+    await refreshManagedOperations();
     status = 'Selección descartada';
     _changed();
   }
@@ -189,27 +246,36 @@ class TransferController extends ChangeNotifier {
         'Vuelve a emparejar los equipos antes de confirmar la reanudación.',
       );
     }
-    if (!connection.isWindows && secrets != null) {
-      final cred = await secrets!.read(id);
-      if (cred == null) {
-        throw const AppFailure(
-          'credential_unavailable',
-          'Falta la credencial protegida para reanudar esta operación.',
-        );
+    final client = connection.client;
+    if (client is V2Client) {
+      status = 'Reanudando operación';
+      _begin(op.size);
+      try {
+        await client.resume(op, _progress);
+        status = op.direction == 'androidToWindows'
+            ? 'Guardado confirmado por Windows'
+            : 'Archivo verificado y guardado';
+      } catch (error) {
+        final failure = _mapError(error);
+        status = failure.message;
+        rethrow;
+      } finally {
+        busy = false;
+        await history.reload();
+        await refreshManagedOperations();
+        _changed();
       }
-      cred.fillRange(0, cred.length, 0);
-      if (op.peerFingerprint != null &&
-          connection.certificateFingerprint != null &&
-          op.peerFingerprint != connection.certificateFingerprint) {
-        throw const AppFailure(
-          'tls_identity',
-          'El certificado del anfitrión cambió. Escanea un QR nuevo antes de reanudar.',
-        );
-      }
+      return;
+    }
+    if (connection.isWindows) {
+      throw const AppFailure(
+        'recovery_client_initiated',
+        'El equipo Android emparejado inicia la reanudación con su credencial protegida.',
+      );
     }
     throw const AppFailure(
-      'recovery_pending',
-      'Emparejamiento y credencial verificados; la reanudación de bloques se activará en F5.',
+      'recovery_unavailable',
+      'La conexión actual no admite reanudación v2.',
     );
   }
 
@@ -225,28 +291,48 @@ class TransferController extends ChangeNotifier {
 
   Future<void> send() async {
     final source = prepared;
+    final chunked = preparedChunked;
     final client = connection.client;
-    if (source == null || client == null || occupied) {
+    if ((source == null && chunked == null) || client == null || occupied) {
       throw const AppFailure(
         'not_ready',
         'Conecta con el anfitrión y elige un archivo.',
       );
     }
     status = 'Esperando aceptación del anfitrión';
-    _begin(source.metadata.size);
+    _begin(chunked?.manifest.size ?? source!.metadata.size);
+    var keepForRecovery = false;
     try {
-      await client.send(source, _progress);
+      if (chunked != null && client is V2Client && client.supportsChunks) {
+        await client.sendChunked(chunked, _progress);
+      } else if (source != null) {
+        await client.send(source, _progress);
+      } else {
+        throw const AppFailure(
+          'chunks_unavailable',
+          'La conexión actual no admite transferencias por bloques.',
+        );
+      }
       status = 'Guardado confirmado por Windows';
     } catch (error) {
       final failure = _mapError(error);
       status = failure.message;
+      if (chunked != null &&
+          (failure.code == 'transfer_paused' ||
+              error is! ProtocolError ||
+              error.status >= 500)) {
+        keepForRecovery = true;
+      }
       if (error is ProtocolError && error.code == 'insufficient_storage') {
         throw failure;
       }
       rethrow;
     } finally {
-      await source.dispose();
+      await source?.dispose();
       prepared = null;
+      if (!keepForRecovery) {
+        preparedChunked = null;
+      }
       busy = false;
       await history.reload();
       await refreshManagedOperations();
@@ -256,22 +342,38 @@ class TransferController extends ChangeNotifier {
 
   Future<void> offerDownload() async {
     final source = prepared;
+    final chunked = preparedChunked;
     final host = connection.host;
-    if (source == null || host == null || occupied) {
+    if ((source == null && chunked == null) || host == null || occupied) {
       throw const AppFailure(
         'not_ready',
         'Inicia el anfitrión y elige un archivo.',
       );
     }
     if (connection.compatibilityMode) {
-      await host.offerDownload(source);
+      await host.offerDownload(source!);
+      prepared = null;
+    } else if (chunked != null && host.v2!.chunkStore != null) {
+      await host.v2!.offerChunkedDownload(chunked);
+      preparedChunked = null;
     } else {
-      await host.v2!.offerDownload(source);
+      await host.v2!.offerDownload(source!);
+      prepared = null;
     }
-    prepared = null;
     status = 'Esperando aceptación de Android';
     await refreshManagedOperations();
     _changed();
+  }
+
+  Future<void> pauseCurrent() async {
+    final client = connection.client;
+    final id = client?.activeId;
+    if (client is V2Client && id != null) {
+      await client.pause(id);
+      status = 'Pausa solicitada; podrás reanudar la transferencia.';
+      await refreshManagedOperations();
+      _changed();
+    }
   }
 
   Future<void> acceptUpload() async {
@@ -350,6 +452,9 @@ class TransferController extends ChangeNotifier {
     _disposed = true;
     connection.removeListener(_changed);
     if (!busy && prepared != null) unawaited(prepared!.dispose());
+    if (!busy && preparedChunked != null) {
+      unawaited(preparedChunked!.dispose());
+    }
     super.dispose();
   }
 }

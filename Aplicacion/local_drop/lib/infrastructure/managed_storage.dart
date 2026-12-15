@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../domain/transfer.dart';
 import 'operation_store.dart';
 import 'secure_recovery_store.dart';
 
@@ -31,6 +32,29 @@ class ManagedStorage {
       if (await FileSystemEntity.type(path, followLinks: false) ==
           FileSystemEntityType.link) {
         throw const FileSystemException('Linked work path');
+      }
+    }
+    return path;
+  }
+
+  Future<String> resolvePublished(String relative) async {
+    final parts = relative.split('/');
+    if (parts.length != 3 ||
+        parts[0] != 'received' ||
+        !RegExp(r'^item-[0-9a-f]{32}$').hasMatch(parts[1]) ||
+        !TransferMetadata.isValidName(parts[2])) {
+      throw const FileSystemException('Invalid published path');
+    }
+    var path = root.absolute.path;
+    if (await FileSystemEntity.type(path, followLinks: false) ==
+        FileSystemEntityType.link) {
+      throw const FileSystemException('Linked root');
+    }
+    for (final part in parts) {
+      path = '$path${Platform.pathSeparator}$part';
+      if (await FileSystemEntity.type(path, followLinks: false) ==
+          FileSystemEntityType.link) {
+        throw const FileSystemException('Linked published path');
       }
     }
     return path;

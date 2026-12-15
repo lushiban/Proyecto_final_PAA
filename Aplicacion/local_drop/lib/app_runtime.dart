@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'infrastructure/chunk_store.dart';
 import 'infrastructure/database_worker.dart';
 import 'infrastructure/discovery_service.dart';
 import 'infrastructure/file_store.dart';
@@ -12,6 +13,7 @@ import 'infrastructure/lite_client.dart';
 import 'infrastructure/lite_host.dart';
 import 'infrastructure/managed_storage.dart';
 import 'infrastructure/operation_store.dart';
+import 'infrastructure/recovery_service.dart';
 import 'infrastructure/secure_recovery_store.dart';
 import 'infrastructure/storage_budget.dart';
 import 'infrastructure/v2_client.dart';
@@ -28,6 +30,8 @@ class AppRuntime {
     this.storage,
     this.budget,
     this.secrets,
+    this.chunkStore,
+    this.recovery,
     this._dbPath,
   );
   final ConnectionController connection;
@@ -37,6 +41,8 @@ class AppRuntime {
   final ManagedStorage storage;
   final StorageBudget budget;
   final SecureRecoveryStore secrets;
+  final ChunkStore chunkStore;
+  final RecoveryService recovery;
   final String _dbPath;
 
   static Future<AppRuntime> open({
@@ -69,7 +75,16 @@ class AppRuntime {
       directory.path,
       freeBytes: freeBytes,
     );
-    await storage.reconcile(now().toUtc());
+    final chunkStore = ChunkStore(storage, operations, budget: budget);
+    final recovery = RecoveryService(
+      operations: operations,
+      storage: storage,
+      chunks: chunkStore,
+      history: store,
+      secrets: secrets,
+      budget: budget,
+    );
+    await recovery.reconcileAtStartup(now().toUtc());
     final files = LocalFileStore(directory, operations: operations);
     final history = HistoryController(store);
     final connection = ConnectionController(
@@ -105,6 +120,8 @@ class AppRuntime {
             now: clock,
             operationStore: operations,
             budget: budget,
+            chunkStore: chunkStore,
+            recovery: recovery,
           )),
       v2ClientFactory:
           v2ClientFactory ??
@@ -121,6 +138,7 @@ class AppRuntime {
                 operations: operations,
                 budget: budget,
                 secrets: secrets,
+                chunkStore: chunkStore,
               )),
       onTransferChanged: () {
         history.reload();
@@ -134,6 +152,7 @@ class AppRuntime {
       storage: storage,
       operations: operations,
       secrets: secrets,
+      chunkStore: chunkStore,
     );
     try {
       await connection.initialize();
@@ -147,6 +166,8 @@ class AppRuntime {
         storage,
         budget,
         secrets,
+        chunkStore,
+        recovery,
         dbPath,
       );
     } catch (_) {
@@ -156,6 +177,17 @@ class AppRuntime {
       unawaited(DatabaseWorker.closePath(dbPath));
       rethrow;
     }
+  }
+
+  Future<void> close() async {
+    final runningHost = connection.host;
+    transfers.dispose();
+    connection.dispose();
+    history.dispose();
+    if (runningHost != null) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    await DatabaseWorker.closePath(_dbPath);
   }
 
   void dispose() {

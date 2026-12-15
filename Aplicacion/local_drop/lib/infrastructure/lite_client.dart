@@ -9,11 +9,24 @@ import 'file_store.dart';
 import 'history_store.dart';
 
 class RemoteOffer {
-  RemoteOffer(this.id, this.direction, this.metadata, this.state);
+  RemoteOffer(
+    this.id,
+    this.direction,
+    this.metadata,
+    this.state, {
+    this.manifestDigest,
+    this.blockSize,
+    this.blockCount,
+    this.manifestPending = false,
+  });
   final String id;
   final TransferDirection direction;
   final TransferMetadata metadata;
   final TransferState state;
+  final String? manifestDigest;
+  final int? blockSize;
+  final int? blockCount;
+  final bool manifestPending;
 }
 
 class LiteClient {

@@ -10,6 +10,9 @@ import '../domain/app_failure.dart';
 import '../domain/pairing_code.dart';
 import '../domain/transfer.dart';
 import '../protocol/v2/protocol_error.dart';
+import '../protocol/v2/transfer_manifest.dart';
+import 'chunk_store.dart';
+import 'chunk_transfer_engine.dart';
 import 'event_client.dart';
 import 'file_store.dart';
 import 'history_store.dart';
@@ -32,6 +35,7 @@ class V2Client extends LiteClient {
     this.operations,
     this.budget,
     this.secrets,
+    this.chunkStore,
     String? peerFingerprint,
   }) : now = clock ?? DateTime.now,
        peerFingerprint =
@@ -45,9 +49,13 @@ class V2Client extends LiteClient {
   final OperationStore? operations;
   final StorageBudget? budget;
   final SecureRecoveryStore? secrets;
+  final ChunkStore? chunkStore;
   final String peerFingerprint;
   String? _sessionToken;
   String? sessionId;
+  Set<String> capabilities = const {};
+  bool get supportsChunks => capabilities.contains('chunks2');
+  bool get supportsRecovery => capabilities.contains('recovery');
   final _changes = StreamController<void>.broadcast();
   Stream<void> get changes => _changes.stream;
   EventClient? events;
@@ -58,6 +66,7 @@ class V2Client extends LiteClient {
   bool sessionExpired = false;
   int historyRevision = 0;
   bool _cancelled = false;
+  bool _paused = false;
   @override
   String get authorizationToken => _sessionToken ?? token;
   @override
@@ -113,6 +122,9 @@ class V2Client extends LiteClient {
     }
     _sessionToken = result['token'] as String;
     sessionId = result['sessionId'] as String;
+    capabilities = Set<String>.unmodifiable(
+      (result['capabilities'] as List).whereType<String>(),
+    );
     events = EventClient(
       now: now,
       refresh: refreshState,
@@ -173,18 +185,28 @@ class V2Client extends LiteClient {
     );
   }
 
-  RemoteOffer _offer(Map<String, dynamic> json) => RemoteOffer(
-    json['id'] as String,
-    TransferDirection.values.byName(json['direction'] as String),
-    TransferMetadata(
-      name: json['name'] as String,
-      size: json['size'] as int,
-      sha256: json['sha256'] as String,
-    ),
-    json['state'] == 'confirmationPending'
-        ? TransferState.unconfirmed
-        : TransferState.values.byName(json['state'] as String),
-  );
+  RemoteOffer _offer(Map<String, dynamic> json) {
+    final manifestDigest = json['manifestDigest'] as String?;
+    return RemoteOffer(
+      json['id'] as String,
+      TransferDirection.values.byName(json['direction'] as String),
+      TransferMetadata(
+        name: json['name'] as String,
+        size: json['size'] as int,
+        sha256: json['sha256'] as String,
+        maxBytes: manifestDigest != null
+            ? maximumV2FileBytes
+            : maximumFileBytes,
+      ),
+      json['state'] == 'confirmationPending'
+          ? TransferState.unconfirmed
+          : TransferState.values.byName(json['state'] as String),
+      manifestDigest: manifestDigest,
+      blockSize: json['blockSize'] as int?,
+      blockCount: json['blockCount'] as int?,
+      manifestPending: json['manifestPending'] == true,
+    );
+  }
 
   Future<void> refreshState() async {
     if (_closed) return;
@@ -431,6 +453,404 @@ class V2Client extends LiteClient {
     }
   }
 
+  ChunkTransferEngine _engine() => ChunkTransferEngine(
+    openRequest: (method, path) => openRequest(method, path),
+    fetchConfirmedChunks: _fetchConfirmedChunks,
+    pauseRemote: (id) =>
+        _json('POST', '/transfers/$id/pause', {}, 'pause_$id').then((_) {}),
+    now: now,
+  );
+
+  Future<Set<int>> _fetchConfirmedChunks(String id) async {
+    final confirmed = <int>{};
+    var offset = 0;
+    while (true) {
+      final json = await _json(
+        'GET',
+        '/transfers/$id/chunks?offset=$offset&limit=$manifestPageLimit',
+      );
+      final list = json['confirmed'];
+      if (list is! List || list.length > manifestPageLimit) {
+        throw const FormatException('Invalid chunks page');
+      }
+      for (final item in list) {
+        if (item is! int || item < 0) {
+          throw const FormatException('Invalid chunk index');
+        }
+        confirmed.add(item);
+      }
+      final nextOffset = json['nextOffset'];
+      if (nextOffset == null) break;
+      if (nextOffset is! int || nextOffset <= offset) {
+        throw const FormatException('Invalid chunks cursor');
+      }
+      offset = nextOffset;
+    }
+    return confirmed;
+  }
+
+  Future<TransferManifest> _fetchManifest(RemoteOffer offer) async {
+    final hashes = <String>[];
+    var offset = 0;
+    int? blockSize;
+    while (true) {
+      final json = await _json(
+        'GET',
+        '/transfers/${offer.id}/manifest?offset=$offset&limit=$manifestPageLimit',
+      );
+      if (json['version'] != 2 ||
+          json['name'] != offer.metadata.name ||
+          json['size'] != offer.metadata.size ||
+          json['sha256'] != offer.metadata.sha256 ||
+          json['manifestDigest'] != offer.manifestDigest ||
+          json['blockSize'] is! int ||
+          json['hashes'] is! List) {
+        throw const ProtocolError(422, 'integrity_mismatch');
+      }
+      blockSize ??= json['blockSize'] as int;
+      final page = (json['hashes'] as List).cast<String>();
+      if (page.length > manifestPageLimit) {
+        throw const ProtocolError(422, 'integrity_mismatch');
+      }
+      hashes.addAll(page);
+      final nextOffset = json['nextOffset'];
+      if (nextOffset == null) break;
+      if (nextOffset is! int || nextOffset <= offset) {
+        throw const ProtocolError(422, 'integrity_mismatch');
+      }
+      offset = nextOffset;
+    }
+    final manifest = TransferManifest(
+      name: offer.metadata.name,
+      size: offer.metadata.size,
+      blockSize: blockSize,
+      sha256: offer.metadata.sha256,
+      hashes: hashes,
+    );
+    if (manifest.digest != offer.manifestDigest) {
+      throw const ProtocolError(422, 'integrity_mismatch');
+    }
+    return manifest;
+  }
+
+  Future<void> _uploadManifestPages(
+    String id,
+    TransferManifest manifest,
+  ) async {
+    for (
+      var offset = 0;
+      offset < manifest.hashes.length;
+      offset += manifestPageLimit
+    ) {
+      final end = (offset + manifestPageLimit) > manifest.hashes.length
+          ? manifest.hashes.length
+          : (offset + manifestPageLimit);
+      await _json('PUT', '/transfers/$id/manifest?offset=$offset', {
+        'hashes': manifest.hashes.sublist(offset, end),
+      }, 'manifest_${id}_$offset');
+    }
+  }
+
+  Future<void> sendChunked(
+    PreparedChunkedSource prepared,
+    void Function(int, int) onProgress,
+  ) async {
+    if (chunkStore == null || !supportsChunks) {
+      throw const AppFailure(
+        'chunks_unavailable',
+        'El equipo conectado no admite transferencias por bloques.',
+      );
+    }
+    _cancelled = false;
+    _paused = false;
+    final started = now().toUtc();
+    PreparedChunkedSource bound = prepared;
+    RemoteOffer? offer;
+    var sentBytes = 0;
+    void trackProgress(int bytes, int total) {
+      sentBytes = bytes;
+      onProgress(bytes, total);
+    }
+
+    try {
+      final json = await _json('POST', '/transfers', {
+        'name': prepared.manifest.name,
+        'size': prepared.manifest.size,
+        'sha256': prepared.manifest.sha256,
+        'manifestDigest': prepared.manifest.digest,
+        'blockSize': prepared.manifest.blockSize,
+        'blockCount': prepared.manifest.blockCount,
+      });
+      offer = _offer(json);
+      activeId = offer.id;
+      bound = await chunkStore!.rebindOperationId(
+        prepared,
+        offer.id,
+        now: started,
+      );
+      await operations?.update(offer.id, {'peer_fingerprint': peerFingerprint});
+      await budget?.reserve(offer.id, bound.manifest.size, receiver: false);
+      if (bound.manifest.hashes.isNotEmpty) {
+        await _uploadManifestPages(offer.id, bound.manifest);
+      }
+      final deadline = now().add(const Duration(seconds: 65));
+      while (true) {
+        if (_cancelled) throw const ProtocolError(409, 'cancelled');
+        if (_paused) {
+          throw const AppFailure('transfer_paused', 'Transferencia pausada.');
+        }
+        if (!now().isBefore(deadline)) throw TimeoutException('Consent');
+        final remoteJson = await result(offer.id);
+        final state = _offer(remoteJson).state;
+        if (state == TransferState.accepted) {
+          await _saveCredentialIfPresent(offer.id, remoteJson);
+          await operations?.update(offer.id, {
+            'state': 'transferring',
+            'consent': 1,
+            'updated_at': now().toUtc().millisecondsSinceEpoch,
+          });
+          break;
+        }
+        if (state != TransferState.pending) {
+          throw const ProtocolError(409, 'invalid_state');
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+      }
+
+      await _engine().uploadChunks(
+        source: bound,
+        onProgress: trackProgress,
+        isCancelled: () => _cancelled,
+        isPaused: () => _paused,
+      );
+      final finalized = await _json('POST', '/transfers/${offer.id}/finalize', {
+        'manifestDigest': bound.manifest.digest,
+      }, 'finalize_${offer.id}');
+      if (finalized['state'] != 'completed' ||
+          finalized['localSaved'] != true) {
+        throw const ProtocolError(503, 'unconfirmed');
+      }
+      await _record(offer, started, 'completed', bound.manifest.size);
+      await secrets?.delete(offer.id);
+      await operations?.setState(offer.id, 'completed', now: now().toUtc());
+      await chunkStore!.cleanupWork(offer.id);
+    } catch (error) {
+      if (offer != null) {
+        if (_cancelled) {
+          await _record(offer, started, 'cancelled', sentBytes);
+          await secrets?.delete(offer.id);
+          await operations?.setState(offer.id, 'cancelled', now: now().toUtc());
+          await chunkStore!.cleanupWork(offer.id);
+        } else if (error is AppFailure && error.code == 'transfer_paused') {
+          await operations?.setState(offer.id, 'paused', now: now().toUtc());
+        } else {
+          var completed = false;
+          try {
+            final remote = await result(offer.id);
+            if (remote['state'] == 'completed' &&
+                remote['sha256'] == offer.metadata.sha256) {
+              completed = true;
+            }
+          } catch (_) {}
+          if (completed) {
+            await _record(offer, started, 'completed', bound.manifest.size);
+            await secrets?.delete(offer.id);
+            await operations?.setState(
+              offer.id,
+              'completed',
+              now: now().toUtc(),
+            );
+            await chunkStore!.cleanupWork(offer.id);
+            return;
+          }
+          await operations?.setState(
+            offer.id,
+            'interrupted',
+            now: now().toUtc(),
+          );
+        }
+      }
+      rethrow;
+    } finally {
+      activeId = null;
+    }
+  }
+
+  Future<void> pause(String id) async {
+    _paused = true;
+    try {
+      await _json('POST', '/transfers/$id/pause', {}, 'pause_$id');
+    } catch (_) {}
+    if (operations != null && await operations!.get(id) != null) {
+      await operations!.setState(id, 'paused', now: now().toUtc());
+    }
+  }
+
+  Future<void> resume(
+    StoredOperation op,
+    void Function(int, int) onProgress,
+  ) async {
+    if (chunkStore == null || secrets == null) {
+      throw const AppFailure(
+        'recovery_unavailable',
+        'El equipo conectado no admite reanudación por bloques.',
+      );
+    }
+    if (op.peerFingerprint != null && op.peerFingerprint != peerFingerprint) {
+      throw const AppFailure(
+        'tls_identity',
+        'El certificado del anfitrión cambió. Escanea un QR nuevo antes de reanudar.',
+      );
+    }
+    if (!supportsRecovery) {
+      throw const AppFailure(
+        'recovery_unavailable',
+        'El equipo conectado no admite reanudación por bloques.',
+      );
+    }
+    final cred = await secrets!.read(op.id);
+    if (cred == null) {
+      throw const AppFailure(
+        'credential_unavailable',
+        'Falta la credencial protegida para reanudar esta operación.',
+      );
+    }
+    final manifestJson = op.manifest;
+    final digest = op.manifestDigest;
+    if (manifestJson == null || digest == null) {
+      cred.fillRange(0, cred.length, 0);
+      throw const AppFailure(
+        'recovery_unavailable',
+        'Falta el manifiesto de la operación.',
+      );
+    }
+    final manifest = TransferManifest.fromJson(manifestJson);
+    _cancelled = false;
+    _paused = false;
+    activeId = op.id;
+    final started = DateTime.fromMillisecondsSinceEpoch(
+      op.values['created_at'] as int,
+      isUtc: true,
+    );
+    final direction = TransferDirection.values.byName(op.direction);
+    final offer = RemoteOffer(
+      op.id,
+      direction,
+      TransferMetadata(
+        name: manifest.name,
+        size: manifest.size,
+        sha256: manifest.sha256,
+        maxBytes: maximumV2FileBytes,
+      ),
+      TransferState.transferring,
+      manifestDigest: digest,
+      blockSize: manifest.blockSize,
+      blockCount: manifest.blockCount,
+    );
+    try {
+      await _json('POST', '/transfers/${op.id}/resume', {
+        'credential': base64UrlEncode(cred),
+        'manifestDigest': digest,
+        'confirm': true,
+      });
+    } finally {
+      cred.fillRange(0, cred.length, 0);
+    }
+    await operations?.update(op.id, {
+      'state': 'transferring',
+      'consent': 1,
+      'updated_at': now().toUtc().millisecondsSinceEpoch,
+    });
+    try {
+      if (direction == TransferDirection.androidToWindows) {
+        final sourcePath = await chunkStore!.storage.resolve(op.sourceRel!);
+        final sourceFile = File(sourcePath);
+        if (!await sourceFile.exists() ||
+            await sourceFile.length() != manifest.size ||
+            await ChunkStore.hashFile(sourceFile) != manifest.sha256) {
+          throw const AppFailure(
+            'source_missing',
+            'El archivo temporal de origen ya no está íntegro.',
+          );
+        }
+        final source = PreparedChunkedSource(
+          operationId: op.id,
+          snapshotFile: sourceFile,
+          manifest: manifest,
+          storage: chunkStore!.storage,
+        );
+        await _engine().uploadChunks(
+          source: source,
+          onProgress: onProgress,
+          isCancelled: () => _cancelled,
+          isPaused: () => _paused,
+        );
+        final finalized = await _json('POST', '/transfers/${op.id}/finalize', {
+          'manifestDigest': digest,
+        }, 'finalize_${op.id}');
+        if (finalized['state'] != 'completed' ||
+            finalized['localSaved'] != true) {
+          throw const ProtocolError(503, 'unconfirmed');
+        }
+        await _record(offer, started, 'completed', manifest.size);
+        await secrets!.delete(op.id);
+        await operations!.setState(op.id, 'completed', now: now().toUtc());
+        await chunkStore!.cleanupWork(op.id);
+      } else {
+        await budget?.reserve(op.id, manifest.size, receiver: true);
+        await _engine().downloadChunks(
+          operationId: op.id,
+          manifest: manifest,
+          chunkStore: chunkStore!,
+          onProgress: onProgress,
+          isCancelled: () => _cancelled,
+          isPaused: () => _paused,
+        );
+        final saved = await chunkStore!.finalizeAndPublish(
+          operationId: op.id,
+          manifest: manifest,
+          now: now().toUtc(),
+          canPublish: () => !_cancelled && !_closed && !_paused,
+        );
+        await operations!.setState(
+          op.id,
+          'confirmationPending',
+          now: now().toUtc(),
+        );
+        await chunkStore!.cleanupWork(op.id);
+        await _record(
+          offer,
+          started,
+          'confirmationPending',
+          manifest.size,
+          path: saved.path,
+        );
+        _pendingReceipts[op.id] = (offer, saved, started);
+        try {
+          await _json('POST', '/transfers/${op.id}/finalize', {
+            'manifestDigest': digest,
+          }, 'finalize_${op.id}');
+        } catch (_) {}
+        try {
+          await retryReceipt(op.id);
+        } catch (_) {}
+      }
+    } catch (error) {
+      if (_cancelled) {
+        await secrets!.delete(op.id);
+        await operations!.setState(op.id, 'cancelled', now: now().toUtc());
+        await chunkStore!.cleanupWork(op.id);
+      } else if (error is AppFailure && error.code == 'transfer_paused') {
+        await operations!.setState(op.id, 'paused', now: now().toUtc());
+      } else {
+        await operations!.setState(op.id, 'interrupted', now: now().toUtc());
+      }
+      rethrow;
+    } finally {
+      activeId = null;
+    }
+  }
+
   @override
   Future<File> download(
     RemoteOffer offer,
@@ -441,12 +861,23 @@ class V2Client extends LiteClient {
       throw const ProtocolError(409, 'invalid_state');
     }
     _cancelled = false;
+    _paused = false;
     activeId = offer.id;
     final started = now().toUtc();
     var received = 0;
     File? saved;
+    final isChunked = offer.manifestDigest != null && chunkStore != null;
     try {
       await _ensureOperation(offer, 'receiver', started);
+      TransferManifest? manifest;
+      if (isChunked) {
+        manifest = await _fetchManifest(offer);
+        await operations?.update(offer.id, {
+          'manifest': ChunkStore.manifestJson(manifest),
+          'manifest_digest': manifest.digest,
+          'updated_at': now().toUtc().millisecondsSinceEpoch,
+        });
+      }
       await budget?.reserve(offer.id, offer.metadata.size, receiver: true);
       final decisionJson = await _sendDecision(offer.id, true);
       await _saveCredentialIfPresent(offer.id, decisionJson);
@@ -455,6 +886,50 @@ class V2Client extends LiteClient {
         'consent': 1,
         'updated_at': now().toUtc().millisecondsSinceEpoch,
       });
+      if (isChunked && manifest != null) {
+        await _engine().downloadChunks(
+          operationId: offer.id,
+          manifest: manifest,
+          chunkStore: chunkStore!,
+          onProgress: (bytes, total) {
+            received = bytes;
+            onProgress(bytes, total);
+          },
+          isCancelled: () => _cancelled,
+          isPaused: () => _paused,
+        );
+        saved = await chunkStore!.finalizeAndPublish(
+          operationId: offer.id,
+          manifest: manifest,
+          now: now().toUtc(),
+          canPublish: () => !_cancelled && !_closed && !_paused,
+        );
+        await operations?.setState(
+          offer.id,
+          'confirmationPending',
+          now: now().toUtc(),
+        );
+        await chunkStore!.cleanupWork(offer.id);
+        await _record(
+          offer,
+          started,
+          'confirmationPending',
+          received,
+          path: saved.path,
+        );
+        _pendingReceipts[offer.id] = (offer, saved, started);
+        try {
+          await _json('POST', '/transfers/${offer.id}/finalize', {
+            'manifestDigest': manifest.digest,
+          }, 'finalize_${offer.id}');
+        } catch (_) {}
+        try {
+          await retryReceipt(offer.id);
+        } catch (_) {
+          /* Saved locally; retained for retry. */
+        }
+        return saved;
+      }
       final req = await openRequest(
         'GET',
         '/localdrop/v2/transfers/${offer.id}/content',
@@ -498,19 +973,25 @@ class V2Client extends LiteClient {
       if (_cancelled) {
         await secrets?.delete(offer.id);
         await operations?.setState(offer.id, 'cancelled', now: now().toUtc());
+        if (isChunked) await chunkStore!.cleanupWork(offer.id);
+      } else if (error is AppFailure && error.code == 'transfer_paused') {
+        await operations?.setState(offer.id, 'paused', now: now().toUtc());
       } else if (error is AppFailure && error.code == 'insufficient_storage') {
         await secrets?.delete(offer.id);
         await operations?.setState(offer.id, 'failed', now: now().toUtc());
+        if (isChunked) await chunkStore!.cleanupWork(offer.id);
       } else if (saved == null) {
         await operations?.setState(offer.id, 'interrupted', now: now().toUtc());
       }
-      await _record(
-        offer,
-        started,
-        _cancelled ? 'cancelled' : 'unconfirmed',
-        received,
-        path: saved?.path,
-      );
+      if (!isChunked || _cancelled || saved != null) {
+        await _record(
+          offer,
+          started,
+          _cancelled ? 'cancelled' : 'unconfirmed',
+          received,
+          path: saved?.path,
+        );
+      }
       rethrow;
     } finally {
       activeId = null;

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:local_drop/app.dart';
 import 'package:local_drop/app_runtime.dart';
 import 'package:local_drop/domain/transfer.dart';
+import 'package:local_drop/infrastructure/database_worker.dart';
 import 'package:local_drop/infrastructure/file_store.dart';
 import 'package:local_drop/infrastructure/history_store.dart';
 import 'package:local_drop/infrastructure/lite_host.dart';
@@ -62,9 +63,12 @@ void main() {
         }, RealLoopbackHttp()),
       );
       addTearDown(() async {
-        runtime.dispose();
-        await host.stop();
-        await root.delete(recursive: true);
+        await tester.runAsync(() async {
+          await runtime.close();
+          await host.stop();
+          await DatabaseWorker.closePath('${root.path}/host.db');
+          await root.delete(recursive: true);
+        });
       });
       tester.view.physicalSize = const Size(360, 1000);
       tester.view.devicePixelRatio = 1;

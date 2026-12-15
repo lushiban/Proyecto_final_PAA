@@ -193,6 +193,25 @@ class OperationStore {
     'SELECT * FROM chunks WHERE operation_id=? ORDER BY idx',
     [id],
   );
+  Future<List<int>> confirmedChunkIndices(String id) async =>
+      (await database.query(
+        'SELECT idx FROM chunks WHERE operation_id=? ORDER BY idx',
+        [id],
+      )).map((row) => row['idx'] as int).toList();
+
+  Future<int> confirmedChunkBytes(String id) async {
+    final rows = await database.query(
+      'SELECT COALESCE(SUM(size),0) AS total FROM chunks WHERE operation_id=?',
+      [id],
+    );
+    return rows.single['total'] as int;
+  }
+
+  Future<void> deleteChunk(String id, int index) => database.execute(
+    'DELETE FROM chunks WHERE operation_id=? AND idx=?',
+    [id, index],
+  );
+
   Future<void> recordChunk(
     String id,
     int index,

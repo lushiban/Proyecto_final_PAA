@@ -4,9 +4,11 @@ import 'dart:io';
 import 'dart:math';
 
 import '../domain/transfer.dart';
+import 'chunk_store.dart';
 import 'file_store.dart';
 import 'history_store.dart';
 import 'operation_store.dart';
+import 'recovery_service.dart';
 import 'session_service.dart';
 import 'storage_budget.dart';
 import 'v2_host.dart';
@@ -19,6 +21,8 @@ class LiteHost {
     this.operationStore,
     this.budget,
     this.hostFingerprint,
+    this.chunkStore,
+    this.recovery,
   }) : _now = now ?? DateTime.now;
 
   final LocalFileStore files;
@@ -27,6 +31,8 @@ class LiteHost {
   final OperationStore? operationStore;
   final StorageBudget? budget;
   final String? hostFingerprint;
+  final ChunkStore? chunkStore;
+  final RecoveryService? recovery;
   final coordinator = SingleTransferCoordinator();
   V2Host? v2;
   bool _v2Paired = false;
@@ -124,6 +130,8 @@ class LiteHost {
       operationStore: operationStore,
       budget: budget,
       hostFingerprint: hostFingerprint,
+      chunkStore: chunkStore,
+      recovery: recovery,
     );
     server.listen(_handle);
     _deadlineTimer = Timer.periodic(const Duration(seconds: 1), (_) {

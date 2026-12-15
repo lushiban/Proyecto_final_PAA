@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/transfer.dart';
+import '../../infrastructure/v2_client.dart';
 import '../controllers/transfer_controller.dart';
 import '../widgets/page_content.dart';
 
@@ -22,20 +23,27 @@ class TransfersPage extends StatelessWidget {
           SectionCard(
             children: [
               Semantics(liveRegion: true, child: Text(c.status)),
-              if (c.preparing)
+              if (c.preparing) ...[
                 const LinearProgressIndicator(
                   semanticsLabel: 'Preparando archivo',
                 ),
+                if (c.prepareProgressBytes > 0)
+                  Text('Preparados: ${fileSize(c.prepareProgressBytes)}'),
+              ],
               OutlinedButton.icon(
                 onPressed: c.occupied
                     ? null
                     : () => userAction(context, c.pickSource),
                 icon: const Icon(Icons.add_rounded),
-                label: const Text('Elegir un archivo (0–50 MiB)'),
+                label: Text(
+                  c.connection.compatibilityMode
+                      ? 'Elegir un archivo (0–50 MiB)'
+                      : 'Elegir un archivo (hasta 10 GiB)',
+                ),
               ),
             ],
           ),
-          if (c.prepared case final source?)
+          if (c.preparedMetadata case final preparedMeta?)
             SectionCard(
               children: [
                 Text(
@@ -43,10 +51,10 @@ class TransfersPage extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 Text(
-                  source.metadata.name,
+                  preparedMeta.name,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
-                Text(fileSize(source.metadata.size)),
+                Text(fileSize(preparedMeta.size)),
                 Text(
                   c.connection.isWindows
                       ? 'Destino: Android conectado'
@@ -94,7 +102,13 @@ class TransfersPage extends StatelessWidget {
                   const Text(
                     'Destino: almacenamiento privado de LocalDrop en este equipo',
                   ),
-                  if (state == TransferState.pending) ...[
+                  if (state == TransferState.pending &&
+                      c.connection.hostManifestPending)
+                    const Text(
+                      'Recibiendo y verificando la lista de bloques...',
+                    ),
+                  if (state == TransferState.pending &&
+                      !c.connection.hostManifestPending) ...[
                     FilledButton(
                       onPressed: () =>
                           userAction(context, () async => c.acceptUpload()),
@@ -178,6 +192,12 @@ class TransfersPage extends StatelessWidget {
                   Text(
                     '${fileSize(rate.round())}/s · ${c.remaining!.inSeconds} s restantes estimados',
                   ),
+                if (c.connection.client is V2Client &&
+                    (c.connection.client as V2Client).supportsChunks)
+                  OutlinedButton(
+                    onPressed: () => userAction(context, c.pauseCurrent),
+                    child: const Text('Pausar'),
+                  ),
                 OutlinedButton(
                   onPressed: () => userAction(context, c.cancelCurrent),
                   child: const Text('Cancelar transferencia'),
@@ -201,7 +221,7 @@ class TransfersPage extends StatelessWidget {
                         Text(
                           '${op.name} · ${fileSize(op.size)} · ${stateLabel(op.state)}',
                         ),
-                        if (op.state == 'interrupted')
+                        if (op.state == 'interrupted' || op.state == 'paused')
                           const Text(
                             'Requiere nuevo emparejamiento y confirmación explícita para reanudar.',
                           ),
@@ -209,7 +229,8 @@ class TransfersPage extends StatelessWidget {
                           spacing: 8,
                           runSpacing: 8,
                           children: [
-                            if (op.state == 'interrupted')
+                            if (op.state == 'interrupted' ||
+                                op.state == 'paused')
                               OutlinedButton(
                                 onPressed: c.occupied
                                     ? null
@@ -273,7 +294,7 @@ class TransfersPage extends StatelessWidget {
               ],
             ),
           if (!c.occupied &&
-              c.prepared == null &&
+              !c.hasPrepared &&
               metadata == null &&
               incoming == null)
             const EmptyState(

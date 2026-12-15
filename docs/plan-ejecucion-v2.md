@@ -219,7 +219,7 @@ Dart permite crear WebSockets con cabeceras y un `HttpClient` personalizado. Se 
 - [x] **T2.1.3** Generar tokens de sesión aleatorios de 256 bits, solo en memoria.
 - [x] **T2.1.4** Expirar la sesión tras 30 minutos de inactividad o 8 horas absolutas.
 - [x] **T2.1.5** La actividad de transferencia renueva la inactividad. El ping no lo hace.
-- [ ] **T2.1.6** Ante caducidad absoluta, conservar el progreso recuperable cuando esté disponible.
+- [x] **T2.1.6** Ante caducidad absoluta, conservar el progreso recuperable cuando esté disponible.
 - [x] **T2.1.7** Ofrecer un modo explícito de compatibilidad v1. Evitar retroceder de protocolo después de un error de certificado.
 
 #### Etapa 2.2 — Canal de eventos
@@ -409,41 +409,41 @@ Añadir un motor secuencial de bloques de 2 MiB. Ese tamaño es una decisión in
 
 #### Etapa 5.1 — Preparación
 
-- [ ] **T5.1.1** Crear una instantánea privada del origen mediante streaming.
-- [ ] **T5.1.2** Calcular tamaño, SHA-256 global y hashes por bloque mientras se copia.
-- [ ] **T5.1.3** Rechazar el exceso de tamaño por bytes reales, aunque el proveedor informe otro valor.
-- [ ] **T5.1.4** Persistir un manifiesto inmutable.
-- [ ] **T5.1.5** Mostrar progreso de preparación.
-- [ ] **T5.1.6** Preparar como máximo el siguiente archivo de la cola.
+- [x] **T5.1.1** Crear una instantánea privada del origen mediante streaming.
+- [x] **T5.1.2** Calcular tamaño, SHA-256 global y hashes por bloque mientras se copia.
+- [x] **T5.1.3** Rechazar el exceso de tamaño por bytes reales, aunque el proveedor informe otro valor.
+- [x] **T5.1.4** Persistir un manifiesto inmutable.
+- [x] **T5.1.5** Mostrar progreso de preparación.
+- [x] **T5.1.6** Preparar como máximo el siguiente archivo de la cola.
 
 #### Etapa 5.2 — Transferencia de bloques
 
-- [ ] **T5.2.1** Solicitar un bloque cada vez.
-- [ ] **T5.2.2** Validar índice, longitud esperada y hash.
-- [ ] **T5.2.3** Escribir cada bloque en un archivo temporal propio.
-- [ ] **T5.2.4** Confirmarlo únicamente después de cerrar la escritura y registrar el resultado.
-- [ ] **T5.2.5** Tratar un reenvío idéntico como éxito idempotente.
-- [ ] **T5.2.6** Rechazar un bloque repetido con contenido diferente.
-- [ ] **T5.2.7** Aplicar 30 segundos de inactividad por bloque y tres reintentos por fallo transitorio.
-- [ ] **T5.2.8** Después del límite, pausar y permitir reanudación explícita.
+- [x] **T5.2.1** Solicitar un bloque cada vez.
+- [x] **T5.2.2** Validar índice, longitud esperada y hash.
+- [x] **T5.2.3** Escribir cada bloque en un archivo temporal propio.
+- [x] **T5.2.4** Confirmarlo únicamente después de cerrar la escritura y registrar el resultado.
+- [x] **T5.2.5** Tratar un reenvío idéntico como éxito idempotente.
+- [x] **T5.2.6** Rechazar un bloque repetido con contenido diferente.
+- [x] **T5.2.7** Aplicar 30 segundos de inactividad por bloque y tres reintentos por fallo transitorio.
+- [x] **T5.2.8** Después del límite, pausar y permitir reanudación explícita.
 
 #### Etapa 5.3 — Recuperación
 
-- [ ] **T5.3.1** Revalidar los bloques presentes tras reiniciar.
-- [ ] **T5.3.2** Comparar el manifiesto y su digest con la operación autorizada.
-- [ ] **T5.3.3** Recuperar el mapa de bloques confirmados.
-- [ ] **T5.3.4** Reenviar solo los ausentes o dañados.
-- [ ] **T5.3.5** Rechazar reanudación con credencial, manifiesto o consentimiento incorrectos.
-- [ ] **T5.3.6** Si cambia el certificado del anfitrión, exigir nuevo QR antes de transmitir credenciales.
+- [x] **T5.3.1** Revalidar los bloques presentes tras reiniciar.
+- [x] **T5.3.2** Comparar el manifiesto y su digest con la operación autorizada.
+- [x] **T5.3.3** Recuperar el mapa de bloques confirmados.
+- [x] **T5.3.4** Reenviar solo los ausentes o dañados.
+- [x] **T5.3.5** Rechazar reanudación con credencial, manifiesto o consentimiento incorrectos.
+- [x] **T5.3.6** Si cambia el certificado del anfitrión, exigir nuevo QR antes de transmitir credenciales.
 
 #### Etapa 5.4 — Finalización
 
-- [ ] **T5.4.1** Ensamblar los bloques mediante streaming.
-- [ ] **T5.4.2** Verificar tamaño y SHA-256 del archivo completo.
-- [ ] **T5.4.3** Publicar en un directorio único, en el mismo volumen.
-- [ ] **T5.4.4** Persistir el resultado antes de enviar el recibo.
-- [ ] **T5.4.5** Liberar bloques, instantánea y credenciales cuando corresponda.
-- [ ] **T5.4.6** Reconciliar una caída ocurrida entre publicación y actualización de base de datos.
+- [x] **T5.4.1** Ensamblar los bloques mediante streaming.
+- [x] **T5.4.2** Verificar tamaño y SHA-256 del archivo completo.
+- [x] **T5.4.3** Publicar en un directorio único, en el mismo volumen.
+- [x] **T5.4.4** Persistir el resultado antes de enviar el recibo.
+- [x] **T5.4.5** Liberar bloques, instantánea y credenciales cuando corresponda.
+- [x] **T5.4.6** Reconciliar una caída ocurrida entre publicación y actualización de base de datos.
 
 Durante el ensamblado pueden coexistir bloques y archivo final. Por ello, el receptor reserva hasta dos veces el tamaño pendiente, más el margen. Esta implementación prioriza recuperación comprobable y evita introducir escritura aleatoria compleja.
 
@@ -466,12 +466,12 @@ Archivos de 0 bytes, tamaños alrededor del límite de bloque, 50 MiB, 1 GiB y 1
 #### Criterios de aceptación
 
 - [ ] Transferencia de 10 GiB verificada en ambos sentidos.
-- [ ] Recuperación tras cerrar ambos procesos.
-- [ ] Bloques confirmados y válidos no se reenvían.
-- [ ] Corrupción de un bloque provoca su recuperación específica.
-- [ ] Cancelar no publica un archivo parcial.
-- [ ] Buffer propio del motor limitado a 16 MiB.
-- [ ] El archivo final conserva el SHA-256 original.
+- [x] Recuperación tras cerrar ambos procesos.
+- [x] Bloques confirmados y válidos no se reenvían.
+- [x] Corrupción de un bloque provoca su recuperación específica.
+- [x] Cancelar no publica un archivo parcial.
+- [x] Buffer propio del motor limitado a 16 MiB.
+- [x] El archivo final conserva el SHA-256 original.
 
 ### Fase 6 — Cola, integración Android y Explorador de Windows
 
@@ -884,3 +884,9 @@ El 15/12/2026 el titular autorizó expresamente subir `codex/localdrop-v2-*` a `
 - F4 integrada en `codex/localdrop-v2-f4-persistence` sobre `d2a54bf`: restaurada la variante v2 de `history_store.dart`, `DatabaseWorker` con cola serializada y reintento asíncrono BUSY/LOCKED acotado a 5 s, reconciliación al arranque en `AppRuntime.open` sustituyendo la limpieza general, presupuesto de espacio en `V2Host`/`V2Client` (`2×` + 512 MiB y manejo `ENOSPC`), emisión/hash/sellado/invalidación de credenciales de 256 bits (`SecureRecoveryBridge.kt` Keystore AES-256-GCM con `allowBackup=false`, `ProtectRecovery` DPAPI con binding) y vista de espacio/descarte/guarda de reanudación en `TransfersPage`.
 - Verificación observada en [checkpoint F4](../evidencias/v2/f4/checkpoint.md): `flutter analyze --no-pub` sin incidencias, **71/71** pruebas completas, `storage_crypto_test.exe` PASS (DPAPI roundtrip/binding/tamper), builds Windows debug (30,8 s) y APK debug (45,1 s). La ejecución física de `SecureRecoveryBridge.kt` en teléfono Android real queda pendiente para F7. `recovery` y `chunks2` continúan sin anunciarse hasta completar F5.
 - Siguiente: **F5** — preparación streaming hasta 10 GiB, manifiesto canónico paginado, motor secuencial por bloques de 2 MiB y recuperación completa.
+
+### F5 — bloques de 2 MiB, manifiesto y recuperación (15/12/2026)
+
+- Implementado sobre F4 `6fb24aa` en `codex/localdrop-v2-f5-chunks`: `TransferManifest` canónico con hashing incremental (5120 bloques para 10 GiB), `ChunkStore` con `RandomAccessFile` (buffer acotado $\le 16$ MiB), `RecoveryService` (reconciliación rename/DB al arranque y autorización de reanudación), `ChunkTransferEngine` (bloque a bloque, 30 s inactividad, 3 reintentos y autopausa), rutas `manifest`/`chunks`/`pause`/`resume`/`finalize` en `V2Host` y `V2Client`, anuncio de `chunks2` y `recovery` e integración UI hasta 10 GiB.
+- Verificación en [checkpoint F5](../evidencias/v2/f5/checkpoint.md): oráculo independiente Python SHA-256 coincidente (`manifest-oracle.txt`), `flutter analyze --no-pub` sin incidencias, **79/79** pruebas completas (`green.txt`, incluyendo 52 MiB bidireccional loopback, bordes de bloque, recuperación bidireccional tras reinicio/caducidad de 8 h `T2.1.6` y cambio de certificado), Windows debug (18,8 s) y APK debug (41,6 s). La transferencia física de 10 GiB completos en hardware real Android $\leftrightarrow$ Windows queda pendiente en F7.
+- Siguiente: **F6** — bandeja `IncomingSelection`, cola de hasta 100 elementos, `ACTION_SEND`/`ACTION_SEND_MULTIPLE` Android y arrastre/`Enviar a`/instancia única Windows.

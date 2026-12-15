@@ -76,6 +76,7 @@ class ConnectionController extends ChangeNotifier {
       ? host?.canPair == true
       : host?.v2?.sessions.current != null;
   bool get hostBusy => host?.busy == true;
+  bool get hostManifestPending => host?.v2?.current?.manifestPending == true;
   int get hostBytes => host?.v2?.current?.bytes ?? host?.receivedBytes ?? 0;
   String? get peerName => host?.v2?.sessions.current?.deviceName;
   void setCompatibility(bool value) {
@@ -281,6 +282,7 @@ class ConnectionController extends ChangeNotifier {
       certificateFingerprint = pairing.certificateFingerprint(
         identity.certificateDer,
       );
+      service.v2?.hostFingerprint = certificateFingerprint;
       _hostEvents = service.changes.listen((_) {
         if (_disposed || host != service) return;
         _emit();
