@@ -1,0 +1,19 @@
+{
+  "case_id": "v2_recuperacion_pausa",
+  "block_size_bytes": 2097152,
+  "files": [
+    {
+      "file_id": "file_01",
+      "size_bytes": 64,
+      "sha256": "5214f9f131a2c80112b935b8752bcf37ba695c0b3ac3273218525db440282f42",
+      "blocks": [
+        {
+          "index": 0,
+          "offset": 0,
+          "length": 64,
+          "sha256": "5214f9f131a2c80112b935b8752bcf37ba695c0b3ac3273218525db440282f42"
+        }
+      ]
+    }
+  ]
+}

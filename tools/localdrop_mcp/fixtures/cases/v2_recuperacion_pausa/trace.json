@@ -1,0 +1,70 @@
+{
+  "case_id": "v2_recuperacion_pausa",
+  "file_id": "file_01",
+  "file_size_bytes": 20971520,
+  "block_size_bytes": 2097152,
+  "declared_offset_bytes": 10485760,
+  "events": [
+    {
+      "seq": 0,
+      "event": "transfer_start",
+      "offset": 0
+    },
+    {
+      "seq": 1,
+      "event": "block_validated",
+      "offset": 0,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 2,
+      "event": "block_validated",
+      "offset": 2097152,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 3,
+      "event": "block_validated",
+      "offset": 4194304,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 4,
+      "event": "block_validated",
+      "offset": 6291456,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 5,
+      "event": "block_validated",
+      "offset": 8388608,
+      "length": 2097152,
+      "sha256_ok": true
+    },
+    {
+      "seq": 6,
+      "event": "checkpoint_durable",
+      "offset": 10485760
+    },
+    {
+      "seq": 7,
+      "event": "session_closed"
+    },
+    {
+      "seq": 8,
+      "event": "session_resumed",
+      "offset": 10485760
+    },
+    {
+      "seq": 9,
+      "event": "block_validated",
+      "offset": 10485760,
+      "length": 2097152,
+      "sha256_ok": true
+    }
+  ]
+}

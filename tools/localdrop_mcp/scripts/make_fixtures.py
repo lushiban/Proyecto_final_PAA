@@ -250,6 +250,108 @@ def build(output: Path) -> None:
         }
     )
 
+    # 7. v2 integridad multibloque (4 MiB + 1 KiB = 3 bloques de 2 MiB).
+    case_id = "v2_integridad_bloques"
+    v2_payload = synthetic_bytes(201, 4 * MIB + 1024)
+    write_blob(cases_root / case_id / "original" / "file_01", v2_payload)
+    write_blob(cases_root / case_id / "received" / "file_01", v2_payload)
+    write_json(cases_root / case_id / "manifest.json", manifest_for(case_id, [("file_01", v2_payload)]))
+    catalog.append(
+        {
+            "case_id": case_id,
+            "type": "integridad",
+            "description": "Fixture sintetico v2 multibloque (4 MiB + 1 KiB, 3 bloques de 2 MiB).",
+            "files": ["file_01"],
+            "artifacts": ["manifest.json", "original/file_01", "received/file_01"],
+        }
+    )
+
+    # 8. v2 recuperacion tras pausa/corte en 10 MiB de 20 MiB (5 bloques durables, 5 pendientes).
+    case_id = "v2_recuperacion_pausa"
+    v2_rec_size = 20 * MIB
+    v2_declared = 10 * MIB
+    v2_events: list[dict] = [{"seq": 0, "event": "transfer_start", "offset": 0}]
+    seq = 1
+    for offset in range(0, v2_declared, BLOCK_SIZE):
+        v2_events.append(
+            {
+                "seq": seq,
+                "event": "block_validated",
+                "offset": offset,
+                "length": BLOCK_SIZE,
+                "sha256_ok": True,
+            }
+        )
+        seq += 1
+    v2_events.append({"seq": seq, "event": "checkpoint_durable", "offset": v2_declared})
+    seq += 1
+    v2_events.append({"seq": seq, "event": "session_closed"})
+    seq += 1
+    v2_events.append({"seq": seq, "event": "session_resumed", "offset": v2_declared})
+    seq += 1
+    v2_events.append(
+        {
+            "seq": seq,
+            "event": "block_validated",
+            "offset": v2_declared,
+            "length": BLOCK_SIZE,
+            "sha256_ok": True,
+        }
+    )
+    write_json(cases_root / case_id / "manifest.json", manifest_for(case_id, [("file_01", synthetic_bytes(202, 64))]))
+    write_json(
+        cases_root / case_id / "trace.json",
+        {
+            "case_id": case_id,
+            "file_id": "file_01",
+            "file_size_bytes": v2_rec_size,
+            "block_size_bytes": BLOCK_SIZE,
+            "declared_offset_bytes": v2_declared,
+            "events": v2_events,
+        },
+    )
+    catalog.append(
+        {
+            "case_id": case_id,
+            "type": "recuperacion",
+            "description": "Fixture sintetico v2 de 20 MiB reanudado en 10 MiB (5 bloques durables, 5 restantes).",
+            "files": ["file_01"],
+            "artifacts": ["manifest.json", "trace.json"],
+        }
+    )
+
+    # 9. v2 comparativa sintetica de bloques (256 KiB, 1 MiB, 2 MiB; 5 repeticiones de 8 MiB).
+    case_id = "v2_metricas_bloques"
+    v2_samples = []
+    v2_layout = {
+        "v2_256kib": (262_144, 62.0, 48_000_000),
+        "v2_1mib": (1_048_576, 44.0, 44_000_000),
+        "v2_2mib": (BLOCK_SIZE, 38.0, 42_000_000),
+    }
+    for variant, (bsize, base_ms, peak) in v2_layout.items():
+        for repeat in range(1, 6):
+            v2_samples.append(
+                {
+                    "variant": variant,
+                    "file_size_bytes": 8 * MIB,
+                    "block_size_bytes": bsize,
+                    "repeat": repeat,
+                    "duration_ms": round(base_ms + repeat * 0.5, 3),
+                    "peak_rss_bytes": peak,
+                    "integrity_ok": True,
+                }
+            )
+    write_json(cases_root / case_id / "metrics.json", {"case_id": case_id, "samples": v2_samples})
+    catalog.append(
+        {
+            "case_id": case_id,
+            "type": "metricas",
+            "description": "Muestras sinteticas v2 para 256 KiB, 1 MiB y 2 MiB (5 repeticiones de 8 MiB).",
+            "files": [],
+            "artifacts": ["metrics.json"],
+        }
+    )
+
     write_json(
         output / "catalog.json",
         {

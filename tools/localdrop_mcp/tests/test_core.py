@@ -182,6 +182,30 @@ class CatalogTests(unittest.TestCase):
         document = json.loads((FIXTURES / "catalog.json").read_text(encoding="utf-8"))
         self.assertTrue(document["fixtures_are_synthetic"])
 
+    def test_v2_synthetic_fixtures_pass_contracts(self) -> None:
+        catalog = load_catalog(FIXTURES)
+        for case_id in ("v2_integridad_bloques", "v2_recuperacion_pausa", "v2_metricas_bloques"):
+            self.assertIn(case_id, catalog)
+        m_summary = manifests.validate_manifest(
+            manifests.parse_manifest((FIXTURES / "cases" / "v2_integridad_bloques" / "manifest.json").read_bytes()),
+            "v2_integridad_bloques",
+        )
+        self.assertEqual(m_summary["violation_count"], 0)
+        r_summary = recovery.inspect_trace(
+            recovery.parse_trace((FIXTURES / "cases" / "v2_recuperacion_pausa" / "trace.json").read_bytes()),
+            "v2_recuperacion_pausa",
+            "file_01",
+        )
+        self.assertEqual(r_summary["violation_count"], 0)
+        self.assertEqual(r_summary["durable_blocks"], 5)
+        self.assertEqual(r_summary["remaining_blocks"], 5)
+        metrics_summary = metrics.summarize(
+            metrics.parse_metrics((FIXTURES / "cases" / "v2_metricas_bloques" / "metrics.json").read_bytes()),
+            "v2_metricas_bloques",
+        )
+        self.assertEqual(metrics_summary["exported_sample_count"], 15)
+        self.assertEqual(metrics_summary["group_count"], 3)
+
 
 if __name__ == "__main__":
     unittest.main()

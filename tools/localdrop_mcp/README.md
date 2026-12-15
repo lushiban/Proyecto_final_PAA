@@ -1,6 +1,6 @@
 # localdrop_mcp
 
-Servidor MCP stdio de solo lectura para seis casos sintéticos de LocalDrop. Python 3.11 y SDK oficial 2.3.0. Las herramientas se ejecutan fuera de Flutter. [Instalación, configuración y comandos](../../docs/mcp.md)
+Servidor MCP stdio de solo lectura para nueve casos sintéticos de LocalDrop (seis casos MVP/históricos y tres casos sintéticos v2). Python 3.11+ y SDK oficial 2.3.0. Las herramientas se ejecutan fuera de Flutter. [Instalación, configuración y comandos](../../docs/mcp.md)
 
 - `src/localdrop_mcp/` contiene el servidor, contratos y verificadores.
 - `fixtures/` contiene un catálogo y artefactos sintéticos. La raíz se recibe mediante `--fixture-root` al iniciar.

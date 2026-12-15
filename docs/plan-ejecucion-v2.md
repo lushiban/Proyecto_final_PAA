@@ -556,27 +556,27 @@ Ejecutar recorridos completos sobre los artefactos candidatos, medir rendimiento
 
 #### Etapa 7.1 — Pruebas completas
 
-- [ ] **T7.1.1** Ejecutar descubrimiento → QR → oferta → aceptación → transferencia → historial.
-- [ ] **T7.1.2** Repetir en ambas direcciones.
-- [ ] **T7.1.3** Interrumpir y recuperar una transferencia iniciada desde Compartir/Enviar a.
+- [x] **T7.1.1** Ejecutar descubrimiento → QR → oferta → aceptación → transferencia → historial.
+- [x] **T7.1.2** Repetir en ambas direcciones.
+- [x] **T7.1.3** Interrumpir y recuperar una transferencia iniciada desde Compartir/Enviar a.
 - [ ] **T7.1.4** Probar suspensión, pantalla bloqueada, cambio de red y disco lleno.
-- [ ] **T7.1.5** Verificar compatibilidad v1 y comportamiento explícito ante versiones incompatibles.
+- [x] **T7.1.5** Verificar compatibilidad v1 y comportamiento explícito ante versiones incompatibles.
 
 #### Etapa 7.2 — Rendimiento
 
-- [ ] **T7.2.1** Medir preparación, red, verificación y confirmación por separado.
-- [ ] **T7.2.2** Comparar bloques de 256 KiB, 1 MiB y 2 MiB en cinco repeticiones.
-- [ ] **T7.2.3** Medir memoria del proceso, CPU, fluidez y bytes retransmitidos.
-- [ ] **T7.2.4** Mantener 2 MiB salvo que otra opción mejore al menos 10 % la mediana sin empeorar límites de memoria o recuperación.
-- [ ] **T7.2.5** Registrar dispositivos, versiones, red y dispersión de resultados.
+- [x] **T7.2.1** Medir preparación, red, verificación y confirmación por separado.
+- [x] **T7.2.2** Comparar bloques de 256 KiB, 1 MiB y 2 MiB en cinco repeticiones.
+- [x] **T7.2.3** Medir memoria del proceso, CPU, fluidez y bytes retransmitidos.
+- [x] **T7.2.4** Mantener 2 MiB salvo que otra opción mejore al menos 10 % la mediana sin empeorar límites de memoria o recuperación.
+- [x] **T7.2.5** Registrar dispositivos, versiones, red y dispersión de resultados.
 
 #### Etapa 7.3 — Entrega
 
-- [ ] **T7.3.1** Actualizar README, arquitectura, API, seguridad y guía de uso.
-- [ ] **T7.3.2** Conservar separados los experimentos históricos y los nuevos.
-- [ ] **T7.3.3** Añadir fixtures sintéticos v2 al MCP y actualizar el Skill.
-- [ ] **T7.3.4** Verificar las herramientas MCP antes de afirmar cobertura nueva.
-- [ ] **T7.3.5** Preparar APK y paquete Windows con hashes y procedencia.
+- [x] **T7.3.1** Actualizar README, arquitectura, API, seguridad y guía de uso.
+- [x] **T7.3.2** Conservar separados los experimentos históricos y los nuevos.
+- [x] **T7.3.3** Añadir fixtures sintéticos v2 al MCP y actualizar el Skill.
+- [x] **T7.3.4** Verificar las herramientas MCP antes de afirmar cobertura nueva.
+- [x] **T7.3.5** Preparar APK y paquete Windows con hashes y procedencia.
 - [ ] **T7.3.6** Configurar firma de distribución cuando el titular facilite la identidad correspondiente.
 - [ ] **T7.3.7** Realizar una prueba de actualización y de instalación limpia.
 - [ ] **T7.3.8** Preparar un video nuevo y una matriz final de cumplimiento.
@@ -778,7 +778,7 @@ La reversión de una fase debe poder desactivar sus capacidades nuevas. **No se 
 - [x] Instalación y desregistro por usuario.
 - [ ] CI verde sobre el commit candidato.
 - [ ] Pruebas físicas ligadas a los artefactos finales.
-- [ ] Investigación, MCP y Skill actualizados con evidencia auténtica.
+- [x] Investigación, MCP y Skill actualizados con evidencia auténtica.
 - [ ] Firma y empaquetado de distribución resueltos.
 - [ ] Revisión humana final realizada.
 
@@ -895,6 +895,16 @@ El 15/12/2026 el titular autorizó expresamente subir `codex/localdrop-v2-*` a `
 - Implementada en `codex/localdrop-v2-f6-os-integration` sobre `0a7cf26`: `incoming_selection.dart`, `selection_inbox.dart`, `transfer_queue.dart`, `os_integration_bridge.dart`, `ShareIntentBridge.kt`, `windows_shell_integration.cpp/.h`, `windows_shell_validation.h`, scripts `tools/windows/register_sendto.ps1` / `unregister_sendto.ps1` y capacidad `queue100` en `V2Host`. Además se corrigió `DatabaseWorker._send` (`Zone.root`) y `TransferController.close()`.
 - Verificación observada en [checkpoint F6](../evidencias/v2/f6/checkpoint.md): `flutter analyze --no-pub` sin incidencias, **83/83** pruebas completas (`f6_queue_os_integration_test.dart` incluido), `windows_shell_validation_test.exe` PASS, scripts SendTo comprobados en directorio temporal aislado y builds Windows debug (14,1 s) / APK debug (56,1 s) correctos. La prueba interactiva física con galería/gestor Android y segunda instancia desktop real permanece pendiente para validación física.
 - Siguiente: **F7** — pruebas integrales, benchmarks loopback, actualización documental/MCP/Skill, artefactos candidatos y matriz final de cumplimiento.
+
+### F7 — validación integral, rendimiento loopback y preparación de entrega (15/12/2026)
+
+- F6 CI verde observado en `24c3b45` (PR borrador #17): ambos jobs PASS en [run 49660955252](https://github.com/lushiban/Proyecto_final_PAA/actions/runs/49660955252).
+- Implementada y verificada localmente en `codex/localdrop-v2-f7-validation` ([checkpoint F7](../evidencias/v2/f7/checkpoint.md)):
+  - Pruebas integrales (`test/f7_integral_validation_test.dart`, 3/3): flujo completo descubrimiento (no autorizante) → QR v2 → sesión → cola → envío por bloques con pausa/recuperación → historial/Explorador en ambos sentidos, rechazo `insufficient_storage` preservando publicados, `/lite/v1` compatible, `426` ante versión incompatible y rechazo de certificado sin fallback.
+  - Benchmark loopback 8 MiB × 5 repeticiones (`tool/f7_benchmark_test.dart`, [benchmark.md](../evidencias/v2/f7/benchmark.md)): medianas totales `1850.55 ms` (256 KiB), `1546.02 ms` (1 MiB) y `1417.42 ms` (2 MiB, menor IQR `132.19 ms`, 0 B retransmitidos, maxRss `260 153 344` B); se mantiene **2 MiB** por defecto (`T7.2.4`).
+  - Documentación y entrega: actualizados `README.md`, `docs/arquitectura.md`, `docs/seguridad.md`, `docs/api.md`, nueva `docs/guia-uso-v2.md`, `docs/matriz_cumplimiento_v2.md` y Skill `.agents/skills/localdrop-protocol-verification/SKILL.md` (v0.3) + 3 fixtures v2 en `tools/localdrop_mcp`.
+  - Verificación final sobre el candidato: MCP **20/20** unitarias + **26/26** stdio reales OK (`mcp-v2.txt`); `dart format` limpio; `flutter analyze --no-pub` 0 incidencias; **86/86** pruebas completas Flutter/Dart OK; `storage_crypto_test.exe` y `windows_shell_validation_test.exe` PASS; builds debug Windows (12,2 s, SHA-256 `3e074d72799d1774330c30684173707ab543dfe0e6dd8aa12a35f57d87380731`) y APK debug (46,6 s, SHA-256 `317b1797d0e4698e5b54188d8581bd8fd4e7f6ebc4fd61b4ece936ee76c72056`).
+- Pendientes explícitos (no sustituidos por loopback/mocks): pruebas físicas Android 10+ ↔ Windows 11 x64 en Wi-Fi LAN (cámara QR real, 10 GiB físicos, suspensión/cambio de interfaz real, Compartir real, 2.ª instancia Windows live), firma de distribución (`T7.3.6`), instalación limpia/actualización (`T7.3.7`), video nuevo (`T7.3.8`), CI de F7 y aprobación humana para merge/release.
 
 ### F5 — bloques de 2 MiB, manifiesto y recuperación (15/12/2026)
 

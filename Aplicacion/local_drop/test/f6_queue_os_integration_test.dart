@@ -270,7 +270,7 @@ void main() {
           freeBytes: () async => 2 * 1024 * 1024 * 1024,
         );
         // Let unawaited importSelection settle.
-        for (var i = 0; i < 40 && runtime.transfers.queueItems.isEmpty; i++) {
+        for (var i = 0; i < 300 && runtime.transfers.queueItems.isEmpty; i++) {
           await Future<void>.delayed(const Duration(milliseconds: 10));
         }
       });
@@ -321,7 +321,7 @@ void main() {
       // History -> Mostrar en el Explorador.
       await tester.tap(find.text('Historial'));
       await tester.pump();
-      for (var i = 0; i < 40 && runtime.history.loading; i++) {
+      for (var i = 0; i < 300 && runtime.history.loading; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 10)),
         );

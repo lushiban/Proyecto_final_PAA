@@ -143,6 +143,10 @@ async def run(fixture_root: Path, output: Path) -> int:
                 ("inspect_recovery", {"case_id": "recuperacion_500", "file_id": "file_01"}, "PASS", "OK"),
                 ("inspect_recovery", {"case_id": "recuperacion_invalida", "file_id": "file_01"}, "FAIL", "INVARIANT_VIOLATION"),
                 ("summarize_metrics", {"case_id": "metricas_demo"}, "PASS", "OK"),
+                ("validate_manifest", {"case_id": "v2_integridad_bloques"}, "PASS", "OK"),
+                ("verify_file_integrity", {"case_id": "v2_integridad_bloques", "file_id": "file_01"}, "PASS", "OK"),
+                ("inspect_recovery", {"case_id": "v2_recuperacion_pausa", "file_id": "file_01"}, "PASS", "OK"),
+                ("summarize_metrics", {"case_id": "v2_metricas_bloques"}, "PASS", "OK"),
             ]
             for name, arguments, status, code in valid_calls:
                 started = time.perf_counter()
