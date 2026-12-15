@@ -2,7 +2,7 @@
 
 Fecha de documentación: 14 de diciembre de 2026.
 
-**Estado: implementación F0–F7 autorizada expresamente el 14/12/2026. F0 verificada por pruebas locales; ejecución en curso.**
+**Estado: implementación F0–F7 autorizada expresamente el 14/12/2026. F0 y F1 verificadas por pruebas locales; ejecución en curso.**
 
 La petición inicial fue documental y se conserva en docs/history/mvp-2026-12-14/plan-ejecucion-v2-propuesto.md. Una petición posterior del titular autorizó expresamente implementar F0–F7, actualizar especificaciones e instrucciones, probar y continuar autónomamente. Merge y publicación conservan aprobación humana.
 
@@ -140,30 +140,30 @@ Extraer las tres vistas de `main.dart`, separar controladores y construir compon
 
 #### Etapa 1.1 — Organización del código
 
-- [ ] **T1.1.1** Reducir `main.dart` a inicialización y composición.
-- [ ] **T1.1.2** Crear controladores de conexión, transferencias e historial.
-- [ ] **T1.1.3** Inyectar almacenamiento, reloj y transporte desde el arranque.
-- [ ] **T1.1.4** Introducir errores tipados con mensaje de usuario y código diagnóstico.
-- [ ] **T1.1.5** Sustituir mensajes mostrados directamente desde excepciones.
-- [ ] **T1.1.6** Retirar el controlador monolítico cuando todos sus consumidores estén migrados.
+- [x] **T1.1.1** Reducir `main.dart` a inicialización y composición.
+- [x] **T1.1.2** Crear controladores de conexión, transferencias e historial.
+- [x] **T1.1.3** Inyectar almacenamiento, reloj y transporte desde el arranque.
+- [x] **T1.1.4** Introducir errores tipados con mensaje de usuario y código diagnóstico.
+- [x] **T1.1.5** Sustituir mensajes mostrados directamente desde excepciones.
+- [x] **T1.1.6** Retirar el controlador monolítico cuando todos sus consumidores estén migrados.
 
 #### Etapa 1.2 — Diseño visual
 
-- [ ] **T1.2.1** Definir colores, tipografía, espaciados, iconografía y temas claro/oscuro.
-- [ ] **T1.2.2** Usar navegación inferior por debajo de 840 píxeles lógicos y lateral desde ese ancho.
-- [ ] **T1.2.3** Crear las vistas Dispositivos, Transferencias e Historial.
-- [ ] **T1.2.4** Ubicar IP, puerto, certificado y diagnóstico en opciones avanzadas.
-- [ ] **T1.2.5** Mostrar tamaños legibles, velocidad y tiempo estimado cuando existan mediciones suficientes.
-- [ ] **T1.2.6** Añadir estados vacíos, carga, desconexión, error y finalización.
-- [ ] **T1.2.7** Incorporar navegación por teclado, foco visible y etiquetas accesibles.
+- [x] **T1.2.1** Definir colores, tipografía, espaciados, iconografía y temas claro/oscuro.
+- [x] **T1.2.2** Usar navegación inferior por debajo de 840 píxeles lógicos y lateral desde ese ancho.
+- [x] **T1.2.3** Crear las vistas Dispositivos, Transferencias e Historial.
+- [x] **T1.2.4** Ubicar IP, puerto, certificado y diagnóstico en opciones avanzadas.
+- [x] **T1.2.5** Mostrar tamaños legibles, velocidad y tiempo estimado cuando existan mediciones suficientes.
+- [x] **T1.2.6** Añadir estados vacíos, carga, desconexión, error y finalización.
+- [x] **T1.2.7** Incorporar navegación por teclado, foco visible y etiquetas accesibles.
 
 #### Etapa 1.3 — Flujo de usuario
 
-- [ ] **T1.3.1** Windows inicia el anfitrión y muestra QR desde una tarjeta principal.
-- [ ] **T1.3.2** Android ofrece escanear QR y conexión manual.
-- [ ] **T1.3.3** Seleccionar archivo conduce a una vista de revisión antes de enviar.
-- [ ] **T1.3.4** El consentimiento muestra nombre, tamaño, dispositivo y destino.
-- [ ] **T1.3.5** El historial presenta estado y acciones. Los hashes quedan en detalles.
+- [x] **T1.3.1** Windows inicia el anfitrión y muestra QR desde una tarjeta principal.
+- [x] **T1.3.2** Android ofrece escanear QR y conexión manual.
+- [x] **T1.3.3** Seleccionar archivo conduce a una vista de revisión antes de enviar.
+- [x] **T1.3.4** El consentimiento muestra nombre, tamaño, dispositivo y destino.
+- [x] **T1.3.5** El historial presenta estado y acciones. Los hashes quedan en detalles.
 
 #### Dependencias
 
@@ -192,11 +192,11 @@ Pruebas de widgets, imágenes de referencia, escalado de texto al 200 %, teclado
 
 #### Criterios de aceptación
 
-- [ ] Todas las operaciones actuales siguen accesibles.
-- [ ] No aparecen desbordamientos en los tamaños probados.
-- [ ] No se muestran excepciones crudas ni etiquetas internas como `P1`.
-- [ ] Los estados visuales corresponden a estados reales.
-- [ ] No aparecen botones de funciones todavía inexistentes.
+- [x] Todas las operaciones actuales siguen accesibles.
+- [x] No aparecen desbordamientos en los tamaños probados.
+- [x] No se muestran excepciones crudas ni etiquetas internas como `P1`.
+- [x] Los estados visuales corresponden a estados reales.
+- [x] No aparecen botones de funciones todavía inexistentes.
 
 ### Fase 2 — Sesiones v2 y solicitudes en tiempo real
 
@@ -762,7 +762,7 @@ La reversión de una fase debe poder desactivar sus capacidades nuevas. **No se 
 - [x] Contratos API, QR, estados y migraciones documentados.
 - [x] Pruebas actuales reproducidas.
 - [x] Problemas de confirmación y caducidad cubiertos.
-- [ ] Interfaz nueva accesible y adaptable.
+- [x] Interfaz nueva accesible y adaptable.
 - [ ] Sesiones y eventos seguros operativos.
 - [ ] Descubrimiento y permisos validados.
 - [ ] Migración sin pérdida de historial.
@@ -826,3 +826,13 @@ La creación de este archivo no cambia `AGENTS.md`, la especificación activa ni
 - Pendientes globales: hardware Android↔Windows, permisos/dispositivos cuando sean necesarios, firma de distribución del titular, CI del candidato, merge/publicación humanos. Nada de ello se declara aprobado o ejecutado.
 - Siguiente tarea: F1, pruebas RED de navegación adaptativa/errores y extracción de controladores/vistas. Commits: se anotan después de crearlos.
 - Commit documental F0: `0e569d4`. La comprobación inicial diff --check detectó espacios finales en salidas de pruebas; se normalizan en el commit de corrección sin alterar sus resultados.
+
+
+### F1 — interfaz y responsabilidades
+
+- F0 correcciones: `f4131ad`. F1 base apilada en ese commit; pendiente revisión humana, sin merge.
+- T1.1.1–T1.3.5: código separado, dependencias inyectadas, errores seguros, vistas Material 3 y flujos reales conservados. [Checkpoint y límites](../evidencias/v2/f1/checkpoint.md).
+- Verificación local: 40/40 pruebas, análisis sin incidencias, builds Windows y APK debug correctos. Matriz de tamaños 360/839/840/1280, texto 200 %, teclado y referencias de renderer de pruebas. HTTPS real loopback bidireccional por los controladores nuevos.
+- Validación física de cámara/picker/interfaz y candidato final sigue pendiente F7. Las casillas F1 acreditan implementación y evidencia automatizada, no observación física.
+- Revisión: limpieza durante destrucción, notificaciones tardías, no exponer excepciones, recarga SQLite coordinada.
+- Siguiente: F2, sesiones de un uso, WSS con cliente fijado, instantánea e idempotencia.

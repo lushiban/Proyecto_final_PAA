@@ -1,0 +1,198 @@
+import 'package:flutter/material.dart';
+
+import '../../domain/transfer.dart';
+import '../controllers/transfer_controller.dart';
+import '../widgets/page_content.dart';
+
+class TransfersPage extends StatelessWidget {
+  const TransfersPage({super.key, required this.controller});
+  final TransferController controller;
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: controller,
+    builder: (context, _) {
+      final c = controller;
+      final host = c.connection.host;
+      final metadata = host?.coordinator.metadata;
+      final state = host?.coordinator.state;
+      final incoming = c.remoteOffer;
+      return PageContent(
+        title: 'Transferencias',
+        subtitle: 'Tú decides qué enviar y qué guardar.',
+        children: [
+          SectionCard(
+            children: [
+              Semantics(liveRegion: true, child: Text(c.status)),
+              if (c.preparing)
+                const LinearProgressIndicator(
+                  semanticsLabel: 'Preparando archivo',
+                ),
+              OutlinedButton.icon(
+                onPressed: c.occupied
+                    ? null
+                    : () => userAction(context, c.pickSource),
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('Elegir un archivo (0–50 MiB)'),
+              ),
+            ],
+          ),
+          if (c.prepared case final source?)
+            SectionCard(
+              children: [
+                Text(
+                  'Revisar envío',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                Text(
+                  source.metadata.name,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                Text(fileSize(source.metadata.size)),
+                Text(
+                  c.connection.isWindows
+                      ? 'Destino: Android conectado'
+                      : 'Destino: anfitrión Windows',
+                ),
+                const Text(
+                  'El otro equipo debe aceptar este archivo antes de recibir su contenido.',
+                ),
+                FilledButton.icon(
+                  onPressed:
+                      c.occupied ||
+                          (c.connection.isWindows
+                              ? host?.canPair != true
+                              : !c.connection.connected)
+                      ? null
+                      : () => userAction(
+                          context,
+                          c.connection.isWindows ? c.offerDownload : c.send,
+                        ),
+                  icon: const Icon(Icons.send_rounded),
+                  label: const Text('Ofrecer archivo'),
+                ),
+                TextButton(
+                  onPressed: c.occupied
+                      ? null
+                      : () => userAction(context, c.discard),
+                  child: const Text('Quitar selección'),
+                ),
+              ],
+            ),
+          if (c.connection.isWindows && metadata != null)
+            SectionCard(
+              children: [
+                Text(
+                  stateLabel(state!.name),
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                Text(metadata.name),
+                Text(fileSize(metadata.size)),
+                if (host!.coordinator.direction ==
+                    TransferDirection.androidToWindows) ...[
+                  const Text('Origen: cliente Android emparejado'),
+                  const Text(
+                    'Destino: almacenamiento privado de LocalDrop en este equipo',
+                  ),
+                  if (state == TransferState.pending) ...[
+                    FilledButton(
+                      onPressed: () =>
+                          userAction(context, () async => c.acceptUpload()),
+                      child: const Text('Aceptar archivo'),
+                    ),
+                    OutlinedButton(
+                      onPressed: () =>
+                          userAction(context, () async => c.rejectUpload()),
+                      child: const Text('Rechazar'),
+                    ),
+                  ],
+                  if (state == TransferState.transferring) ...[
+                    LinearProgressIndicator(
+                      value: metadata.size == 0
+                          ? null
+                          : (host.receivedBytes / metadata.size).clamp(0, 1),
+                    ),
+                    Text(
+                      '${fileSize(host.receivedBytes)} de ${fileSize(metadata.size)}',
+                    ),
+                  ],
+                ],
+              ],
+            ),
+          if (!c.connection.isWindows) ...[
+            OutlinedButton.icon(
+              onPressed: c.connection.connected && !c.occupied
+                  ? () => userAction(context, c.checkOffer)
+                  : null,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Consultar ofertas del anfitrión'),
+            ),
+            const SizedBox(height: 16),
+            if (incoming != null &&
+                incoming.direction == TransferDirection.windowsToAndroid &&
+                incoming.state == TransferState.pending)
+              SectionCard(
+                children: [
+                  Text(
+                    'Solicitud recibida',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  Text(incoming.metadata.name),
+                  Text(fileSize(incoming.metadata.size)),
+                  const Text('Origen: anfitrión Windows verificado'),
+                  const Text(
+                    'Destino: almacenamiento privado de LocalDrop; podrás exportar una copia desde Historial.',
+                  ),
+                  FilledButton(
+                    onPressed: c.occupied
+                        ? null
+                        : () => userAction(context, c.acceptDownload),
+                    child: const Text('Aceptar y guardar'),
+                  ),
+                  OutlinedButton(
+                    onPressed: c.occupied
+                        ? null
+                        : () => userAction(context, c.rejectDownload),
+                    child: const Text('Rechazar'),
+                  ),
+                ],
+              ),
+          ],
+          if (c.busy)
+            SectionCard(
+              children: [
+                LinearProgressIndicator(
+                  value: c.progressTotal == 0
+                      ? null
+                      : (c.progressBytes / c.progressTotal).clamp(0, 1),
+                  semanticsLabel: 'Progreso de transferencia',
+                ),
+                Text(
+                  '${fileSize(c.progressBytes)} de ${fileSize(c.progressTotal)}',
+                ),
+                if (c.bytesPerSecond case final rate?)
+                  Text(
+                    '${fileSize(rate.round())}/s · ${c.remaining!.inSeconds} s restantes estimados',
+                  ),
+                OutlinedButton(
+                  onPressed: () => userAction(context, c.cancelCurrent),
+                  child: const Text('Cancelar transferencia'),
+                ),
+              ],
+            ),
+          if (!c.occupied &&
+              c.prepared == null &&
+              metadata == null &&
+              incoming == null)
+            const EmptyState(
+              icon: Icons.swap_horiz_rounded,
+              title: 'Todo listo para compartir',
+              message: 'Conecta tus equipos y elige un archivo. Cada transferencia requiere aceptación.',
+            ),
+          const Text(
+            'El envío termina cuando se verifica el archivo y se confirma su guardado.',
+          ),
+        ],
+      );
+    },
+  );
+}

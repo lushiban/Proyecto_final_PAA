@@ -3,30 +3,55 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
 
-import '../domain/pairing_code.dart' as pairing;
-import '../domain/transfer.dart';
-import '../infrastructure/file_store.dart';
-import '../infrastructure/history_store.dart';
-import '../infrastructure/lite_client.dart';
-import '../infrastructure/lite_host.dart';
-import '../infrastructure/windows_pairing.dart';
+import '../../domain/pairing_code.dart' as pairing;
+import '../../domain/transfer.dart';
+import '../../infrastructure/file_store.dart';
+import '../../infrastructure/history_store.dart';
+import '../../infrastructure/lite_client.dart';
+import '../../infrastructure/lite_host.dart';
+import '../../infrastructure/windows_pairing.dart';
 
-class LocalDropController extends ChangeNotifier {
-  LocalDropController();
+typedef ClientFactory = LiteClient Function(
+  String host,
+  int port,
+  List<int> certificate,
+  String token,
+  LocalFileStore files,
+  HistoryStore history,
+  List<int>? pin,
+);
+typedef HostFactory = LiteHost Function(
+  LocalFileStore files,
+  HistoryStore history,
+  DateTime Function() now,
+);
 
-  final isWindows = Platform.isWindows;
-  late final LocalFileStore files;
-  late final HistoryStore history;
+class ConnectionController extends ChangeNotifier {
+  ConnectionController({
+    required this.files,
+    required this.history,
+    required this.now,
+    required this.clientFactory,
+    required this.hostFactory,
+    required this.onTransferChanged,
+    required this.isWindows,
+  });
+  final DateTime Function() now;
+  final ClientFactory clientFactory;
+  final HostFactory hostFactory;
+  final VoidCallback onTransferChanged;
+
+  final bool isWindows;
+  final LocalFileStore files;
+  final HistoryStore history;
   LocalSettings? settings;
-  List<TransferRecord> records = [];
+
   List<InternetAddress> addresses = [];
   InternetAddress? selectedAddress;
   LiteHost? host;
   LiteClient? client;
-  PreparedFile? prepared;
-  RemoteOffer? remoteOffer;
+
   StreamSubscription<void>? _hostEvents;
   Timer? _networkTimer;
   Future<void>? _networkCheck;
@@ -43,9 +68,6 @@ class LocalDropController extends ChangeNotifier {
   String? certificateFingerprint;
   bool fingerprintConfirmed = false;
   String status = 'Iniciando';
-  int progressBytes = 0;
-  int progressTotal = 0;
-  bool busy = false;
 
   bool get connected => client != null;
   String? get token => host?.canPair == true ? host?.token : null;
@@ -56,7 +78,7 @@ class LocalDropController extends ChangeNotifier {
       host?.canPair == true &&
       _hostNetworkProfiles != null &&
       !hostNetworkChanged &&
-      _hostCertificateExpiry?.isAfter(DateTime.now()) == true;
+      _hostCertificateExpiry?.isAfter(now()) == true;
 
   Future<void> refreshAddresses() async {
     final interfaces = await NetworkInterface.list(
@@ -75,43 +97,27 @@ class LocalDropController extends ChangeNotifier {
         addresses.firstOrNull;
   }
 
-  Future<void> initialize() async {
-    try {
-      final root = await getApplicationSupportDirectory();
-      files = LocalFileStore(
-        Directory('${root.path}${Platform.pathSeparator}LocalDrop'),
-      );
-      await files.root.create(recursive: true);
-      await files.cleanIncompleteAtStartup();
-      history = HistoryStore(
-        '${files.root.path}${Platform.pathSeparator}localdrop.sqlite3',
-      );
-      await history.initialize();
-      settings = await history.settings();
-      await reloadHistory();
-      if (isWindows) await refreshAddresses();
-      status = 'Listo';
-    } catch (error) {
-      status = 'Inicio falló: ${error.runtimeType}';
-    }
-    notifyListeners();
+  void _emit() {
+    if (!_disposed) notifyListeners();
   }
 
-  Future<void> reloadHistory() async {
-    records = await history.recent();
-    notifyListeners();
+  Future<void> initialize() async {
+    settings = await history.settings();
+    if (isWindows) await refreshAddresses();
+    status = 'Listo para conectar';
+    if (!_disposed) _emit();
   }
 
   Future<void> rename(String value) async {
     await history.setDisplayName(value);
     settings = await history.settings();
-    notifyListeners();
+    _emit();
   }
 
   void chooseAddress(InternetAddress address) {
     if (host != null || changingHost) return;
     selectedAddress = address;
-    notifyListeners();
+    _emit();
   }
 
   Future<void> chooseHostCertificate() async {
@@ -127,7 +133,7 @@ class LocalDropController extends ChangeNotifier {
     final der = pairing.publicCertificateDer(bytes);
     hostCertificatePath = chosen.path;
     certificateFingerprint = pairing.certificateFingerprint(der);
-    notifyListeners();
+    _emit();
   }
 
   Future<void> chooseHostKey() async {
@@ -139,7 +145,7 @@ class LocalDropController extends ChangeNotifier {
       throw StateError('La clave necesita una ruta local');
     }
     hostKeyPath = chosen.path;
-    notifyListeners();
+    _emit();
   }
 
   Future<void> chooseTrustedCertificate() async {
@@ -154,12 +160,12 @@ class LocalDropController extends ChangeNotifier {
     trustedCertificate = bytes;
     certificateFingerprint = pairing.certificateFingerprint(der);
     fingerprintConfirmed = false;
-    notifyListeners();
+    _emit();
   }
 
   void confirmFingerprint(bool confirmed) {
     fingerprintConfirmed = confirmed;
-    notifyListeners();
+    _emit();
   }
 
   Future<HostIdentity> _manualIdentity(InternetAddress address) async {
@@ -185,7 +191,7 @@ class LocalDropController extends ChangeNotifier {
     if (port < 1 || port > 65535) throw StateError('Puerto HTTPS inválido');
     final requestedIp = selectedAddress?.address;
     changingHost = true;
-    notifyListeners();
+    _emit();
     try {
       await refreshAddresses();
       final address = selectedAddress;
@@ -209,7 +215,7 @@ class LocalDropController extends ChangeNotifier {
         }
       }
       if (_disposed) return;
-      final service = LiteHost(files, history);
+      final service = hostFactory(files, history, now);
       await service.startWithContext(
         address: address,
         port: port,
@@ -229,9 +235,9 @@ class LocalDropController extends ChangeNotifier {
       );
       _hostEvents = service.changes.listen((_) {
         if (_disposed || host != service) return;
-        notifyListeners();
+        _emit();
         if (service.coordinator.state == TransferState.completed) {
-          unawaited(reloadHistory());
+          onTransferChanged();
         }
       });
       status = 'Anfitrión HTTPS activo';
@@ -241,7 +247,7 @@ class LocalDropController extends ChangeNotifier {
       await checkHostNetwork();
     } finally {
       changingHost = false;
-      if (!_disposed) notifyListeners();
+      if (!_disposed) _emit();
     }
   }
 
@@ -270,14 +276,14 @@ class LocalDropController extends ChangeNotifier {
         (_hostNetworkProfiles != null && profiles != _hostNetworkProfiles)) {
       _invalidateHostNetwork(service);
     } else if (!canShowHostQr || !service.canPair) {
-      notifyListeners();
+      _emit();
     }
   }
 
   void _invalidateHostNetwork(LiteHost service) {
     hostNetworkChanged = true;
     service.suspendPairing();
-    notifyListeners();
+    _emit();
   }
 
   Future<String> hostQr() async {
@@ -296,7 +302,7 @@ class LocalDropController extends ChangeNotifier {
       token: service.token!,
       expires: certExpiry.isBefore(tokenExpiry) ? certExpiry : tokenExpiry,
       certificateDer: _hostCertificate!,
-      now: DateTime.now(),
+      now: now(),
     );
   }
 
@@ -319,7 +325,7 @@ class LocalDropController extends ChangeNotifier {
     changingHost = true;
     service.suspendPairing();
     _networkTimer?.cancel();
-    notifyListeners();
+    _emit();
     try {
       await _hostEvents?.cancel();
       await service.stop();
@@ -332,7 +338,7 @@ class LocalDropController extends ChangeNotifier {
       hostNetworkChanged = false;
       certificateFingerprint = null;
       changingHost = false;
-      if (!_disposed) notifyListeners();
+      if (!_disposed) _emit();
     }
   }
 
@@ -344,7 +350,7 @@ class LocalDropController extends ChangeNotifier {
   }
 
   Future<void> connectWithQr(pairing.PairingCode code) async {
-    if (!DateTime.now().isBefore(code.expires)) {
+    if (!now().isBefore(code.expires)) {
       throw const FormatException(
         'El QR ha caducado. Escanea un código vigente.',
       );
@@ -369,16 +375,16 @@ class LocalDropController extends ChangeNotifier {
     if (settings == null) throw StateError('LocalDrop aún no está listo');
     LiteClient? connection;
     connecting = true;
-    notifyListeners();
+    _emit();
     try {
-      connection = LiteClient(
-        host: ip,
-        port: port,
-        trustedCertificate: certificate,
-        pinnedCertificateDer: pin,
-        token: token,
-        files: files,
-        history: history,
+      connection = clientFactory(
+        ip,
+        port,
+        certificate,
+        token,
+        files,
+        history,
+        pin,
       );
       await connection.checkSession();
       if (_disposed) {
@@ -392,145 +398,16 @@ class LocalDropController extends ChangeNotifier {
       rethrow;
     } finally {
       connecting = false;
-      if (!_disposed) notifyListeners();
+      if (!_disposed) _emit();
     }
   }
 
   void disconnect() {
     client?.close();
     client = null;
-    remoteOffer = null;
+
     status = 'Desconectado';
-    notifyListeners();
-  }
-
-  Future<void> pickSource() async {
-    final chosen = await FilePicker.pickFile(dialogTitle: 'Elegir un archivo');
-    if (chosen == null) return;
-    final length = chosen.lengthSync() ?? await chosen.length();
-    if (length == null || length > maximumFileBytes) {
-      throw StateError('Archivo inaccesible o mayor de 50 MiB');
-    }
-    await prepared?.dispose();
-    prepared = await files.prepareSource(
-      chosen.name,
-      chosen.readAsByteStream(),
-    );
-    status = 'Archivo preparado: ${prepared!.metadata.name}';
-    notifyListeners();
-  }
-
-  Future<void> send() async {
-    final source = prepared;
-    final connection = client;
-    if (source == null || connection == null) {
-      throw StateError('Elige archivo y conecta');
-    }
-    busy = true;
-    progressBytes = 0;
-    progressTotal = source.metadata.size;
-    status = 'Esperando consentimiento';
-    notifyListeners();
-    try {
-      await connection.send(source, (bytes, total) {
-        progressBytes = bytes;
-        progressTotal = total;
-        status = 'Enviando';
-        notifyListeners();
-      });
-      status = 'Guardado confirmado por Windows';
-      await reloadHistory();
-    } catch (error) {
-      status = 'Envío no confirmado: ${error.runtimeType}';
-      await reloadHistory();
-      rethrow;
-    } finally {
-      await source.dispose();
-      prepared = null;
-      busy = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> offerDownload() async {
-    final source = prepared;
-    if (source == null || host == null) {
-      throw StateError('Elige archivo e inicia anfitrión');
-    }
-    await host!.offerDownload(source);
-    prepared = null;
-    status = 'Oferta de descarga pendiente';
-    notifyListeners();
-  }
-
-  void acceptUpload() => host!.acceptCurrent();
-  void rejectUpload() => host!.rejectCurrent();
-
-  Future<void> checkOffer() async {
-    final connection = client;
-    if (connection == null) throw StateError('Conecta primero');
-    remoteOffer = await connection.current();
-    status = remoteOffer == null ? 'Sin oferta pendiente' : 'Oferta recibida';
-    notifyListeners();
-  }
-
-  Future<void> acceptDownload() async {
-    final offer = remoteOffer;
-    final connection = client;
-    if (offer == null || connection == null) throw StateError('Sin oferta');
-    busy = true;
-    progressBytes = 0;
-    progressTotal = offer.metadata.size;
-    status = 'Descargando';
-    notifyListeners();
-    try {
-      final saved = await connection.download(offer, (bytes, total) {
-        progressBytes = bytes;
-        progressTotal = total;
-        notifyListeners();
-      });
-      status = 'Guardado en ${saved.path}';
-      remoteOffer = null;
-      await reloadHistory();
-    } finally {
-      busy = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> rejectDownload() async {
-    final offer = remoteOffer;
-    if (offer == null || client == null) return;
-    await client!.decideDownload(offer.id, false);
-    remoteOffer = null;
-    status = 'Oferta rechazada';
-    notifyListeners();
-  }
-
-  Future<void> cancelCurrent() async {
-    final id = remoteOffer?.id ?? client?.activeId;
-    if (id != null && client != null) await client!.cancel(id);
-    status = 'Cancelación local; resultado remoto sin confirmar';
-    notifyListeners();
-  }
-
-  Future<Uri?> export(TransferRecord record) async {
-    final path = record.localPath;
-    if (path == null) throw StateError('Sin archivo local');
-    final source = File(path);
-    if (!await source.exists()) throw StateError('Archivo ya no disponible');
-    if (!FilePicker.supportsSaveFileFromStream) {
-      throw StateError(
-        'Exportación por stream no disponible en esta plataforma',
-      );
-    }
-    final result = await FilePicker.saveFileFromStream(
-      fileName: record.name,
-      data: source.openRead().map((chunk) => Uint8List.fromList(chunk)),
-    );
-    status = result == null ? 'Exportación cancelada' : 'Exportado a $result';
-    notifyListeners();
-    return result;
+    _emit();
   }
 
   @override
@@ -540,7 +417,7 @@ class LocalDropController extends ChangeNotifier {
     unawaited(_hostEvents?.cancel());
     if (host != null) unawaited(host!.stop());
     client?.close();
-    if (prepared != null) unawaited(prepared!.dispose());
+
     super.dispose();
   }
 }

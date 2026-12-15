@@ -1,0 +1,160 @@
+import 'package:flutter/material.dart';
+
+import 'app_runtime.dart';
+import 'domain/app_failure.dart';
+import 'presentation/pages/devices_page.dart';
+import 'presentation/pages/history_page.dart';
+import 'presentation/pages/transfers_page.dart';
+import 'presentation/theme/app_theme.dart';
+
+class LocalDropApp extends StatefulWidget {
+  const LocalDropApp({super.key, this.runtime});
+  final AppRuntime? runtime;
+  @override
+  State<LocalDropApp> createState() => _LocalDropAppState();
+}
+
+class _LocalDropAppState extends State<LocalDropApp> {
+  late Future<AppRuntime> _opening;
+  AppRuntime? _owned;
+  @override
+  void initState() {
+    super.initState();
+    _opening = _open();
+  }
+
+  Future<AppRuntime> _open() async {
+    if (widget.runtime != null) return widget.runtime!;
+    final runtime = await AppRuntime.open();
+    if (!mounted) {
+      runtime.dispose();
+    } else {
+      _owned = runtime;
+    }
+    return runtime;
+  }
+
+  @override
+  void dispose() {
+    _owned?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'LocalDrop',
+    debugShowCheckedModeBanner: false,
+    theme: localDropTheme(Brightness.light),
+    darkTheme: localDropTheme(Brightness.dark),
+    home: FutureBuilder<AppRuntime>(
+      future: _opening,
+      builder: (context, snapshot) {
+        if (snapshot.hasData) return _Shell(runtime: snapshot.data!);
+        return Scaffold(
+          body: SafeArea(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: snapshot.hasError
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.error_outline, size: 40),
+                          const SizedBox(height: 16),
+                          Text(AppFailure.from(snapshot.error!).message),
+                          const SizedBox(height: 16),
+                          FilledButton(
+                            onPressed: () => setState(() => _opening = _open()),
+                            child: const Text('Reintentar inicio'),
+                          ),
+                        ],
+                      )
+                    : const CircularProgressIndicator(
+                        semanticsLabel: 'Abriendo LocalDrop',
+                      ),
+              ),
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
+class _Shell extends StatefulWidget {
+  const _Shell({required this.runtime});
+  final AppRuntime runtime;
+  @override
+  State<_Shell> createState() => _ShellState();
+}
+
+class _ShellState extends State<_Shell> {
+  int index = 0;
+  void select(int value) {
+    setState(() => index = value);
+    if (value == 2) widget.runtime.history.reload();
+  }
+
+  static const destinations = [
+    (Icons.devices_rounded, 'Dispositivos'),
+    (Icons.swap_horiz_rounded, 'Transferencias'),
+    (Icons.history_rounded, 'Historial'),
+  ];
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final wide = constraints.maxWidth >= 840;
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text(
+            'LocalDrop',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
+        body: SafeArea(
+          child: Row(
+            children: [
+              if (wide) ...[
+                NavigationRail(
+                  selectedIndex: index,
+                  onDestinationSelected: select,
+                  labelType: NavigationRailLabelType.all,
+                  destinations: [
+                    for (final item in destinations)
+                      NavigationRailDestination(
+                        icon: Icon(item.$1),
+                        label: Text(item.$2),
+                      ),
+                  ],
+                ),
+                const VerticalDivider(width: 1),
+              ],
+              Expanded(
+                child: FocusTraversalGroup(
+                  child: IndexedStack(
+                    index: index,
+                    children: [
+                      DevicesPage(controller: widget.runtime.connection),
+                      TransfersPage(controller: widget.runtime.transfers),
+                      HistoryPage(controller: widget.runtime.history),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        bottomNavigationBar: wide
+            ? null
+            : NavigationBar(
+                selectedIndex: index,
+                onDestinationSelected: select,
+                destinations: [
+                  for (final item in destinations)
+                    NavigationDestination(icon: Icon(item.$1), label: item.$2),
+                ],
+              ),
+      );
+    },
+  );
+}
