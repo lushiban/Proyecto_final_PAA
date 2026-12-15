@@ -41,7 +41,7 @@ class HistoryPage extends StatelessWidget {
                     : 'Windows → Android',
               ),
               Text(row.finishedAt.toLocal().toString().split('.').first),
-              if (row.localPath != null)
+              if (row.localPath != null) ...[
                 OutlinedButton.icon(
                   onPressed: () => userAction(context, () async {
                     final saved = await controller.export(row);
@@ -58,6 +58,16 @@ class HistoryPage extends StatelessWidget {
                   icon: const Icon(Icons.save_alt),
                   label: const Text('Exportar copia'),
                 ),
+                if (controller.canShowInExplorer)
+                  OutlinedButton.icon(
+                    onPressed: () => userAction(
+                      context,
+                      () => controller.showInExplorer(row),
+                    ),
+                    icon: const Icon(Icons.folder_open),
+                    label: const Text('Mostrar en el Explorador'),
+                  ),
+              ],
               ExpansionTile(
                 tilePadding: EdgeInsets.zero,
                 title: const Text('Ver detalles'),

@@ -1,17 +1,22 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../domain/app_failure.dart';
+import '../../domain/incoming_selection.dart';
 import '../../domain/transfer.dart';
 import '../../infrastructure/chunk_store.dart';
 import '../../infrastructure/file_store.dart';
 import '../../infrastructure/lite_client.dart';
 import '../../infrastructure/managed_storage.dart';
 import '../../infrastructure/operation_store.dart';
+import '../../infrastructure/os_integration_bridge.dart';
 import '../../infrastructure/secure_recovery_store.dart';
+import '../../infrastructure/selection_inbox.dart';
 import '../../infrastructure/session_service.dart';
+import '../../infrastructure/transfer_queue.dart';
 import '../../infrastructure/v2_client.dart';
 import '../../protocol/v2/protocol_error.dart';
 import 'connection_controller.dart';
@@ -27,6 +32,9 @@ class TransferController extends ChangeNotifier {
     this.operations,
     this.secrets,
     this.chunkStore,
+    this.inbox,
+    this.queue,
+    this.osBridge,
   }) {
     connection.addListener(_changed);
   }
@@ -38,6 +46,9 @@ class TransferController extends ChangeNotifier {
   final OperationStore? operations;
   final SecureRecoveryStore? secrets;
   final ChunkStore? chunkStore;
+  final SelectionInbox? inbox;
+  final TransferQueue? queue;
+  final OsIntegrationBridge? osBridge;
   PreparedFile? prepared;
   PreparedChunkedSource? preparedChunked;
   RemoteOffer? remoteOffer;
@@ -45,6 +56,7 @@ class TransferController extends ChangeNotifier {
   bool busy = false;
   bool preparing = false;
   bool _disposed = false;
+  bool _closed = false;
   int progressBytes = 0;
   int progressTotal = 0;
   int prepareProgressBytes = 0;
@@ -52,7 +64,14 @@ class TransferController extends ChangeNotifier {
   int _samples = 0;
   int managedBytes = 0;
   List<StoredOperation> recoverableOperations = const [];
+  List<QueuedItem> queueItems = const [];
+  bool sendToRegistered = false;
+  bool interruptedShareImport = false;
+  String? _activeQueueId;
   Future<void>? _refreshingOps;
+  Future<void>? _refreshingQueue;
+
+  bool get queueNeedsConfirmation => queueItems.any((e) => e.needsConfirmation);
 
   TransferMetadata? get preparedMetadata =>
       preparedChunked?.metadata ?? prepared?.metadata;
@@ -198,6 +217,166 @@ class TransferController extends ChangeNotifier {
     progressTotal = total;
     _started = null;
     _samples = 0;
+    _changed();
+  }
+
+  Future<void> refreshQueue() {
+    final q = queue;
+    if (q == null || _disposed) return Future.value();
+    return _refreshingQueue ??= () async {
+      try {
+        final items = await q.all();
+        if (_disposed) return;
+        queueItems = List.unmodifiable(items);
+        if (osBridge != null && osBridge!.isWindows) {
+          sendToRegistered = await osBridge!.isSendToRegistered();
+        }
+        _changed();
+      } catch (_) {}
+    }().whenComplete(() => _refreshingQueue = null);
+  }
+
+  Future<void> importSelection(IncomingSelection raw) async {
+    final box = inbox;
+    final q = queue;
+    if (box == null || q == null || _disposed) return;
+    final limit = connection.compatibilityMode
+        ? maximumFileBytes
+        : maximumV2FileBytes;
+    final validated = box.validateSelection(raw, maxFileBytes: limit);
+    if (validated.items.isEmpty) return;
+    await q.enqueueSelection(validated);
+    status = 'Elementos añadidos a la cola. Revísalos antes de ofrecer cada archivo.';
+    await refreshQueue();
+  }
+
+  Future<void> pickMultipleToQueue() async {
+    final picked = await FilePicker.pickFiles(
+      dialogTitle: 'Añadir archivos a la cola',
+    );
+    if (picked.isEmpty || _disposed) return;
+    final importId = randomHex(16);
+    final items = <IncomingItem>[];
+    for (var i = 0; i < picked.length; i++) {
+      final f = picked[i];
+      final path = f.path;
+      if (path == null) {
+        items.add(
+          IncomingItem(
+            id: '${importId}_$i',
+            reference: f.name,
+            displayName: f.name,
+            valid: false,
+            error: 'Este selector no proporcionó una ruta directa; usa "Elegir un archivo" individual.',
+          ),
+        );
+      } else {
+        items.add(
+          IncomingItem(
+            id: '${importId}_$i',
+            reference: path,
+            displayName: f.name,
+            size: f.lengthSync(),
+          ),
+        );
+      }
+    }
+    await importSelection(
+      IncomingSelection(
+        importId: importId,
+        origin: SelectionOrigin.picker,
+        items: items,
+      ),
+    );
+  }
+
+  Future<void> prepareNextFromQueue() async {
+    final q = queue;
+    if (q == null || occupied || hasPrepared) return;
+    if (queueNeedsConfirmation) {
+      throw const AppFailure(
+        'queue_needs_confirmation',
+        'Confirma la continuación de la cola tras el reinicio antes de preparar el siguiente archivo.',
+      );
+    }
+    final next = await q.nextPending();
+    if (next == null) return;
+    final path = next.stagedPath ?? next.reference;
+    final file = File(path);
+    if (!await file.exists()) {
+      await q.markStatus(
+        next.id,
+        'invalid',
+        error: 'El archivo ya no está disponible.',
+      );
+      await refreshQueue();
+      throw const AppFailure(
+        'file_missing',
+        'El siguiente archivo de la cola ya no existe.',
+      );
+    }
+    await q.markStatus(next.id, 'preparing');
+    _activeQueueId = next.id;
+    try {
+      await prepare(
+        next.displayName,
+        file.openRead(),
+        declaredSize: await file.length(),
+      );
+      await q.remove(next.id);
+      _activeQueueId = null;
+      await refreshQueue();
+    } catch (error) {
+      _activeQueueId = null;
+      await q.markStatus(
+        next.id,
+        'invalid',
+        error: AppFailure.from(error).message,
+      );
+      await refreshQueue();
+      rethrow;
+    }
+  }
+
+  Future<void> removeQueueItem(String id) async {
+    if (queue == null) return;
+    await queue!.remove(id);
+    await refreshQueue();
+  }
+
+  Future<void> moveQueueItem(int oldIndex, int newIndex) async {
+    if (queue == null) return;
+    await queue!.reorder(oldIndex, newIndex);
+    await refreshQueue();
+  }
+
+  Future<void> confirmQueueContinuation() async {
+    if (queue == null) return;
+    await queue!.confirmRestartContinuation();
+    status = 'Cola confirmada; prepara y envía un archivo a la vez.';
+    await refreshQueue();
+  }
+
+  Future<void> toggleSendTo(bool register) async {
+    if (osBridge == null || !osBridge!.isWindows) return;
+    final ok = register
+        ? await osBridge!.registerSendTo()
+        : await osBridge!.unregisterSendTo();
+    if (!ok) {
+      throw const AppFailure(
+        'shell_error',
+        'No se pudo actualizar el acceso directo en Enviar a.',
+      );
+    }
+    sendToRegistered = register;
+    status = register
+        ? 'Acceso directo añadido a Enviar a del usuario.'
+        : 'Acceso directo eliminado de Enviar a sin borrar tus archivos.';
+    _changed();
+  }
+
+  void dismissInterruptedImportNotice() {
+    interruptedShareImport = false;
     _changed();
   }
 
@@ -447,13 +626,33 @@ class TransferController extends ChangeNotifier {
     _changed();
   }
 
+  Future<void> close() async {
+    if (_closed) return;
+    _closed = true;
+    _disposed = true;
+    connection.removeListener(_changed);
+    osBridge?.dispose();
+    if (!busy && prepared != null) await prepared!.dispose();
+    if (!busy && preparedChunked != null) await preparedChunked!.dispose();
+    if (_activeQueueId != null && queue != null) {
+      await queue!.markStatus(_activeQueueId!, 'needsConfirmation');
+    }
+  }
+
   @override
   void dispose() {
     _disposed = true;
-    connection.removeListener(_changed);
-    if (!busy && prepared != null) unawaited(prepared!.dispose());
-    if (!busy && preparedChunked != null) {
-      unawaited(preparedChunked!.dispose());
+    if (!_closed) {
+      _closed = true;
+      connection.removeListener(_changed);
+      if (!busy && prepared != null) unawaited(prepared!.dispose());
+      if (!busy && preparedChunked != null) {
+        unawaited(preparedChunked!.dispose());
+      }
+      osBridge?.dispose();
+      if (_activeQueueId != null && queue != null) {
+        unawaited(queue!.markStatus(_activeQueueId!, 'needsConfirmation'));
+      }
     }
     super.dispose();
   }

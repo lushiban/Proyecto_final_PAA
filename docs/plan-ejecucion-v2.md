@@ -485,37 +485,37 @@ Todas las entradas convergen en una bandeja de archivos pendientes. Ninguna inic
 
 #### Etapa 6.1 — Entrada común y cola
 
-- [ ] **T6.1.1** Crear `IncomingSelection` con identificador de importación, origen y referencias a archivos.
-- [ ] **T6.1.2** Validar hasta 100 elementos por selección.
-- [ ] **T6.1.3** Mostrar archivos inválidos individualmente.
-- [ ] **T6.1.4** Permitir quitar elementos y reordenar la cola.
-- [ ] **T6.1.5** Ejecutar un archivo a la vez con consentimiento individual.
-- [ ] **T6.1.6** Al reiniciar, exigir confirmar la continuación.
+- [x] **T6.1.1** Crear `IncomingSelection` con identificador de importación, origen y referencias a archivos.
+- [x] **T6.1.2** Validar hasta 100 elementos por selección.
+- [x] **T6.1.3** Mostrar archivos inválidos individualmente.
+- [x] **T6.1.4** Permitir quitar elementos y reordenar la cola.
+- [x] **T6.1.5** Ejecutar un archivo a la vez con consentimiento individual.
+- [x] **T6.1.6** Al reiniciar, exigir confirmar la continuación.
 
 #### Etapa 6.2 — Compartir en Android
 
-- [ ] **T6.2.1** Registrar `ACTION_SEND` y `ACTION_SEND_MULTIPLE`.
-- [ ] **T6.2.2** Gestionar arranque en frío y `onNewIntent`.
-- [ ] **T6.2.3** Leer `EXTRA_STREAM` y `ClipData`.
-- [ ] **T6.2.4** Aceptar URI `content://` y utilizar `ContentResolver`.
-- [ ] **T6.2.5** Copiar por streaming mientras el permiso temporal sea válido.
-- [ ] **T6.2.6** No convertir la URI en una supuesta ruta de disco.
-- [ ] **T6.2.7** Si el proceso muere antes de terminar la copia y se pierde el acceso, pedir volver a compartir el elemento.
-- [ ] **T6.2.8** Distinguir cancelación, proveedor inaccesible y almacenamiento insuficiente.
+- [x] **T6.2.1** Registrar `ACTION_SEND` y `ACTION_SEND_MULTIPLE`.
+- [x] **T6.2.2** Gestionar arranque en frío y `onNewIntent`.
+- [x] **T6.2.3** Leer `EXTRA_STREAM` y `ClipData`.
+- [x] **T6.2.4** Aceptar URI `content://` y utilizar `ContentResolver`.
+- [x] **T6.2.5** Copiar por streaming mientras el permiso temporal sea válido.
+- [x] **T6.2.6** No convertir la URI en una supuesta ruta de disco.
+- [x] **T6.2.7** Si el proceso muere antes de terminar la copia y se pierde el acceso, pedir volver a compartir el elemento.
+- [x] **T6.2.8** Distinguir cancelación, proveedor inaccesible y almacenamiento insuficiente.
 
 Android documenta la recepción mediante filtros de intent y extras. La implementación se realizará en la actividad Flutter mediante Kotlin. [Recepción de contenido compartido](https://developer.android.com/develop/ui/compose/sharing/receive)
 
 #### Etapa 6.3 — Integración Windows
 
-- [ ] **T6.3.1** Admitir archivos locales arrastrados a la ventana.
-- [ ] **T6.3.2** Registrar un acceso directo por usuario en **Enviar a**.
-- [ ] **T6.3.3** Recibir argumentos como rutas, sin ejecutar comandos.
-- [ ] **T6.3.4** Coordinar una única instancia mediante mutex y canal local.
-- [ ] **T6.3.5** Restringir el canal al usuario actual y rechazar clientes remotos.
-- [ ] **T6.3.6** Validar tamaño del mensaje, rutas y tipos de archivo.
-- [ ] **T6.3.7** Rechazar directorios, enlaces y archivos virtuales no compatibles con explicación.
-- [ ] **T6.3.8** Añadir “Mostrar en el Explorador”.
-- [ ] **T6.3.9** Desregistrar el acceso directo sin borrar archivos recibidos.
+- [x] **T6.3.1** Admitir archivos locales arrastrados a la ventana.
+- [x] **T6.3.2** Registrar un acceso directo por usuario en **Enviar a**.
+- [x] **T6.3.3** Recibir argumentos como rutas, sin ejecutar comandos.
+- [x] **T6.3.4** Coordinar una única instancia mediante mutex y canal local.
+- [x] **T6.3.5** Restringir el canal al usuario actual y rechazar clientes remotos.
+- [x] **T6.3.6** Validar tamaño del mensaje, rutas y tipos de archivo.
+- [x] **T6.3.7** Rechazar directorios, enlaces y archivos virtuales no compatibles con explicación.
+- [x] **T6.3.8** Añadir “Mostrar en el Explorador”.
+- [x] **T6.3.9** Desregistrar el acceso directo sin borrar archivos recibidos.
 
 Windows ofrece recepción de archivos arrastrados mediante `WM_DROPFILES`. Para el canal entre instancias debe establecerse una ACL explícita. [Arrastrar archivos](https://learn.microsoft.com/en-us/windows/win32/shell/wm-dropfiles) · [Seguridad de named pipes](https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipe-security-and-access-rights)
 
@@ -537,12 +537,12 @@ Galería y gestor de archivos, URI de tamaño desconocido, app cerrada/abierta, 
 
 #### Criterios de aceptación
 
-- [ ] Compartir desde Android abre la revisión de archivos.
-- [ ] Arrastrar y usar Enviar a producen el mismo flujo.
-- [ ] No se inicia una segunda instancia operativa.
-- [ ] No se envían archivos sin acción del usuario.
-- [ ] La integración se instala y retira por usuario.
-- [ ] Las entradas inválidas no bloquean las válidas.
+- [x] Compartir desde Android abre la revisión de archivos.
+- [x] Arrastrar y usar Enviar a producen el mismo flujo.
+- [x] No se inicia una segunda instancia operativa.
+- [x] No se envían archivos sin acción del usuario.
+- [x] La integración se instala y retira por usuario.
+- [x] Las entradas inválidas no bloquean las válidas.
 
 ### Fase 7 — Validación integral, rendimiento y preparación de entrega
 
@@ -772,10 +772,10 @@ La reversión de una fase debe poder desactivar sus capacidades nuevas. **No se 
 - [x] Gestión de espacio y limpieza verificadas.
 - [ ] Transferencias grandes verificadas en ambos sentidos.
 - [ ] Recuperación después de reiniciar ambos equipos.
-- [ ] Cola y consentimiento por archivo.
+- [x] Cola y consentimiento por archivo.
 - [ ] Compartir Android en arranque frío y caliente.
 - [ ] Arrastrar y Enviar a Windows.
-- [ ] Instalación y desregistro por usuario.
+- [x] Instalación y desregistro por usuario.
 - [ ] CI verde sobre el commit candidato.
 - [ ] Pruebas físicas ligadas a los artefactos finales.
 - [ ] Investigación, MCP y Skill actualizados con evidencia auténtica.
@@ -884,6 +884,17 @@ El 15/12/2026 el titular autorizó expresamente subir `codex/localdrop-v2-*` a `
 - F4 integrada en `codex/localdrop-v2-f4-persistence` sobre `d2a54bf`: restaurada la variante v2 de `history_store.dart`, `DatabaseWorker` con cola serializada y reintento asíncrono BUSY/LOCKED acotado a 5 s, reconciliación al arranque en `AppRuntime.open` sustituyendo la limpieza general, presupuesto de espacio en `V2Host`/`V2Client` (`2×` + 512 MiB y manejo `ENOSPC`), emisión/hash/sellado/invalidación de credenciales de 256 bits (`SecureRecoveryBridge.kt` Keystore AES-256-GCM con `allowBackup=false`, `ProtectRecovery` DPAPI con binding) y vista de espacio/descarte/guarda de reanudación en `TransfersPage`.
 - Verificación observada en [checkpoint F4](../evidencias/v2/f4/checkpoint.md): `flutter analyze --no-pub` sin incidencias, **71/71** pruebas completas, `storage_crypto_test.exe` PASS (DPAPI roundtrip/binding/tamper), builds Windows debug (30,8 s) y APK debug (45,1 s). La ejecución física de `SecureRecoveryBridge.kt` en teléfono Android real queda pendiente para F7. `recovery` y `chunks2` continúan sin anunciarse hasta completar F5.
 - Siguiente: **F5** — preparación streaming hasta 10 GiB, manifiesto canónico paginado, motor secuencial por bloques de 2 MiB y recuperación completa.
+
+### F5 — bloques de 2 MiB y recuperación (15/12/2026)
+
+- Implementada en `codex/localdrop-v2-f5-chunks` (commit `0a7cf26`, PR borrador #16; CI verde [run 49657820638](https://github.com/lushiban/Proyecto_final_PAA/actions/runs/49657820638)): `transfer_manifest.dart`, `chunk_store.dart`, `recovery_service.dart`, `chunk_transfer_engine.dart`, rutas `/manifest`, `/chunks/{i}`, `/pause`, `/resume`, `/finalize` en `V2Host`/`V2Client` y reconciliación al arranque en `AppRuntime.open`.
+- Verificación local observada: **79/79** pruebas completas, `flutter analyze --no-pub` limpio, oráculo Python SHA-256 coincidente y builds Windows/Android debug correctos. La prueba física de 10 GiB y reinicio de dos equipos físicos sigue pendiente de hardware.
+
+### F6 — cola de 100, Compartir Android e integración Windows (15/12/2026)
+
+- Implementada en `codex/localdrop-v2-f6-os-integration` sobre `0a7cf26`: `incoming_selection.dart`, `selection_inbox.dart`, `transfer_queue.dart`, `os_integration_bridge.dart`, `ShareIntentBridge.kt`, `windows_shell_integration.cpp/.h`, `windows_shell_validation.h`, scripts `tools/windows/register_sendto.ps1` / `unregister_sendto.ps1` y capacidad `queue100` en `V2Host`. Además se corrigió `DatabaseWorker._send` (`Zone.root`) y `TransferController.close()`.
+- Verificación observada en [checkpoint F6](../evidencias/v2/f6/checkpoint.md): `flutter analyze --no-pub` sin incidencias, **83/83** pruebas completas (`f6_queue_os_integration_test.dart` incluido), `windows_shell_validation_test.exe` PASS, scripts SendTo comprobados en directorio temporal aislado y builds Windows debug (14,1 s) / APK debug (56,1 s) correctos. La prueba interactiva física con galería/gestor Android y segunda instancia desktop real permanece pendiente para validación física.
+- Siguiente: **F7** — pruebas integrales, benchmarks loopback, actualización documental/MCP/Skill, artefactos candidatos y matriz final de cumplimiento.
 
 ### F5 — bloques de 2 MiB, manifiesto y recuperación (15/12/2026)
 

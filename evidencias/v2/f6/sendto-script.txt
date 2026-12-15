@@ -1,0 +1,5 @@
+﻿register=Acceso directo registrado en C:\Users\eduta\AppData\Local\Temp\localdrop_sendto_evid\SendTo\LocalDrop.lnk
+shortcut_created=True
+unregister=Acceso directo eliminado: C:\Users\eduta\AppData\Local\Temp\localdrop_sendto_evid\SendTo\LocalDrop.lnk
+shortcut_removed=True
+exe_intact=True

@@ -58,21 +58,23 @@ class DatabaseWorker {
     String? migrateId,
   }) {
     final completer = Completer<List<List<Map<String, Object?>>>>();
-    _tail = _tail.catchError((Object _) {}).then((_) async {
-      try {
-        if (_closed) throw const DatabaseFailure(null);
-        final result = await _retryBusy(
-          () => _sendOnce(
-            statements,
-            transaction: transaction,
-            migrateId: migrateId,
-          ),
-        );
-        completer.complete(result);
-      } catch (error, stackTrace) {
-        completer.completeError(error, stackTrace);
-      }
-    });
+    _tail = Zone.root.run(
+      () => _tail.catchError((Object _) {}).then((_) async {
+        try {
+          if (_closed) throw const DatabaseFailure(null);
+          final result = await _retryBusy(
+            () => _sendOnce(
+              statements,
+              transaction: transaction,
+              migrateId: migrateId,
+            ),
+          );
+          completer.complete(result);
+        } catch (error, stackTrace) {
+          completer.completeError(error, stackTrace);
+        }
+      }),
+    );
     return completer.future;
   }
 

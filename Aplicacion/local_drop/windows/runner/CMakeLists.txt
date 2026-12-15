@@ -13,6 +13,7 @@ add_executable(${BINARY_NAME} WIN32
   "win32_window.cpp"
   "windows_pairing.cpp"
   "windows_discovery.cpp"
+  "windows_shell_integration.cpp"
   "windows_storage.cpp"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
   "Runner.rc"
@@ -38,7 +39,7 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
 target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
 target_link_libraries(${BINARY_NAME} PRIVATE "dnsapi.lib" "iphlpapi.lib" "ws2_32.lib")
-target_link_libraries(${BINARY_NAME} PRIVATE "crypt32.lib" "ncrypt.lib" "ole32.lib" "advapi32.lib")
+target_link_libraries(${BINARY_NAME} PRIVATE "crypt32.lib" "ncrypt.lib" "ole32.lib" "advapi32.lib" "shell32.lib")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
 # Run the Flutter tool portions of the build. This must not be removed.
@@ -46,3 +47,6 @@ add_dependencies(${BINARY_NAME} flutter_assemble)
 
 add_executable(storage_crypto_test EXCLUDE_FROM_ALL "storage_crypto_test.cpp")
 target_link_libraries(storage_crypto_test PRIVATE "crypt32.lib")
+
+add_executable(windows_shell_validation_test EXCLUDE_FROM_ALL "windows_shell_validation_test.cpp")
+target_compile_features(windows_shell_validation_test PRIVATE cxx_std_17)

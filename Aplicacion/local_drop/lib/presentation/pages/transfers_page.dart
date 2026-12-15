@@ -41,8 +41,118 @@ class TransfersPage extends StatelessWidget {
                       : 'Elegir un archivo (hasta 10 GiB)',
                 ),
               ),
+              OutlinedButton.icon(
+                onPressed: c.occupied
+                    ? null
+                    : () => userAction(context, c.pickMultipleToQueue),
+                icon: const Icon(Icons.playlist_add_rounded),
+                label: const Text('Añadir varios a la cola (máx. 100)'),
+              ),
+              if (c.connection.isWindows)
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Integrar en Enviar a de Windows'),
+                  subtitle: const Text(
+                    'Permite enviar archivos desde el Explorador sin ejecutar comandos ni borrar datos al retirar.',
+                  ),
+                  value: c.sendToRegistered,
+                  onChanged: (value) =>
+                      userAction(context, () => c.toggleSendTo(value)),
+                ),
             ],
           ),
+          if (c.interruptedShareImport)
+            SectionCard(
+              children: [
+                const Text(
+                  'Una importación anterior se interrumpió antes de completarse. Vuelve a compartir el elemento si falta en la cola.',
+                ),
+                TextButton(
+                  onPressed: c.dismissInterruptedImportNotice,
+                  child: const Text('Entendido'),
+                ),
+              ],
+            ),
+          if (c.queueItems.isNotEmpty)
+            SectionCard(
+              children: [
+                Text(
+                  'Cola de envíos (${c.queueItems.length}/100)',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const Text(
+                  'Ningún archivo se envía automáticamente. Se prepara y ofrece uno a la vez.',
+                ),
+                if (c.queueNeedsConfirmation) ...[
+                  const Text(
+                    'La aplicación se reinició con elementos pendientes. Confirma si deseas continuar con esta cola.',
+                  ),
+                  FilledButton(
+                    onPressed: () =>
+                        userAction(context, c.confirmQueueContinuation),
+                    child: const Text('Confirmar continuación de cola'),
+                  ),
+                ] else if (!c.hasPrepared && !c.occupied)
+                  FilledButton.icon(
+                    onPressed: () =>
+                        userAction(context, c.prepareNextFromQueue),
+                    icon: const Icon(Icons.playlist_play_rounded),
+                    label: const Text('Preparar siguiente para revisar'),
+                  ),
+                for (var i = 0; i < c.queueItems.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          '${i + 1}. ${c.queueItems[i].displayName}'
+                          '${c.queueItems[i].size != null ? ' · ${fileSize(c.queueItems[i].size!)}' : ''}',
+                        ),
+                        if (c.queueItems[i].error != null)
+                          Text(
+                            c.queueItems[i].error!,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                        Wrap(
+                          spacing: 4,
+                          runSpacing: 4,
+                          children: [
+                            if (i > 0)
+                              IconButton(
+                                tooltip: 'Subir en la cola',
+                                onPressed: () => userAction(
+                                  context,
+                                  () => c.moveQueueItem(i, i - 1),
+                                ),
+                                icon: const Icon(Icons.arrow_upward),
+                              ),
+                            if (i + 1 < c.queueItems.length)
+                              IconButton(
+                                tooltip: 'Bajar en la cola',
+                                onPressed: () => userAction(
+                                  context,
+                                  () => c.moveQueueItem(i, i + 1),
+                                ),
+                                icon: const Icon(Icons.arrow_downward),
+                              ),
+                            IconButton(
+                              tooltip: 'Quitar de la cola',
+                              onPressed: () => userAction(
+                                context,
+                                () => c.removeQueueItem(c.queueItems[i].id),
+                              ),
+                              icon: const Icon(Icons.delete_outline),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
           if (c.preparedMetadata case final preparedMeta?)
             SectionCard(
               children: [
@@ -295,6 +405,7 @@ class TransfersPage extends StatelessWidget {
             ),
           if (!c.occupied &&
               !c.hasPrepared &&
+              c.queueItems.isEmpty &&
               metadata == null &&
               incoming == null)
             const EmptyState(

@@ -441,6 +441,7 @@ class V2Host {
               'receipts',
               if (chunkStore != null) 'chunks2',
               if (chunkStore != null && recovery != null) 'recovery',
+              if (operationStore != null) 'queue100',
             ],
             'idleSeconds': 1800,
             'absoluteSeconds': 28800,

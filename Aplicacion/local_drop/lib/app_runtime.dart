@@ -13,9 +13,12 @@ import 'infrastructure/lite_client.dart';
 import 'infrastructure/lite_host.dart';
 import 'infrastructure/managed_storage.dart';
 import 'infrastructure/operation_store.dart';
+import 'infrastructure/os_integration_bridge.dart';
 import 'infrastructure/recovery_service.dart';
 import 'infrastructure/secure_recovery_store.dart';
+import 'infrastructure/selection_inbox.dart';
 import 'infrastructure/storage_budget.dart';
+import 'infrastructure/transfer_queue.dart';
 import 'infrastructure/v2_client.dart';
 import 'presentation/controllers/connection_controller.dart';
 import 'presentation/controllers/history_controller.dart';
@@ -55,6 +58,9 @@ class AppRuntime {
     DiscoveryService? discovery,
     Future<int> Function()? freeBytes,
     MethodChannel? storageChannel,
+    MethodChannel? shareChannel,
+    EventChannel? shareEvents,
+    MethodChannel? shellChannel,
   }) async {
     final now = clock ?? DateTime.now;
     final directory =
@@ -86,7 +92,19 @@ class AppRuntime {
     );
     await recovery.reconcileAtStartup(now().toUtc());
     final files = LocalFileStore(directory, operations: operations);
-    final history = HistoryController(store);
+    final windowsMode = isWindows ?? Platform.isWindows;
+    final androidMode = !windowsMode && Platform.isAndroid;
+    final inbox = SelectionInbox();
+    final queue = TransferQueue(operations);
+    final osBridge = OsIntegrationBridge(
+      isWindows: windowsMode,
+      isAndroid: androidMode,
+      inbox: inbox,
+      shareChannel: shareChannel,
+      shareEvents: shareEvents,
+      shellChannel: shellChannel,
+    );
+    final history = HistoryController(store, osBridge: osBridge);
     final connection = ConnectionController(
       files: files,
       history: store,
@@ -153,11 +171,23 @@ class AppRuntime {
       operations: operations,
       secrets: secrets,
       chunkStore: chunkStore,
+      inbox: inbox,
+      queue: queue,
+      osBridge: osBridge,
     );
     try {
       await connection.initialize();
       await history.reload();
       await transfers.refreshManagedOperations();
+      await transfers.refreshQueue();
+      await osBridge.start(
+        onSelection: (selection) => unawaited(
+          transfers.importSelection(selection).catchError((Object _) {}),
+        ),
+        onInterruptedImport: () {
+          transfers.interruptedShareImport = true;
+        },
+      );
       return AppRuntime._(
         connection,
         transfers,
@@ -181,6 +211,7 @@ class AppRuntime {
 
   Future<void> close() async {
     final runningHost = connection.host;
+    await transfers.close();
     transfers.dispose();
     connection.dispose();
     history.dispose();

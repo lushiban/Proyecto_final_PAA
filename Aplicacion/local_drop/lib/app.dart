@@ -149,6 +149,21 @@ class _ShellState extends State<_Shell> {
                     ),
                   ],
                 ),
+              if (!incoming &&
+                  widget.runtime.transfers.queueItems.isNotEmpty &&
+                  index != 1)
+                MaterialBanner(
+                  forceActionsBelow: true,
+                  content: Text(
+                    'Tienes ${widget.runtime.transfers.queueItems.length} elemento(s) en la cola para revisar antes de enviar.',
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => select(1),
+                      child: const Text('Revisar cola'),
+                    ),
+                  ],
+                ),
               Expanded(
                 child: Row(
                   children: [
