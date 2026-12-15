@@ -4,7 +4,9 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
 
+import '../domain/app_failure.dart';
 import '../domain/pairing_code.dart';
 import '../domain/transfer.dart';
 import '../protocol/v2/protocol_error.dart';
@@ -12,7 +14,10 @@ import 'event_client.dart';
 import 'file_store.dart';
 import 'history_store.dart';
 import 'lite_client.dart';
+import 'operation_store.dart';
+import 'secure_recovery_store.dart';
 import 'session_service.dart';
+import 'storage_budget.dart';
 
 class V2Client extends LiteClient {
   V2Client({
@@ -24,12 +29,23 @@ class V2Client extends LiteClient {
     required super.history,
     required this.deviceName,
     DateTime Function()? clock,
+    this.operations,
+    this.budget,
+    this.secrets,
+    String? peerFingerprint,
   }) : now = clock ?? DateTime.now,
+       peerFingerprint =
+           peerFingerprint ??
+           sha256.convert(publicCertificateDer(trustedCertificate)).toString(),
        super(pinnedCertificateDer: publicCertificateDer(trustedCertificate)) {
     transport.maxConnectionsPerHost = 2;
   }
   final String deviceName;
   final DateTime Function() now;
+  final OperationStore? operations;
+  final StorageBudget? budget;
+  final SecureRecoveryStore? secrets;
+  final String peerFingerprint;
   String? _sessionToken;
   String? sessionId;
   final _changes = StreamController<void>.broadcast();
@@ -254,6 +270,43 @@ class V2Client extends LiteClient {
         _notify();
       });
 
+  Future<void> _saveCredentialIfPresent(
+    String id,
+    Map<String, dynamic> json,
+  ) async {
+    final raw = json['recoveryCredential'];
+    if (secrets == null || raw is! String || raw.isEmpty) return;
+    final bytes = Uint8List.fromList(base64Url.decode(raw));
+    try {
+      if (bytes.length == 32) {
+        await secrets!.save(id, bytes);
+      }
+    } finally {
+      bytes.fillRange(0, bytes.length, 0);
+    }
+  }
+
+  Future<void> _ensureOperation(
+    RemoteOffer offer,
+    String role,
+    DateTime started,
+  ) async {
+    if (operations == null) return;
+    if (await operations!.get(offer.id) == null) {
+      await operations!.create(
+        id: offer.id,
+        direction: offer.direction.name,
+        role: role,
+        name: offer.metadata.name,
+        size: offer.metadata.size,
+        sha256: offer.metadata.sha256,
+        now: started,
+        state: 'pending',
+      );
+    }
+    await operations!.update(offer.id, {'peer_fingerprint': peerFingerprint});
+  }
+
   @override
   Future<void> send(
     PreparedFile prepared,
@@ -271,12 +324,23 @@ class V2Client extends LiteClient {
       });
       offer = _offer(json);
       activeId = offer.id;
+      await _ensureOperation(offer, 'sender', started);
+      await budget?.reserve(offer.id, prepared.metadata.size, receiver: false);
       final deadline = now().add(const Duration(seconds: 65));
       while (true) {
         if (_cancelled) throw const ProtocolError(409, 'cancelled');
         if (!now().isBefore(deadline)) throw TimeoutException('Consent');
-        final state = _offer(await result(offer.id)).state;
-        if (state == TransferState.accepted) break;
+        final remoteJson = await result(offer.id);
+        final state = _offer(remoteJson).state;
+        if (state == TransferState.accepted) {
+          await _saveCredentialIfPresent(offer.id, remoteJson);
+          await operations?.update(offer.id, {
+            'state': 'accepted',
+            'consent': 1,
+            'updated_at': now().toUtc().millisecondsSinceEpoch,
+          });
+          break;
+        }
         if (state != TransferState.pending) {
           throw const ProtocolError(409, 'invalid_state');
         }
@@ -318,6 +382,8 @@ class V2Client extends LiteClient {
         throw const ProtocolError(503, 'unconfirmed');
       }
       await _record(offer, started, 'completed', sent);
+      await secrets?.delete(offer.id);
+      await operations?.setState(offer.id, 'completed', now: now().toUtc());
     } catch (error) {
       if (offer != null) {
         var status = _cancelled ? 'cancelled' : 'unconfirmed';
@@ -329,6 +395,16 @@ class V2Client extends LiteClient {
           }
         } catch (_) {}
         await _record(offer, started, status, sent);
+        if (status == 'completed' || status == 'cancelled') {
+          await secrets?.delete(offer.id);
+          await operations?.setState(offer.id, status, now: now().toUtc());
+        } else {
+          await operations?.setState(
+            offer.id,
+            'interrupted',
+            now: now().toUtc(),
+          );
+        }
         if (status == 'completed') return;
       }
       rethrow;
@@ -337,11 +413,22 @@ class V2Client extends LiteClient {
     }
   }
 
+  Future<Map<String, dynamic>> _sendDecision(String id, bool accept) => _json(
+    'POST',
+    '/transfers/$id/decision',
+    {'accept': accept},
+    'decision_${id}_${accept ? "yes" : "no"}',
+  );
+
   @override
   Future<void> decideDownload(String id, bool accept) async {
-    await _json('POST', '/transfers/$id/decision', {
-      'accept': accept,
-    }, 'decision_${id}_${accept ? "yes" : "no"}');
+    await _sendDecision(id, accept);
+    if (!accept) {
+      await secrets?.delete(id);
+      if (operations != null && await operations!.get(id) != null) {
+        await operations!.setState(id, 'rejected', now: now().toUtc());
+      }
+    }
   }
 
   @override
@@ -359,7 +446,15 @@ class V2Client extends LiteClient {
     var received = 0;
     File? saved;
     try {
-      await decideDownload(offer.id, true);
+      await _ensureOperation(offer, 'receiver', started);
+      await budget?.reserve(offer.id, offer.metadata.size, receiver: true);
+      final decisionJson = await _sendDecision(offer.id, true);
+      await _saveCredentialIfPresent(offer.id, decisionJson);
+      await operations?.update(offer.id, {
+        'state': 'transferring',
+        'consent': 1,
+        'updated_at': now().toUtc().millisecondsSinceEpoch,
+      });
       final req = await openRequest(
         'GET',
         '/localdrop/v2/transfers/${offer.id}/content',
@@ -380,6 +475,11 @@ class V2Client extends LiteClient {
         offer.metadata,
         canPublish: () => !_cancelled && !_closed,
       );
+      await operations?.setState(
+        offer.id,
+        'confirmationPending',
+        now: now().toUtc(),
+      );
       await _record(
         offer,
         started,
@@ -395,6 +495,15 @@ class V2Client extends LiteClient {
       }
       return saved;
     } catch (error) {
+      if (_cancelled) {
+        await secrets?.delete(offer.id);
+        await operations?.setState(offer.id, 'cancelled', now: now().toUtc());
+      } else if (error is AppFailure && error.code == 'insufficient_storage') {
+        await secrets?.delete(offer.id);
+        await operations?.setState(offer.id, 'failed', now: now().toUtc());
+      } else if (saved == null) {
+        await operations?.setState(offer.id, 'interrupted', now: now().toUtc());
+      }
       await _record(
         offer,
         started,
@@ -423,6 +532,8 @@ class V2Client extends LiteClient {
       offer.metadata.size,
       path: pending.$2.path,
     );
+    await secrets?.delete(id);
+    await operations?.setState(id, 'completed', now: now().toUtc());
     _pendingReceipts.remove(id);
     _notify();
   }
@@ -430,6 +541,10 @@ class V2Client extends LiteClient {
   @override
   Future<void> cancel(String id) async {
     _cancelled = true;
+    await secrets?.delete(id);
+    if (operations != null && await operations!.get(id) != null) {
+      await operations!.setState(id, 'cancelled', now: now().toUtc());
+    }
     try {
       await _json('POST', '/transfers/$id/cancel', {}, 'cancel_$id');
     } catch (_) {}

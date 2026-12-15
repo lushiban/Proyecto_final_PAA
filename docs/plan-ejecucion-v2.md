@@ -2,7 +2,9 @@
 
 Fecha de documentación: 14 de diciembre de 2026.
 
-**Estado: implementación F0–F7 autorizada expresamente el 14/12/2026. F0–F2 implementadas y verificadas localmente; validaciones físicas y recuperación posterior pendientes. Ejecución en curso.**
+**Estado al 15/12/2026: F0–F2 implementadas con los pendientes indicados; CI F2 verde en 811fb08. F3 implementada localmente, con corrección CI sin commit y pruebas físicas pendientes. F4 parcial, sin integrar ni cerrar. F5–F7 pendientes. El plan completo no está terminado.**
+
+Informe solicitado de trabajo y continuidad: [estado-implementacion-v2.md](estado-implementacion-v2.md). Incluye el estado transitorio exacto de `history_store.dart`/`history_store.dart.f4`, los cambios locales sin commit, evidencia y siguiente paso. Este plan continúa siendo la fuente principal de seguimiento.
 
 La petición inicial fue documental y se conserva en docs/history/mvp-2026-12-14/plan-ejecucion-v2-propuesto.md. Una petición posterior del titular autorizó expresamente implementar F0–F7, actualizar especificaciones e instrucciones, probar y continuar autónomamente. Merge y publicación conservan aprobación humana.
 
@@ -47,7 +49,7 @@ Se conservan las tecnologías actuales porque permiten implementar los cinco obj
 
 Esta evolución tampoco necesita mTLS, un servidor Android, Linux/macOS, transferencia de carpetas, ejecución permanente en segundo plano ni sincronización del portapapeles. Esas ampliaciones tendrían planes propios.
 
-El alcance actual de `AGENTS.md` excluye descubrimiento UDP y recuperación. **Al autorizar posteriormente la implementación deberá registrarse el alcance nuevo**, preservando la especificación y las evidencias históricas del MVP.
+El alcance histórico de `AGENTS.md` excluía descubrimiento UDP y recuperación. F0 registró el alcance nuevo autorizado y preservó la especificación e instrucciones históricas del MVP.
 
 ## 2. Reglas comunes para todas las fases
 
@@ -344,30 +346,30 @@ Introducir un repositorio persistente de operaciones y almacenamiento temporal a
 
 #### Etapa 4.1 — Base de datos
 
-- [ ] **T4.1.1** Añadir tablas de operaciones activas, bloques y cola.
-- [ ] **T4.1.2** Mantener intactos los registros históricos existentes.
-- [ ] **T4.1.3** Añadir identificadores únicos para evitar recibos e historiales duplicados.
-- [ ] **T4.1.4** Serializar escrituras mediante un propietario de SQLite en un isolate.
-- [ ] **T4.1.5** Ejecutar migraciones en transacciones.
-- [ ] **T4.1.6** Convertir estados activos en “interrumpido” al recuperar un proceso terminado.
+- [x] **T4.1.1** Añadir tablas de operaciones activas, bloques y cola.
+- [x] **T4.1.2** Mantener intactos los registros históricos existentes.
+- [x] **T4.1.3** Añadir identificadores únicos para evitar recibos e historiales duplicados.
+- [x] **T4.1.4** Serializar escrituras mediante un propietario de SQLite en un isolate.
+- [x] **T4.1.5** Ejecutar migraciones en transacciones.
+- [x] **T4.1.6** Convertir estados activos en “interrumpido” al recuperar un proceso terminado.
 
 #### Etapa 4.2 — Archivos temporales
 
-- [ ] **T4.2.1** Separar instantáneas de origen, recepción parcial y archivos publicados.
-- [ ] **T4.2.2** Sustituir la limpieza general al inicio por una limpieza basada en registros.
-- [ ] **T4.2.3** Conservar operaciones recuperables durante siete días.
-- [ ] **T4.2.4** Mostrar espacio ocupado y permitir descartar operaciones.
-- [ ] **T4.2.5** Reservar espacio lógico antes de aceptar una operación.
-- [ ] **T4.2.6** Mantener un margen mínimo de 512 MiB, sin asumir que la comprobación evita un fallo posterior de disco lleno.
+- [x] **T4.2.1** Separar instantáneas de origen, recepción parcial y archivos publicados.
+- [x] **T4.2.2** Sustituir la limpieza general al inicio por una limpieza basada en registros.
+- [x] **T4.2.3** Conservar operaciones recuperables durante siete días.
+- [x] **T4.2.4** Mostrar espacio ocupado y permitir descartar operaciones.
+- [x] **T4.2.5** Reservar espacio lógico antes de aceptar una operación.
+- [x] **T4.2.6** Mantener un margen mínimo de 512 MiB, sin asumir que la comprobación evita un fallo posterior de disco lleno.
 
 #### Etapa 4.3 — Credenciales de recuperación
 
-- [ ] **T4.3.1** Emitir una credencial aleatoria de 256 bits por transferencia aceptada.
-- [ ] **T4.3.2** Guardar su hash en el anfitrión.
-- [ ] **T4.3.3** Proteger la copia Android con una clave AES-GCM de Android Keystore.
-- [ ] **T4.3.4** Usar DPAPI cuando Windows deba almacenar secretos recuperables.
-- [ ] **T4.3.5** Invalidar la credencial al cancelar, finalizar o expirar la operación.
-- [ ] **T4.3.6** Tras perder la sesión, exigir nuevo emparejamiento y confirmación de reanudación.
+- [x] **T4.3.1** Emitir una credencial aleatoria de 256 bits por transferencia aceptada.
+- [x] **T4.3.2** Guardar su hash en el anfitrión.
+- [x] **T4.3.3** Proteger la copia Android con una clave AES-GCM de Android Keystore.
+- [x] **T4.3.4** Usar DPAPI cuando Windows deba almacenar secretos recuperables.
+- [x] **T4.3.5** Invalidar la credencial al cancelar, finalizar o expirar la operación.
+- [x] **T4.3.6** Tras perder la sesión, exigir nuevo emparejamiento y confirmación de reanudación.
 
 Android Keystore almacena las claves criptográficas. La credencial se guarda cifrada en almacenamiento privado. [Documentación de Keystore](https://developer.android.com/privacy-and-security/keystore)
 
@@ -389,11 +391,11 @@ Migración desde la base actual, cierre durante una transacción, archivos huér
 
 #### Criterios de aceptación
 
-- [ ] Historial y ajustes anteriores conservados.
-- [ ] Reiniciar no elimina parciales válidos.
-- [ ] Las credenciales no aparecen en texto claro.
-- [ ] Una operación ajena no puede recuperarse con su identificador solamente.
-- [ ] La falta de espacio produce un estado controlado.
+- [x] Historial y ajustes anteriores conservados.
+- [x] Reiniciar no elimina parciales válidos.
+- [x] Las credenciales no aparecen en texto claro.
+- [x] Una operación ajena no puede recuperarse con su identificador solamente.
+- [x] La falta de espacio produce un estado controlado.
 
 ### Fase 5 — Archivos grandes, bloques y recuperación
 
@@ -765,9 +767,9 @@ La reversión de una fase debe poder desactivar sus capacidades nuevas. **No se 
 - [x] Interfaz nueva accesible y adaptable.
 - [x] Sesiones y eventos seguros operativos.
 - [ ] Descubrimiento y permisos validados.
-- [ ] Migración sin pérdida de historial.
-- [ ] Credenciales de recuperación protegidas.
-- [ ] Gestión de espacio y limpieza verificadas.
+- [x] Migración sin pérdida de historial.
+- [x] Credenciales de recuperación protegidas.
+- [x] Gestión de espacio y limpieza verificadas.
 - [ ] Transferencias grandes verificadas en ambos sentidos.
 - [ ] Recuperación después de reiniciar ambos equipos.
 - [ ] Cola y consentimiento por archivo.
@@ -865,3 +867,20 @@ El 15/12/2026 el titular autorizó expresamente subir `codex/localdrop-v2-*` a `
 - Guía de red/firewall y decisiones D3-01–03 registradas; sin cambios de firewall ni instalaciones. Capacidades de bloques/recuperación no anunciadas todavía.
 - F2: commits bf08b2f/38ae21e y corrección CI 811fb08, PR borrador #13. El run inicial falló dos goldens por renderizador; CI corregido para compararlos en Windows y mantiene pruebas funcionales en Ubuntu. Verificar run 49581472876 antes de afirmar éxito.
 - Continuación autorizada: F4, persistencia. La falta de hardware de descubrimiento no impide implementar ni verificar la base persistente, independiente de multicast.
+
+### Corte de continuidad solicitado por el titular — 15/12/2026
+
+- Informe completo de lo realizado, lo pendiente por tarea/fase y cómo retomar: [estado-implementacion-v2.md](estado-implementacion-v2.md).
+- F2: ambos checks PASS observados en `811fb08`, run 49581472876. F3: commit `7a12b11`, PR borrador #14; Ubuntu falló una prueba de contención SQLite (58/59) en run 49582357529. Corrección local posterior: 12/12 pruebas focales; todavía sin commit/push ni CI propio.
+- F4: rama local `codex/localdrop-v2-f4-persistence`, HEAD `7a12b11`. Código parcial de migración/propietario SQLite, operaciones, almacenamiento administrado, presupuesto y adaptadores Keystore/DPAPI. Pruebas parciales 6/6 y 7/7, build Windows correcto; falta integración, prueba nativa DPAPI, build/prueba Android, regresión y cierre. Las casillas F4 permanecen pendientes.
+- Estado transitorio que debe preservarse: `history_store.dart` contiene corrección F3; `history_store.dart.f4` conserva la implementación F4 usada en las pruebas de migración. El worker aún no incorpora reintento asíncrono. Consultar el informe antes de continuar.
+- F5–F7 no implementadas/ejecutadas como fases. No hay transferencia 10 GiB, recuperación por bloques, cola/integración del SO ni entrega final v2 demostradas.
+- Bloqueo de infraestructura: el último comando de commit/push no se ejecutó porque la revisión automática no pudo completarse por límite de uso; no fue una denegación por riesgo. La autorización remota del titular sigue vigente. No se eludió el control.
+- No se ha hecho merge ni publicación. Las validaciones físicas y la aprobación humana final siguen pendientes.
+
+### F4 — persistencia, presupuesto y credenciales (15/12/2026)
+
+- F3 CI verde observado tras aislar y subir la corrección `d2a54bf`: ambos jobs PASS en [run 49651592627](https://github.com/lushiban/Proyecto_final_PAA/actions/runs/49651592627).
+- F4 integrada en `codex/localdrop-v2-f4-persistence` sobre `d2a54bf`: restaurada la variante v2 de `history_store.dart`, `DatabaseWorker` con cola serializada y reintento asíncrono BUSY/LOCKED acotado a 5 s, reconciliación al arranque en `AppRuntime.open` sustituyendo la limpieza general, presupuesto de espacio en `V2Host`/`V2Client` (`2×` + 512 MiB y manejo `ENOSPC`), emisión/hash/sellado/invalidación de credenciales de 256 bits (`SecureRecoveryBridge.kt` Keystore AES-256-GCM con `allowBackup=false`, `ProtectRecovery` DPAPI con binding) y vista de espacio/descarte/guarda de reanudación en `TransfersPage`.
+- Verificación observada en [checkpoint F4](../evidencias/v2/f4/checkpoint.md): `flutter analyze --no-pub` sin incidencias, **71/71** pruebas completas, `storage_crypto_test.exe` PASS (DPAPI roundtrip/binding/tamper), builds Windows debug (30,8 s) y APK debug (45,1 s). La ejecución física de `SecureRecoveryBridge.kt` en teléfono Android real queda pendiente para F7. `recovery` y `chunks2` continúan sin anunciarse hasta completar F5.
+- Siguiente: **F5** — preparación streaming hasta 10 GiB, manifiesto canónico paginado, motor secuencial por bloques de 2 MiB y recuperación completa.

@@ -13,6 +13,7 @@ add_executable(${BINARY_NAME} WIN32
   "win32_window.cpp"
   "windows_pairing.cpp"
   "windows_discovery.cpp"
+  "windows_storage.cpp"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
   "Runner.rc"
   "runner.exe.manifest"
@@ -42,3 +43,6 @@ target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
 # Run the Flutter tool portions of the build. This must not be removed.
 add_dependencies(${BINARY_NAME} flutter_assemble)
+
+add_executable(storage_crypto_test EXCLUDE_FROM_ALL "storage_crypto_test.cpp")
+target_link_libraries(storage_crypto_test PRIVATE "crypt32.lib")

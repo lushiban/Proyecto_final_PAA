@@ -1,0 +1,68 @@
+00:00 +0: loading C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/operation_store_test.dart
+test/operation_store_test.dart:5:8: Error: Error when reading 'lib/infrastructure/operation_store.dart': El sistema no puede encontrar el archivo especificado
+import 'package:local_drop/infrastructure/operation_store.dart';
+       ^
+test/operation_store_test.dart:6:8: Error: Error when reading 'lib/infrastructure/database_worker.dart': El sistema no puede encontrar el archivo especificado
+import 'package:local_drop/infrastructure/database_worker.dart';
+       ^
+test/operation_store_test.dart:11:8: Error: 'OperationStore' isn't a type.
+  late OperationStore operations;
+       ^^^^^^^^^^^^^^
+test/operation_store_test.dart:15:16: Error: Method not found: 'OperationStore'.
+    operations=OperationStore(history.path);
+               ^^^^^^^^^^^^^^
+test/operation_store_test.dart:17:28: Error: Undefined name 'DatabaseWorker'.
+  tearDown(() async {await DatabaseWorker.closePath(history.path);await root.delete(recursive:true);});
+                           ^^^^^^^^^^^^^^
+test/operation_store_test.dart:29:22: Error: Undefined name 'DatabaseWorker'.
+    final rows=await DatabaseWorker.forPath(history.path).query('PRAGMA user_version');
+                     ^^^^^^^^^^^^^^
+test/operation_store_test.dart:37:11: Error: Undefined name 'DatabaseWorker'.
+    await DatabaseWorker.closePath(history.path);
+          ^^^^^^^^^^^^^^
+test/operation_store_test.dart:45:18: Error: Undefined name 'DatabaseWorker'.
+    final worker=DatabaseWorker.forPath(history.path);
+                 ^^^^^^^^^^^^^^
+test/operation_store_test.dart:47:7: Error: Method not found: 'DbStatement'.
+      DbStatement("UPDATE settings SET display_name='lost'"),
+      ^^^^^^^^^^^
+test/operation_store_test.dart:48:7: Error: Method not found: 'DbStatement'.
+      DbStatement('INSERT INTO missing_table VALUES(1)'),
+      ^^^^^^^^^^^
+00:00 +0 -1: loading C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/operation_store_test.dart [E]
+  Failed to load "C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/operation_store_test.dart":
+  Compilation failed for testPath=C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/operation_store_test.dart: test/operation_store_test.dart:5:8: Error: Error when reading 'lib/infrastructure/operation_store.dart': El sistema no puede encontrar el archivo especificado
+  import 'package:local_drop/infrastructure/operation_store.dart';
+         ^
+  test/operation_store_test.dart:6:8: Error: Error when reading 'lib/infrastructure/database_worker.dart': El sistema no puede encontrar el archivo especificado
+  import 'package:local_drop/infrastructure/database_worker.dart';
+         ^
+  test/operation_store_test.dart:11:8: Error: 'OperationStore' isn't a type.
+    late OperationStore operations;
+         ^^^^^^^^^^^^^^
+  test/operation_store_test.dart:15:16: Error: Method not found: 'OperationStore'.
+      operations=OperationStore(history.path);
+                 ^^^^^^^^^^^^^^
+  test/operation_store_test.dart:17:28: Error: Undefined name 'DatabaseWorker'.
+    tearDown(() async {await DatabaseWorker.closePath(history.path);await root.delete(recursive:true);});
+                             ^^^^^^^^^^^^^^
+  test/operation_store_test.dart:29:22: Error: Undefined name 'DatabaseWorker'.
+      final rows=await DatabaseWorker.forPath(history.path).query('PRAGMA user_version');
+                       ^^^^^^^^^^^^^^
+  test/operation_store_test.dart:37:11: Error: Undefined name 'DatabaseWorker'.
+      await DatabaseWorker.closePath(history.path);
+            ^^^^^^^^^^^^^^
+  test/operation_store_test.dart:45:18: Error: Undefined name 'DatabaseWorker'.
+      final worker=DatabaseWorker.forPath(history.path);
+                   ^^^^^^^^^^^^^^
+  test/operation_store_test.dart:47:7: Error: Method not found: 'DbStatement'.
+        DbStatement("UPDATE settings SET display_name='lost'"),
+        ^^^^^^^^^^^
+  test/operation_store_test.dart:48:7: Error: Method not found: 'DbStatement'.
+        DbStatement('INSERT INTO missing_table VALUES(1)'),
+        ^^^^^^^^^^^
+  .
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/operation_store_test.dart: loading C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/operation_store_test.dart

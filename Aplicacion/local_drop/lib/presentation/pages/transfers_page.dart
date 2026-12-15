@@ -184,6 +184,94 @@ class TransfersPage extends StatelessWidget {
                 ),
               ],
             ),
+          if (c.recoverableOperations.isNotEmpty || c.managedBytes > 0)
+            SectionCard(
+              children: [
+                Text(
+                  'Operaciones y espacio temporal',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                Text('Espacio temporal ocupado: ${fileSize(c.managedBytes)}'),
+                for (final op in c.recoverableOperations)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          '${op.name} · ${fileSize(op.size)} · ${stateLabel(op.state)}',
+                        ),
+                        if (op.state == 'interrupted')
+                          const Text(
+                            'Requiere nuevo emparejamiento y confirmación explícita para reanudar.',
+                          ),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            if (op.state == 'interrupted')
+                              OutlinedButton(
+                                onPressed: c.occupied
+                                    ? null
+                                    : () => userAction(
+                                        context,
+                                        () => c.confirmResume(op.id),
+                                      ),
+                                child: const Text('Confirmar reanudación'),
+                              ),
+                            TextButton(
+                              onPressed: c.occupied
+                                  ? null
+                                  : () async {
+                                      final confirmed =
+                                          await showDialog<bool>(
+                                            context: context,
+                                            builder: (dialogContext) => AlertDialog(
+                                              title: const Text(
+                                                'Descartar operación',
+                                              ),
+                                              content: Text(
+                                                'Se eliminarán los datos temporales de "${op.name}". Los archivos ya guardados se conservan.',
+                                              ),
+                                              actions: [
+                                                TextButton(
+                                                  onPressed: () =>
+                                                      Navigator.pop(
+                                                        dialogContext,
+                                                        false,
+                                                      ),
+                                                  child: const Text('Cancelar'),
+                                                ),
+                                                FilledButton(
+                                                  onPressed: () =>
+                                                      Navigator.pop(
+                                                        dialogContext,
+                                                        true,
+                                                      ),
+                                                  child: const Text(
+                                                    'Descartar',
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ) ??
+                                          false;
+                                      if (confirmed && context.mounted) {
+                                        await userAction(
+                                          context,
+                                          () => c.discardOperation(op.id),
+                                        );
+                                      }
+                                    },
+                              child: const Text('Descartar'),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
           if (!c.occupied &&
               c.prepared == null &&
               metadata == null &&

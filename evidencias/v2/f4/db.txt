@@ -1,0 +1,8 @@
+00:00 +0: loading C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/operation_store_test.dart
+00:00 +0: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/operation_store_test.dart: F4 additive migration preserves v1 settings and duplicate history rows
+00:00 +1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/operation_store_test.dart: F4 operations survive reopening and active states become interrupted
+00:00 +2: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/operation_store_test.dart: F4 transaction rolls back all statements and serializes concurrent receipts
+00:00 +3: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/history_store_test.dart: history waits for a concurrent receipt transaction instead of failing locked
+00:01 +4: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/history_store_test.dart: L-RF-10: average operation rate uses elapsed microseconds
+00:01 +5: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/history_store_test.dart: L-AC-01: settings and history persist after reopen
+00:01 +6: All tests passed!

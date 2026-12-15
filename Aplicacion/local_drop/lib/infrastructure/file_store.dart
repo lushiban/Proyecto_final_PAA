@@ -2,24 +2,32 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 
+import '../domain/app_failure.dart';
 import '../domain/transfer.dart';
+import 'operation_store.dart';
 
 class PreparedFile {
-  PreparedFile(this.file, this.metadata, this._directory);
+  PreparedFile(this.file, this.metadata, this._directory, {this.onDispose});
 
   final File file;
   final TransferMetadata metadata;
   final Directory _directory;
+  final Future<void> Function()? onDispose;
 
   Future<void> dispose() async {
-    if (await _directory.exists()) await _directory.delete(recursive: true);
+    try {
+      if (await _directory.exists()) await _directory.delete(recursive: true);
+    } finally {
+      await onDispose?.call();
+    }
   }
 }
 
 class LocalFileStore {
-  LocalFileStore(this.root);
+  LocalFileStore(this.root, {this.operations});
 
   final Directory root;
+  final OperationStore? operations;
 
   /// At launch no transfer is active. Remove only work directories created by
   /// this store; published files and unrelated entries are outside this scope.
@@ -44,6 +52,8 @@ class LocalFileStore {
     final tempRoot = Directory('${root.path}${Platform.pathSeparator}temp');
     await tempRoot.create(recursive: true);
     final work = await tempRoot.createTemp('source-');
+    final rel = 'temp/${work.path.split(Platform.pathSeparator).last}';
+    await operations?.recordAsset(rel, 'temp_source');
     final snapshot = File('${work.path}${Platform.pathSeparator}snapshot');
     try {
       final size = await _writeLimited(snapshot, source);
@@ -52,9 +62,13 @@ class LocalFileStore {
         snapshot,
         TransferMetadata(name: name, size: size, sha256: '$hash'),
         work,
+        onDispose: operations == null
+            ? null
+            : () => operations!.forgetAsset(rel),
       );
     } catch (_) {
-      await work.delete(recursive: true);
+      if (await work.exists()) await work.delete(recursive: true);
+      await operations?.forgetAsset(rel);
       rethrow;
     }
   }
@@ -67,6 +81,8 @@ class LocalFileStore {
     final tempRoot = Directory('${root.path}${Platform.pathSeparator}temp');
     await tempRoot.create(recursive: true);
     final work = await tempRoot.createTemp('receive-');
+    final rel = 'temp/${work.path.split(Platform.pathSeparator).last}';
+    await operations?.recordAsset(rel, 'temp_receive');
     final temporary = File('${work.path}${Platform.pathSeparator}content');
     Directory? finalDirectory;
     try {
@@ -90,12 +106,14 @@ class LocalFileStore {
         '${finalDirectory.path}${Platform.pathSeparator}${metadata.name}',
       );
       await work.delete(recursive: true);
+      await operations?.forgetAsset(rel);
       return saved;
     } catch (_) {
       if (finalDirectory != null && await finalDirectory.exists()) {
         await finalDirectory.delete(recursive: true);
       }
       if (await work.exists()) await work.delete(recursive: true);
+      await operations?.forgetAsset(rel);
       rethrow;
     }
   }
@@ -114,6 +132,17 @@ class LocalFileStore {
       await sink.flush();
       await sink.close();
       return count;
+    } on FileSystemException catch (error) {
+      try {
+        await sink.close();
+      } catch (_) {}
+      if (error.osError?.errorCode == 28 || error.osError?.errorCode == 112) {
+        throw const AppFailure(
+          'insufficient_storage',
+          'No hay espacio suficiente en el disco. Libera almacenamiento e inténtalo de nuevo.',
+        );
+      }
+      rethrow;
     } catch (_) {
       try {
         await sink.close();

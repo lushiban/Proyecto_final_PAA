@@ -6,16 +6,27 @@ import 'dart:math';
 import '../domain/transfer.dart';
 import 'file_store.dart';
 import 'history_store.dart';
+import 'operation_store.dart';
 import 'session_service.dart';
+import 'storage_budget.dart';
 import 'v2_host.dart';
 
 class LiteHost {
-  LiteHost(this.files, this.history, {DateTime Function()? now})
-    : _now = now ?? DateTime.now;
+  LiteHost(
+    this.files,
+    this.history, {
+    DateTime Function()? now,
+    this.operationStore,
+    this.budget,
+    this.hostFingerprint,
+  }) : _now = now ?? DateTime.now;
 
   final LocalFileStore files;
   final HistoryStore history;
   final DateTime Function() _now;
+  final OperationStore? operationStore;
+  final StorageBudget? budget;
+  final String? hostFingerprint;
   final coordinator = SingleTransferCoordinator();
   V2Host? v2;
   bool _v2Paired = false;
@@ -110,6 +121,9 @@ class LiteHost {
         _changes.add(null);
       },
       onChange: () => _changes.add(null),
+      operationStore: operationStore,
+      budget: budget,
+      hostFingerprint: hostFingerprint,
     );
     server.listen(_handle);
     _deadlineTimer = Timer.periodic(const Duration(seconds: 1), (_) {

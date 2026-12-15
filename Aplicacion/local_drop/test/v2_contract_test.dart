@@ -193,7 +193,7 @@ void main() {
             }
           }
           expect(host.v2!.current!.state, TransferState.pending);
-          host.v2!.decideUpload(true);
+          await host.v2!.decideUpload(true);
           await sending;
           expect(host.v2!.current!.localSaved, isTrue);
           expect(await File(host.v2!.current!.localPath!).readAsBytes(), [

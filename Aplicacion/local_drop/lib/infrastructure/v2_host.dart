@@ -4,13 +4,17 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 
+import '../domain/app_failure.dart';
 import '../domain/transfer.dart';
 import '../protocol/v2/protocol_error.dart';
 import '../protocol/v2/v2_transfer.dart';
 import 'event_hub.dart';
 import 'file_store.dart';
 import 'history_store.dart';
+import 'operation_store.dart';
+import 'secure_recovery_store.dart';
 import 'session_service.dart';
+import 'storage_budget.dart';
 
 typedef JsonResponse = (int, Map<String, Object?>);
 
@@ -24,6 +28,9 @@ class V2Host {
     required this.canPair,
     required this.onPair,
     required this.onChange,
+    this.operationStore,
+    this.budget,
+    this.hostFingerprint,
   }) {
     events = EventHub(now, () => sessions.current != null);
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -43,6 +50,9 @@ class V2Host {
   final bool Function() canPair;
   final void Function() onPair;
   final void Function() onChange;
+  final OperationStore? operationStore;
+  final StorageBudget? budget;
+  final String? hostFingerprint;
   late final EventHub events;
   Timer? _timer;
   Future<void>? _sweeping;
@@ -77,6 +87,39 @@ class V2Host {
     ),
   );
 
+  void _clearCredential(V2Transfer op) {
+    final cred = op.pendingCredential;
+    if (cred != null) {
+      cred.fillRange(0, cred.length, 0);
+      op.pendingCredential = null;
+    }
+  }
+
+  Future<void> _syncOpState(V2Transfer op, String state) async {
+    await operationStore?.setState(op.id, state, now: now().toUtc());
+  }
+
+  Future<void> _acceptOperation(V2Transfer op) async {
+    await budget?.reserve(
+      op.id,
+      op.metadata.size,
+      receiver: op.direction == TransferDirection.androidToWindows,
+    );
+    if (operationStore != null) {
+      final cred = SecureRecoveryStore.generateCredential();
+      final hash = SecureRecoveryStore.credentialHash(cred);
+      await operationStore!.update(op.id, {
+        'state': 'accepted',
+        'consent': 1,
+        'recovery_hash': hash,
+        if (hostFingerprint != null) 'peer_fingerprint': hostFingerprint,
+        'updated_at': now().toUtc().millisecondsSinceEpoch,
+      });
+      _clearCredential(op);
+      op.pendingCredential = cred;
+    }
+  }
+
   Future<void> _complete(V2Transfer op, {required bool remote}) =>
       op.finalizing ??= _persistCompletion(
         op,
@@ -84,7 +127,9 @@ class V2Host {
       ).whenComplete(() => op.finalizing = null);
 
   Future<void> _persistCompletion(V2Transfer op, bool remote) async {
+    _clearCredential(op);
     await _record(op, state: TransferState.completed);
+    await _syncOpState(op, 'completed');
     op.remoteConfirmed = remote;
     op.state = TransferState.completed;
     _changed(op, 'completed');
@@ -112,8 +157,15 @@ class V2Host {
       } else {
         continue;
       }
+      _clearCredential(op);
       _changed(op, 'state');
       await _record(op);
+      await _syncOpState(
+        op,
+        op.state == TransferState.unconfirmed
+            ? 'confirmationPending'
+            : op.state.name,
+      );
       if (op.state != TransferState.transferring) {
         await op.source?.dispose();
         op.source = null;
@@ -131,18 +183,19 @@ class V2Host {
       await sweep();
     } finally {
       for (final op in operations.values) {
+        _clearCredential(op);
         await op.source?.dispose();
         op.source = null;
       }
     }
   }
 
-  V2Transfer _new(
+  Future<V2Transfer> _new(
     TransferMetadata metadata,
     TransferDirection direction,
     Session session, {
     PreparedFile? source,
-  }) {
+  }) async {
     if (busy || !canAdmit()) throw const ProtocolError(409, 'busy');
     if (operations.length >= 100) throw const ProtocolError(429, 'capacity');
     final op = V2Transfer(
@@ -153,6 +206,25 @@ class V2Host {
       created: now().toUtc(),
       source: source,
     );
+    if (operationStore != null) {
+      await operationStore!.create(
+        id: op.id,
+        direction: op.direction.name,
+        role: op.direction == TransferDirection.androidToWindows
+            ? 'receiver'
+            : 'sender',
+        name: metadata.name,
+        size: metadata.size,
+        sha256: metadata.sha256,
+        now: op.created,
+        state: 'pending',
+      );
+      if (hostFingerprint != null) {
+        await operationStore!.update(op.id, {
+          'peer_fingerprint': hostFingerprint,
+        });
+      }
+    }
     operations[op.id] = op;
     current = op;
     _changed(op, 'offer');
@@ -162,7 +234,7 @@ class V2Host {
   Future<void> offerDownload(PreparedFile source) async {
     final session = sessions.current;
     if (session == null) throw const ProtocolError(401, 'unauthorized');
-    _new(
+    await _new(
       source.metadata,
       TransferDirection.windowsToAndroid,
       session,
@@ -170,7 +242,7 @@ class V2Host {
     );
   }
 
-  void decideUpload(bool accept) {
+  Future<void> decideUpload(bool accept) async {
     final op = current;
     if (op == null ||
         op.direction != TransferDirection.androidToWindows ||
@@ -180,27 +252,36 @@ class V2Host {
     final session = sessions.current;
     if (session == null) throw const ProtocolError(401, 'unauthorized');
     sessions.authorize(session.token, activity: true);
-    op.state = accept ? TransferState.accepted : TransferState.rejected;
+    if (accept) {
+      await _acceptOperation(op);
+      op.state = TransferState.accepted;
+      _changed(op, 'decision');
+      return;
+    }
+    _clearCredential(op);
+    op.state = TransferState.rejected;
     _changed(op, 'decision');
-    if (!accept) {
-      unawaited(
-        _record(op).catchError((Object _) {
-          persistenceFailed = true;
-          onChange();
-        }),
-      );
+    try {
+      await _syncOpState(op, 'rejected');
+      await _record(op);
+    } catch (_) {
+      persistenceFailed = true;
+      onChange();
     }
   }
 
   Future<void> cancel(V2Transfer op) async {
     if (op.finalizing != null) throw const ProtocolError(409, 'invalid_state');
+    _clearCredential(op);
     if (op.state == TransferState.cancelled) {
+      await _syncOpState(op, 'cancelled');
       await _record(op);
       return;
     }
     if (!op.busy) throw const ProtocolError(409, 'invalid_state');
     op.state = TransferState.cancelled;
     _changed(op, 'state');
+    await _syncOpState(op, 'cancelled');
     await _record(op);
     await op.source?.dispose();
     op.source = null;
@@ -340,7 +421,7 @@ class V2Host {
       }
       if (request.method == 'POST' && path == '/transfers') {
         final body = await _body(request);
-        final result = await _idempotent(request, session, body, () {
+        final result = await _idempotent(request, session, body, () async {
           if (body.length != 3 ||
               body['name'] is! String ||
               body['size'] is! int ||
@@ -356,14 +437,12 @@ class V2Host {
             sha256: body['sha256'] as String,
           );
           sessions.authorize(token, activity: true);
-          return (
-            202,
-            _new(
-              metadata,
-              TransferDirection.androidToWindows,
-              session,
-            ).toJson(),
+          final created = await _new(
+            metadata,
+            TransferDirection.androidToWindows,
+            session,
           );
+          return (202, created.toJson());
         });
         await _reply(request, result);
         return;
@@ -377,7 +456,16 @@ class V2Host {
         throw const ProtocolError(404, 'not_found');
       }
       if (segments.length == 3 && request.method == 'GET') {
-        await _reply(request, (200, op.toJson()));
+        final payload = op.toJson();
+        if (op.state == TransferState.accepted &&
+            op.direction == TransferDirection.androidToWindows &&
+            op.pendingCredential != null) {
+          payload['recoveryCredential'] = base64UrlEncode(
+            op.pendingCredential!,
+          );
+          _clearCredential(op);
+        }
+        await _reply(request, (200, payload));
         return;
       }
       if (segments.length != 4) throw const ProtocolError(404, 'not_found');
@@ -390,6 +478,7 @@ class V2Host {
       final body = await _body(request);
       final result = await _idempotent(request, session, body, () async {
         sessions.authorize(token, activity: true);
+        String? emittedCredential;
         switch (action) {
           case 'decision':
             if (body.length != 1 ||
@@ -404,9 +493,19 @@ class V2Host {
               if (op.state != TransferState.pending) {
                 throw const ProtocolError(409, 'invalid_state');
               }
+              if (target == TransferState.accepted) {
+                await _acceptOperation(op);
+                if (op.pendingCredential != null) {
+                  emittedCredential = base64UrlEncode(op.pendingCredential!);
+                  _clearCredential(op);
+                }
+              } else {
+                _clearCredential(op);
+              }
               op.state = target;
               _changed(op, 'decision');
               if (target == TransferState.rejected) {
+                await _syncOpState(op, 'rejected');
                 await _record(op);
                 await op.source?.dispose();
                 op.source = null;
@@ -434,12 +533,20 @@ class V2Host {
           default:
             throw const ProtocolError(404, 'not_found');
         }
-        return (200, op.toJson());
+        final payload = op.toJson();
+        if (emittedCredential != null) {
+          payload['recoveryCredential'] = emittedCredential;
+        }
+        return (200, payload);
       });
       await _reply(request, result);
     } catch (error) {
       final failure = switch (error) {
         ProtocolError e => e,
+        AppFailure f when f.code == 'insufficient_storage' =>
+          const ProtocolError(507, 'insufficient_storage'),
+        AppFailure f when f.code == 'storage_unavailable' =>
+          const ProtocolError(503, 'unavailable'),
         FormatException() ||
         ArgumentError() => const ProtocolError(400, 'invalid_request'),
         _ => const ProtocolError(503, 'unavailable'),
@@ -475,9 +582,11 @@ class V2Host {
       throw const ProtocolError(409, 'invalid_state');
     }
     sessions.authorize(token, activity: true);
+    _clearCredential(op);
     op.state = TransferState.transferring;
     op.started = now().toUtc();
     _changed(op, 'state');
+    await _syncOpState(op, 'transferring');
     try {
       if (upload) {
         final saved = await files.receive(
@@ -557,10 +666,15 @@ class V2Host {
       }
     } catch (error) {
       if (op.busy) {
+        _clearCredential(op);
         op.state = op.localSaved
             ? TransferState.unconfirmed
             : TransferState.failed;
         _changed(op, 'state');
+        await _syncOpState(
+          op,
+          op.localSaved ? 'confirmationPending' : 'failed',
+        );
         await _record(op);
       }
       rethrow;

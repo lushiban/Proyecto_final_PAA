@@ -23,6 +23,12 @@ class AppFailure implements Exception {
       'timeout',
       'Se agotó el tiempo de espera. Comprueba el estado del otro equipo.',
     ),
+    FileSystemException e
+        when e.osError?.errorCode == 28 || e.osError?.errorCode == 112 =>
+      const AppFailure(
+        'insufficient_storage',
+        'No hay espacio suficiente en el disco. Libera almacenamiento e inténtalo de nuevo.',
+      ),
     FileSystemException() => const AppFailure(
       'storage_unavailable',
       'No se pudo acceder al archivo. Comprueba el espacio y los permisos.',

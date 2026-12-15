@@ -1,22 +1,43 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
-import 'infrastructure/file_store.dart';
+import 'infrastructure/database_worker.dart';
 import 'infrastructure/discovery_service.dart';
+import 'infrastructure/file_store.dart';
 import 'infrastructure/history_store.dart';
 import 'infrastructure/lite_client.dart';
 import 'infrastructure/lite_host.dart';
+import 'infrastructure/managed_storage.dart';
+import 'infrastructure/operation_store.dart';
+import 'infrastructure/secure_recovery_store.dart';
+import 'infrastructure/storage_budget.dart';
 import 'infrastructure/v2_client.dart';
 import 'presentation/controllers/connection_controller.dart';
 import 'presentation/controllers/history_controller.dart';
 import 'presentation/controllers/transfer_controller.dart';
 
 class AppRuntime {
-  AppRuntime._(this.connection, this.transfers, this.history);
+  AppRuntime._(
+    this.connection,
+    this.transfers,
+    this.history,
+    this.operations,
+    this.storage,
+    this.budget,
+    this.secrets,
+    this._dbPath,
+  );
   final ConnectionController connection;
   final TransferController transfers;
   final HistoryController history;
+  final OperationStore operations;
+  final ManagedStorage storage;
+  final StorageBudget budget;
+  final SecureRecoveryStore secrets;
+  final String _dbPath;
 
   static Future<AppRuntime> open({
     Directory? root,
@@ -26,6 +47,8 @@ class AppRuntime {
     HostFactory? hostFactory,
     V2ClientFactory? v2ClientFactory,
     DiscoveryService? discovery,
+    Future<int> Function()? freeBytes,
+    MethodChannel? storageChannel,
   }) async {
     final now = clock ?? DateTime.now;
     final directory =
@@ -34,12 +57,20 @@ class AppRuntime {
           '${(await getApplicationSupportDirectory()).path}${Platform.pathSeparator}LocalDrop',
         );
     await directory.create(recursive: true);
-    final files = LocalFileStore(directory);
-    await files.cleanIncompleteAtStartup();
-    final store = HistoryStore(
-      '${directory.path}${Platform.pathSeparator}localdrop.sqlite3',
-    );
+    final dbPath =
+        '${directory.path}${Platform.pathSeparator}localdrop.sqlite3';
+    final store = HistoryStore(dbPath);
     await store.initialize();
+    final operations = OperationStore(dbPath);
+    final secrets = SecureRecoveryStore(directory, channel: storageChannel);
+    final storage = ManagedStorage(directory, operations, secrets);
+    final budget = StorageBudget(
+      operations,
+      directory.path,
+      freeBytes: freeBytes,
+    );
+    await storage.reconcile(now().toUtc());
+    final files = LocalFileStore(directory, operations: operations);
     final history = HistoryController(store);
     final connection = ConnectionController(
       files: files,
@@ -68,7 +99,13 @@ class AppRuntime {
           )),
       hostFactory:
           hostFactory ??
-          ((files, history, clock) => LiteHost(files, history, now: clock)),
+          ((files, history, clock) => LiteHost(
+            files,
+            history,
+            now: clock,
+            operationStore: operations,
+            budget: budget,
+          )),
       v2ClientFactory:
           v2ClientFactory ??
           ((host, port, certificate, token, files, history, name, now) =>
@@ -81,27 +118,58 @@ class AppRuntime {
                 history: history,
                 deviceName: name,
                 clock: now,
+                operations: operations,
+                budget: budget,
+                secrets: secrets,
               )),
       onTransferChanged: () {
         history.reload();
       },
     );
-    final transfers = TransferController(connection, history, files, now);
+    final transfers = TransferController(
+      connection,
+      history,
+      files,
+      now,
+      storage: storage,
+      operations: operations,
+      secrets: secrets,
+    );
     try {
       await connection.initialize();
       await history.reload();
-      return AppRuntime._(connection, transfers, history);
+      await transfers.refreshManagedOperations();
+      return AppRuntime._(
+        connection,
+        transfers,
+        history,
+        operations,
+        storage,
+        budget,
+        secrets,
+        dbPath,
+      );
     } catch (_) {
       transfers.dispose();
       connection.dispose();
       history.dispose();
+      unawaited(DatabaseWorker.closePath(dbPath));
       rethrow;
     }
   }
 
   void dispose() {
+    final runningHost = connection.host;
     transfers.dispose();
     connection.dispose();
     history.dispose();
+    if (runningHost == null) {
+      unawaited(DatabaseWorker.closePath(_dbPath));
+    } else {
+      unawaited(
+        Future<void>.delayed(const Duration(milliseconds: 50))
+            .then((_) => DatabaseWorker.closePath(_dbPath)),
+      );
+    }
   }
 }

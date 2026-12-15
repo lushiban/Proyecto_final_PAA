@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../domain/transfer.dart';
 import '../../infrastructure/file_store.dart';
 
@@ -25,6 +27,7 @@ class V2Transfer {
   bool localSaved = false;
   bool remoteConfirmed = false;
   Future<void>? finalizing;
+  Uint8List? pendingCredential;
   bool get busy => switch (state) {
     TransferState.pending ||
     TransferState.accepted ||

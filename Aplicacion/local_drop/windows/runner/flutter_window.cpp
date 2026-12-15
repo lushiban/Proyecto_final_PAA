@@ -27,6 +27,7 @@ bool FlutterWindow::OnCreate() {
   }
   RegisterPlugins(flutter_controller_->engine());
   RegisterWindowsPairing(flutter_controller_->engine()->messenger());
+  storage_ = RegisterWindowsStorage(flutter_controller_->engine()->messenger());
   discovery_ = std::make_unique<WindowsDiscovery>(flutter_controller_->engine()->messenger(), GetHandle());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
@@ -43,6 +44,8 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  if (storage_) storage_->SetMethodCallHandler(nullptr);
+  storage_.reset();
   discovery_.reset();
   if (flutter_controller_) {
     flutter_controller_ = nullptr;

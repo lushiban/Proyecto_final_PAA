@@ -40,6 +40,7 @@ void main() {
           runtime = await AppRuntime.open(
             root: Directory('${root.path}/client'),
             isWindows: false,
+            freeBytes: () async => 10 * 1024 * 1024 * 1024,
           );
           runtime.connection.trustedCertificate = fixture.certificatePem;
           runtime.connection.confirmFingerprint(true);
