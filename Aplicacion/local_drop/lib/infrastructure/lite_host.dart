@@ -23,6 +23,10 @@ class LiteHost {
   DateTime? _offeredAt;
   DateTime? _acceptedAt;
   DateTime? _startedAt;
+  DateTime? _awaitingReceiptAt;
+  Timer? _deadlineTimer;
+  Future<void>? _maintenance;
+  bool historyWriteFailed = false;
   int _failedAuth = 0;
   int _receivedBytes = 0;
   bool _pairingSuspended = false;
@@ -84,10 +88,24 @@ class LiteHost {
     _pairingSuspended = false;
     _server = server;
     server.listen(_handle);
+    _deadlineTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      unawaited(
+        _expireOffer().catchError((Object _) {
+          historyWriteFailed = true;
+          _changes.add(null);
+        }),
+      );
+    });
     _changes.add(null);
   }
 
   Future<void> stop() async {
+    _deadlineTimer?.cancel();
+    try {
+      await _maintenance;
+    } catch (_) {
+      historyWriteFailed = true;
+    }
     _token = null;
     _expires = null;
     final server = _server;
@@ -200,7 +218,12 @@ class LiteHost {
     'state': coordinator.state!.name,
   };
 
-  void _expireOffer() {
+  Future<void> _expireOffer() =>
+      _maintenance ??= _checkDeadlines().whenComplete(() {
+        _maintenance = null;
+      });
+
+  Future<void> _checkDeadlines() async {
     final state = coordinator.state;
     final now = _now().toUtc();
     if ((state == TransferState.pending &&
@@ -210,7 +233,40 @@ class LiteHost {
             _acceptedAt != null &&
             now.difference(_acceptedAt!) > const Duration(seconds: 30))) {
       coordinator.expire(coordinator.id!);
+      final source = _offeredSource;
+      _offeredSource = null;
       _changes.add(null);
+      await source?.dispose();
+    } else if (state == TransferState.verifying &&
+        coordinator.direction == TransferDirection.windowsToAndroid &&
+        _awaitingReceiptAt != null &&
+        now.difference(_awaitingReceiptAt!) >= const Duration(seconds: 60)) {
+      final id = coordinator.id!;
+      final metadata = coordinator.metadata!;
+      final started = _startedAt!;
+      final source = _offeredSource;
+      _offeredSource = null;
+      coordinator.unconfirmed(id);
+      _changes.add(null);
+      try {
+        await history.add(
+          TransferRecord(
+            operationId: id,
+            direction: TransferDirection.windowsToAndroid.name,
+            name: metadata.name,
+            size: metadata.size,
+            sha256: metadata.sha256,
+            status: 'unconfirmed',
+            bytes: metadata.size,
+            startedAt: started,
+            finishedAt: now,
+            localPath: null,
+            error: 'receipt_timeout',
+          ),
+        );
+      } finally {
+        await source?.dispose();
+      }
     }
   }
 
@@ -220,7 +276,7 @@ class LiteHost {
         await _reply(request, HttpStatus.unauthorized);
         return;
       }
-      _expireOffer();
+      await _expireOffer();
       final path = request.uri.path;
       final method = request.method;
       if (method == 'GET' && path == '/lite/v1/session') {
@@ -402,10 +458,11 @@ class LiteHost {
       request.response.contentLength = source.metadata.size;
       try {
         await request.response.addStream(source.file.openRead());
-        await request.response.close();
         if (coordinator.state == TransferState.transferring) {
           coordinator.verifying(id);
+          _awaitingReceiptAt = _now().toUtc();
         }
+        await request.response.close();
         _changes.add(null);
       } catch (_) {
         if (coordinator.busy) coordinator.fail(id);

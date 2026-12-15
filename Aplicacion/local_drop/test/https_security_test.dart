@@ -166,6 +166,152 @@ void main() {
 
   group('L-AC-02: token', () {
     test(
+      'F0 lost download receipt releases the host after sixty seconds',
+      () async {
+        var now = DateTime.utc(2026, 12, 14);
+        final running = LiteHost(winStore, winDb, now: () => now);
+        host = running;
+        await running.start(
+          address: InternetAddress.loopbackIPv4,
+          port: 0,
+          certificatePath: hostCertPath,
+          keyPath: hostKeyPath,
+        );
+        await running.offerDownload(await source('receipt.bin', [1, 2, 3]));
+        final id = running.coordinator.id!;
+        direct = rawClient(trustedHostContext());
+        await _request(
+          direct!,
+          'POST',
+          running.port!,
+          '/lite/v1/transfers/$id/decision',
+          token: running.token!,
+          body: utf8.encode('{"accept":true}'),
+        );
+        await _request(
+          direct!,
+          'GET',
+          running.port!,
+          '/lite/v1/transfers/$id/content',
+          token: running.token!,
+        );
+        await _waitFor(
+          () => running.coordinator.state == TransferState.verifying,
+        );
+        now = now.add(const Duration(seconds: 61));
+        await _request(
+          direct!,
+          'GET',
+          running.port!,
+          '/lite/v1/session',
+          token: running.token!,
+        );
+        expect(running.coordinator.busy, isFalse);
+        expect(running.coordinator.state, TransferState.unconfirmed);
+        expect((await winDb.recent()).single.status, 'unconfirmed');
+        await running.offerDownload(await source('next.bin', [4]));
+        expect(running.coordinator.state, TransferState.pending);
+      },
+    );
+
+    test('F0 v1 expiry during upload rejects publication and clears client activity', () async {
+      var now = DateTime.utc(2026, 12, 14);
+      final running = LiteHost(winStore, winDb, now: () => now);
+      host = running;
+      await running.start(
+        address: InternetAddress.loopbackIPv4,
+        port: 0,
+        certificatePath: hostCertPath,
+        keyPath: hostKeyPath,
+      );
+      final prepared = await source('expire.bin', [1, 2, 3]);
+      client = LiteClient(
+        host: '127.0.0.1',
+        port: running.port!,
+        trustedCertificate: hostFixture.certificatePem,
+        token: running.token!,
+        files: androidStore,
+        history: androidDb,
+      );
+      final sending = client!.send(prepared, (_, _) {
+        now = now.add(const Duration(minutes: 11));
+      });
+      final failed = expectLater(sending, throwsA(isA<StateError>()));
+      await _waitFor(() => running.coordinator.state == TransferState.pending);
+      running.acceptCurrent();
+      await failed;
+      expect(await winDb.recent(), isEmpty);
+      expect(await Directory('${winDir.path}/received').exists(), isFalse);
+      expect(client!.activeId, isNull);
+      expect((await androidDb.recent()).single.status, 'unconfirmed');
+    });
+
+    test(
+      'F0 stop while awaiting consent terminates the client operation',
+      () async {
+        final running = await startHost();
+        client = LiteClient(
+          host: '127.0.0.1',
+          port: running.port!,
+          trustedCertificate: hostFixture.certificatePem,
+          token: running.token!,
+          files: androidStore,
+          history: androidDb,
+        );
+        final sending = client!.send(await source('stop.bin', [1]), (_, _) {});
+        final failed = expectLater(sending, throwsA(anything));
+        await _waitFor(
+          () => running.coordinator.state == TransferState.pending,
+        );
+        await running.stop();
+        await failed.timeout(const Duration(seconds: 8));
+        expect(running.coordinator.state, TransferState.interrupted);
+        expect(client!.activeId, isNull);
+        expect(await winDb.recent(), isEmpty);
+      },
+    );
+
+    test('F0 cancellation before consent never publishes content', () async {
+      final running = await startHost();
+      client = LiteClient(
+        host: '127.0.0.1',
+        port: running.port!,
+        trustedCertificate: hostFixture.certificatePem,
+        token: running.token!,
+        files: androidStore,
+        history: androidDb,
+      );
+      final sending = client!.send(await source('cancel.bin', [1]), (_, _) {});
+      final failed = expectLater(sending, throwsA(isA<StateError>()));
+      await _waitFor(() => running.coordinator.state == TransferState.pending);
+      await client!.cancel(running.coordinator.id!);
+      await failed;
+      expect(running.coordinator.state, TransferState.cancelled);
+      expect(client!.activeId, isNull);
+      expect(await winDb.recent(), isEmpty);
+    });
+
+    test('F0 small file downloads over real HTTPS with confirmation', () async {
+      final running = await startHost();
+      await running.offerDownload(await source('download.bin', [8, 9, 10]));
+      client = LiteClient(
+        host: '127.0.0.1',
+        port: running.port!,
+        trustedCertificate: hostFixture.certificatePem,
+        token: running.token!,
+        files: androidStore,
+        history: androidDb,
+      );
+      final saved = await client!.download(
+        (await client!.current())!,
+        (_, _) {},
+      );
+      expect(await saved.readAsBytes(), [8, 9, 10]);
+      expect((await winDb.recent()).single.status, 'completed');
+      expect((await androidDb.recent()).single.localPath, saved.path);
+    });
+
+    test(
       'incorrect token is rejected and no sensitive request succeeds',
       () async {
         final running = await startHost();

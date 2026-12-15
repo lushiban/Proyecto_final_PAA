@@ -258,6 +258,8 @@ class LiteClient {
         );
       }
       rethrow;
+    } finally {
+      activeId = null;
     }
   }
 
@@ -364,5 +366,8 @@ class LiteClient {
     }
   }
 
-  void close() => _http.close(force: true);
+  void close() {
+    _cancelled = true;
+    _http.close(force: true);
+  }
 }

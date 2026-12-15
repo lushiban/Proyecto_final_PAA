@@ -4,38 +4,38 @@
 00:00 +0 -1: L-AC-02: token F0 lost download receipt releases the host after sixty seconds [E]
   Expected: false
     Actual: <true>
-  
+
   package:matcher                                     expect
   package:flutter_test/src/widget_tester.dart 473:18  expect
   test\https_security_test.dart 184:7                 main.<fn>.<fn>
-  
+
 00:00 +0 -1: L-AC-02: token F0 v1 expiry during upload rejects publication and clears client activity
 00:00 +0 -2: L-AC-02: token F0 v1 expiry during upload rejects publication and clears client activity [E]
   Expected: null
     Actual: '3a824066a55b75606bf255fb91e1766e'
-  
+
   package:matcher                                     expect
   package:flutter_test/src/widget_tester.dart 473:18  expect
   test\https_security_test.dart 210:7                 main.<fn>.<fn>
-  
+
 00:00 +0 -2: L-AC-02: token F0 stop while awaiting consent terminates the client operation
 00:03 +0 -3: L-AC-02: token F0 stop while awaiting consent terminates the client operation [E]
   Expected: null
     Actual: '7140204c697bda912e43c4fd63b97098'
-  
+
   package:matcher                                     expect
   package:flutter_test/src/widget_tester.dart 473:18  expect
   test\https_security_test.dart 225:7                 main.<fn>.<fn>
-  
+
 00:03 +0 -3: L-AC-02: token F0 cancellation before consent never publishes content
 00:03 +0 -4: L-AC-02: token F0 cancellation before consent never publishes content [E]
   Expected: null
     Actual: '36b642e5746fc7f8748bd4fcb4d103c0'
-  
+
   package:matcher                                     expect
   package:flutter_test/src/widget_tester.dart 473:18  expect
   test\https_security_test.dart 240:7                 main.<fn>.<fn>
-  
+
 00:03 +0 -4: L-AC-02: token F0 small file downloads over real HTTPS with confirmation
 00:03 +1 -4: L-AC-02: token incorrect token is rejected and no sensitive request succeeds
 00:03 +2 -4: L-AC-02: token restart invalidates the previous token

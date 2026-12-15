@@ -825,3 +825,4 @@ La creación de este archivo no cambia `AGENTS.md`, la especificación activa ni
 - Decisión D0-03: oferta de manifiesto incluye carga paginada de hashes antes del consentimiento; evita contradecir JSON máximo 64 KiB con 5120 hashes de un archivo de 10 GiB. Contrato en api-v2.md.
 - Pendientes globales: hardware Android↔Windows, permisos/dispositivos cuando sean necesarios, firma de distribución del titular, CI del candidato, merge/publicación humanos. Nada de ello se declara aprobado o ejecutado.
 - Siguiente tarea: F1, pruebas RED de navegación adaptativa/errores y extracción de controladores/vistas. Commits: se anotan después de crearlos.
+- Commit documental F0: `0e569d4`. La comprobación inicial diff --check detectó espacios finales en salidas de pruebas; se normalizan en el commit de corrección sin alterar sus resultados.
