@@ -95,7 +95,7 @@ class _DevicesPageState extends State<DevicesPage> {
 
   Future<void> _stop() async {
     var interrupt = false;
-    if (c.host?.coordinator.busy == true) {
+    if (c.hostBusy) {
       interrupt =
           await showDialog<bool>(
             context: context,
@@ -215,7 +215,8 @@ class _DevicesPageState extends State<DevicesPage> {
               const Text(
                 'La red cambió. Detén e inicia el anfitrión para volver a emparejar. La operación activa no se cancela automáticamente.',
               ),
-            if (c.token == null && !c.hostNetworkChanged)
+            if (c.peerName != null) Text('Cliente emparejado: ${c.peerName}'),
+            if (c.token == null && !c.hostNetworkChanged && c.peerName == null)
               const Text(
                 'El emparejamiento caducó. Reinicia el anfitrión cuando termine la operación activa.',
               ),
@@ -239,7 +240,7 @@ class _DevicesPageState extends State<DevicesPage> {
               'Abre LocalDrop en Windows e inicia el anfitrión. También puedes conectar manualmente en las opciones avanzadas.',
             ),
           ],
-          if (c.connected)
+          if (c.client != null)
             OutlinedButton(
               onPressed: c.disconnect,
               child: const Text('Desconectar'),
@@ -268,6 +269,21 @@ class _DevicesPageState extends State<DevicesPage> {
           childrenPadding: const EdgeInsets.all(20),
           expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Compatibilidad con la versión anterior'),
+              subtitle: const Text(
+                'Activar solo para conectar con LocalDrop v1. El modo actual usa solicitudes automáticas.',
+              ),
+              value: c.compatibilityMode,
+              onChanged:
+                  c.host != null ||
+                      c.client != null ||
+                      c.connecting ||
+                      c.changingHost
+                  ? null
+                  : c.setCompatibility,
+            ),
             if (c.isWindows) ...[
               DropdownButton<InternetAddress>(
                 value: c.selectedAddress,

@@ -2,7 +2,7 @@ name: LocalDrop CI
 
 on:
   pull_request:
-    branches: [planificacion_de_proyecto, main]
+    branches: [planificacion_de_proyecto, main, 'codex/localdrop-v2-*']
 
 permissions:
   contents: read

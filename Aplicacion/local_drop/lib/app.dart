@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_runtime.dart';
 import 'domain/app_failure.dart';
+import 'domain/transfer.dart';
 import 'presentation/pages/devices_page.dart';
 import 'presentation/pages/history_page.dart';
 import 'presentation/pages/transfers_page.dart';
@@ -90,6 +91,27 @@ class _Shell extends StatefulWidget {
 
 class _ShellState extends State<_Shell> {
   int index = 0;
+  @override
+  void initState() {
+    super.initState();
+    widget.runtime.transfers.addListener(_changed);
+  }
+
+  void _changed() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    widget.runtime.transfers.removeListener(_changed);
+    super.dispose();
+  }
+
+  bool get incoming =>
+      widget.runtime.transfers.remoteOffer?.state == TransferState.pending ||
+      (widget.runtime.connection.hostState == TransferState.pending &&
+          widget.runtime.connection.hostDirection ==
+              TransferDirection.androidToWindows);
   void select(int value) {
     setState(() => index = value);
     if (value == 2) widget.runtime.history.reload();
@@ -112,33 +134,52 @@ class _ShellState extends State<_Shell> {
           ),
         ),
         body: SafeArea(
-          child: Row(
+          child: Column(
             children: [
-              if (wide) ...[
-                NavigationRail(
-                  selectedIndex: index,
-                  onDestinationSelected: select,
-                  labelType: NavigationRailLabelType.all,
-                  destinations: [
-                    for (final item in destinations)
-                      NavigationRailDestination(
-                        icon: Icon(item.$1),
-                        label: Text(item.$2),
-                      ),
+              if (incoming && index != 1)
+                MaterialBanner(
+                  forceActionsBelow: true,
+                  content: const Text(
+                    'Tienes una solicitud de archivo pendiente de aceptar.',
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => select(1),
+                      child: const Text('Revisar solicitud'),
+                    ),
                   ],
                 ),
-                const VerticalDivider(width: 1),
-              ],
               Expanded(
-                child: FocusTraversalGroup(
-                  child: IndexedStack(
-                    index: index,
-                    children: [
-                      DevicesPage(controller: widget.runtime.connection),
-                      TransfersPage(controller: widget.runtime.transfers),
-                      HistoryPage(controller: widget.runtime.history),
+                child: Row(
+                  children: [
+                    if (wide) ...[
+                      NavigationRail(
+                        selectedIndex: index,
+                        onDestinationSelected: select,
+                        labelType: NavigationRailLabelType.all,
+                        destinations: [
+                          for (final item in destinations)
+                            NavigationRailDestination(
+                              icon: Icon(item.$1),
+                              label: Text(item.$2),
+                            ),
+                        ],
+                      ),
+                      const VerticalDivider(width: 1),
                     ],
-                  ),
+                    Expanded(
+                      child: FocusTraversalGroup(
+                        child: IndexedStack(
+                          index: index,
+                          children: [
+                            DevicesPage(controller: widget.runtime.connection),
+                            TransfersPage(controller: widget.runtime.transfers),
+                            HistoryPage(controller: widget.runtime.history),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

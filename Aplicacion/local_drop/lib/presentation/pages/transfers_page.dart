@@ -12,9 +12,8 @@ class TransfersPage extends StatelessWidget {
     listenable: controller,
     builder: (context, _) {
       final c = controller;
-      final host = c.connection.host;
-      final metadata = host?.coordinator.metadata;
-      final state = host?.coordinator.state;
+      final metadata = c.connection.hostMetadata;
+      final state = c.connection.hostState;
       final incoming = c.remoteOffer;
       return PageContent(
         title: 'Transferencias',
@@ -60,7 +59,7 @@ class TransfersPage extends StatelessWidget {
                   onPressed:
                       c.occupied ||
                           (c.connection.isWindows
-                              ? host?.canPair != true
+                              ? !c.connection.canOffer
                               : !c.connection.connected)
                       ? null
                       : () => userAction(
@@ -87,9 +86,11 @@ class TransfersPage extends StatelessWidget {
                 ),
                 Text(metadata.name),
                 Text(fileSize(metadata.size)),
-                if (host!.coordinator.direction ==
+                if (c.connection.hostDirection ==
                     TransferDirection.androidToWindows) ...[
-                  const Text('Origen: cliente Android emparejado'),
+                  Text(
+                    'Origen: ${c.connection.peerName ?? 'cliente Android emparejado'}',
+                  ),
                   const Text(
                     'Destino: almacenamiento privado de LocalDrop en este equipo',
                   ),
@@ -109,23 +110,27 @@ class TransfersPage extends StatelessWidget {
                     LinearProgressIndicator(
                       value: metadata.size == 0
                           ? null
-                          : (host.receivedBytes / metadata.size).clamp(0, 1),
+                          : (c.connection.hostBytes / metadata.size).clamp(
+                              0,
+                              1,
+                            ),
                     ),
                     Text(
-                      '${fileSize(host.receivedBytes)} de ${fileSize(metadata.size)}',
+                      '${fileSize(c.connection.hostBytes)} de ${fileSize(metadata.size)}',
                     ),
                   ],
                 ],
               ],
             ),
           if (!c.connection.isWindows) ...[
-            OutlinedButton.icon(
-              onPressed: c.connection.connected && !c.occupied
-                  ? () => userAction(context, c.checkOffer)
-                  : null,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Consultar ofertas del anfitrión'),
-            ),
+            if (c.connection.compatibilityMode)
+              OutlinedButton.icon(
+                onPressed: c.connection.connected && !c.occupied
+                    ? () => userAction(context, c.checkOffer)
+                    : null,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Consultar ofertas del anfitrión'),
+              ),
             const SizedBox(height: 16),
             if (incoming != null &&
                 incoming.direction == TransferDirection.windowsToAndroid &&

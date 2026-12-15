@@ -1,0 +1,35 @@
+00:00 +0: loading C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart
+00:00 +0: F2 QR is consumed atomically and the session outlives the QR
+00:00 +0 -1: F2 QR is consumed atomically and the session outlives the QR [E]
+  Expected: [201, 401]
+    Actual: [404, 404]
+     Which: at location [0] is <404> instead of <201>
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\v2_contract_test.dart 47:5                     main.<fn>
+
+00:00 +0 -1: F2 polling does not extend idle expiry and restart rejects sessions
+00:00 +0 -2: F2 polling does not extend idle expiry and restart rejects sessions [E]
+  Expected: <201>
+    Actual: <404>
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\v2_contract_test.dart 40:5                     main.pair
+
+00:00 +0 -2: F2 request body and version are validated before issuing a session
+00:00 +0 -3: F2 request body and version are validated before issuing a session [E]
+  Expected: <426>
+    Actual: <404>
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\v2_contract_test.dart 59:5                     main.<fn>
+
+00:00 +0 -3: Some tests failed.
+
+Failing tests:
+  C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 QR is consumed atomically and the session outlives the QR
+  C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 polling does not extend idle expiry and restart rejects sessions
+  C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 request body and version are validated before issuing a session

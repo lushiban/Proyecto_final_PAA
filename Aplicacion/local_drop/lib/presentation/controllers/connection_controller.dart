@@ -10,6 +10,7 @@ import '../../infrastructure/file_store.dart';
 import '../../infrastructure/history_store.dart';
 import '../../infrastructure/lite_client.dart';
 import '../../infrastructure/lite_host.dart';
+import '../../infrastructure/v2_client.dart';
 import '../../infrastructure/windows_pairing.dart';
 
 typedef ClientFactory = LiteClient Function(
@@ -27,6 +28,17 @@ typedef HostFactory = LiteHost Function(
   DateTime Function() now,
 );
 
+typedef V2ClientFactory = V2Client Function(
+  String host,
+  int port,
+  List<int> certificate,
+  String token,
+  LocalFileStore files,
+  HistoryStore history,
+  String name,
+  DateTime Function() now,
+);
+
 class ConnectionController extends ChangeNotifier {
   ConnectionController({
     required this.files,
@@ -34,12 +46,14 @@ class ConnectionController extends ChangeNotifier {
     required this.now,
     required this.clientFactory,
     required this.hostFactory,
+    required this.v2ClientFactory,
     required this.onTransferChanged,
     required this.isWindows,
   });
   final DateTime Function() now;
   final ClientFactory clientFactory;
   final HostFactory hostFactory;
+  final V2ClientFactory v2ClientFactory;
   final VoidCallback onTransferChanged;
 
   final bool isWindows;
@@ -53,6 +67,20 @@ class ConnectionController extends ChangeNotifier {
   LiteClient? client;
 
   StreamSubscription<void>? _hostEvents;
+  StreamSubscription<void>? _clientEvents;
+  bool compatibilityMode = false;
+  bool get canOffer => compatibilityMode
+      ? host?.canPair == true
+      : host?.v2?.sessions.current != null;
+  bool get hostBusy => host?.busy == true;
+  int get hostBytes => host?.v2?.current?.bytes ?? host?.receivedBytes ?? 0;
+  String? get peerName => host?.v2?.sessions.current?.deviceName;
+  void setCompatibility(bool value) {
+    if (host != null || client != null || connecting || changingHost) return;
+    compatibilityMode = value;
+    _emit();
+  }
+
   Timer? _networkTimer;
   Future<void>? _networkCheck;
   String? _hostNetworkProfiles;
@@ -69,11 +97,16 @@ class ConnectionController extends ChangeNotifier {
   bool fingerprintConfirmed = false;
   String status = 'Iniciando';
 
-  bool get connected => client != null;
+  bool get connected =>
+      client != null &&
+      (client is! V2Client || !(client as V2Client).sessionExpired);
   String? get token => host?.canPair == true ? host?.token : null;
-  TransferState? get hostState => host?.coordinator.state;
-  TransferMetadata? get hostMetadata => host?.coordinator.metadata;
-  TransferDirection? get hostDirection => host?.coordinator.direction;
+  TransferState? get hostState =>
+      host?.v2?.current?.state ?? host?.coordinator.state;
+  TransferMetadata? get hostMetadata =>
+      host?.v2?.current?.metadata ?? host?.coordinator.metadata;
+  TransferDirection? get hostDirection =>
+      host?.v2?.current?.direction ?? host?.coordinator.direction;
   bool get canShowHostQr =>
       host?.canPair == true &&
       _hostNetworkProfiles != null &&
@@ -236,7 +269,8 @@ class ConnectionController extends ChangeNotifier {
       _hostEvents = service.changes.listen((_) {
         if (_disposed || host != service) return;
         _emit();
-        if (service.coordinator.state == TransferState.completed) {
+        if (hostState == TransferState.completed ||
+            hostState == TransferState.unconfirmed) {
           onTransferChanged();
         }
       });
@@ -303,6 +337,7 @@ class ConnectionController extends ChangeNotifier {
       expires: certExpiry.isBefore(tokenExpiry) ? certExpiry : tokenExpiry,
       certificateDer: _hostCertificate!,
       now: now(),
+      version: compatibilityMode ? 1 : 2,
     );
   }
 
@@ -319,7 +354,7 @@ class ConnectionController extends ChangeNotifier {
   Future<void> stopHost({bool interrupt = false}) async {
     final service = host;
     if (service == null || changingHost) return;
-    if (service.coordinator.busy && !interrupt) {
+    if (service.busy && !interrupt) {
       throw StateError('Hay una transferencia en curso');
     }
     changingHost = true;
@@ -361,6 +396,7 @@ class ConnectionController extends ChangeNotifier {
       code.token,
       pairing.pemCertificate(code.certificateDer),
       pin: code.certificateDer,
+      useV2: code.version == 2,
     );
   }
 
@@ -370,6 +406,7 @@ class ConnectionController extends ChangeNotifier {
     String token,
     List<int> certificate, {
     List<int>? pin,
+    bool? useV2,
   }) async {
     if (connecting || client != null || _disposed) return;
     if (settings == null) throw StateError('LocalDrop aún no está listo');
@@ -377,22 +414,45 @@ class ConnectionController extends ChangeNotifier {
     connecting = true;
     _emit();
     try {
-      connection = clientFactory(
-        ip,
-        port,
-        certificate,
-        token,
-        files,
-        history,
-        pin,
-      );
+      connection = (useV2 ?? !compatibilityMode)
+          ? v2ClientFactory(
+              ip,
+              port,
+              certificate,
+              token,
+              files,
+              history,
+              settings!.displayName,
+              now,
+            )
+          : clientFactory(ip, port, certificate, token, files, history, pin);
       await connection.checkSession();
       if (_disposed) {
         connection.close();
         return;
       }
       client = connection;
-      status = 'Sesión HTTPS verificada';
+      compatibilityMode = connection is! V2Client;
+      if (connection is V2Client) {
+        final eventConnection = connection;
+        var historyRevision = connection.historyRevision;
+        _clientEvents = eventConnection.changes.listen((_) {
+          if (_disposed || client != eventConnection) return;
+          status = eventConnection.sessionExpired
+              ? 'La sesión caducó. Desconecta y vuelve a emparejar.'
+              : eventConnection.events!.connected
+              ? 'Conectado · solicitudes automáticas'
+              : 'Conectado · reconectando notificaciones';
+          _emit();
+          if (historyRevision != eventConnection.historyRevision) {
+            historyRevision = eventConnection.historyRevision;
+            onTransferChanged();
+          }
+        });
+      }
+      status = connection is V2Client
+          ? 'Conectado · solicitudes automáticas'
+          : 'Conectado en modo compatible';
     } catch (_) {
       connection?.close();
       rethrow;
@@ -403,6 +463,7 @@ class ConnectionController extends ChangeNotifier {
   }
 
   void disconnect() {
+    unawaited(_clientEvents?.cancel());
     client?.close();
     client = null;
 
@@ -415,6 +476,7 @@ class ConnectionController extends ChangeNotifier {
     _disposed = true;
     _networkTimer?.cancel();
     unawaited(_hostEvents?.cancel());
+    unawaited(_clientEvents?.cancel());
     if (host != null) unawaited(host!.stop());
     client?.close();
 

@@ -36,6 +36,7 @@ void main() {
           keyPath: paths.keyPath,
         );
         runtime.connection.trustedCertificate = fixture.certificatePem;
+        runtime.connection.setCompatibility(true);
         runtime.connection.confirmFingerprint(true);
         await runtime.connection.connect('127.0.0.1', host.port!, host.token!);
         await runtime.transfers.prepare('review.bin', Stream.value([1, 2, 3]));

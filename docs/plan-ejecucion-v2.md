@@ -2,7 +2,7 @@
 
 Fecha de documentación: 14 de diciembre de 2026.
 
-**Estado: implementación F0–F7 autorizada expresamente el 14/12/2026. F0 y F1 verificadas por pruebas locales; ejecución en curso.**
+**Estado: implementación F0–F7 autorizada expresamente el 14/12/2026. F0–F2 implementadas y verificadas localmente; validaciones físicas y recuperación posterior pendientes. Ejecución en curso.**
 
 La petición inicial fue documental y se conserva en docs/history/mvp-2026-12-14/plan-ejecucion-v2-propuesto.md. Una petición posterior del titular autorizó expresamente implementar F0–F7, actualizar especificaciones e instrucciones, probar y continuar autónomamente. Merge y publicación conservan aprobación humana.
 
@@ -212,32 +212,32 @@ Dart permite crear WebSockets con cabeceras y un `HttpClient` personalizado. Se 
 
 #### Etapa 2.1 — Sesión y compatibilidad
 
-- [ ] **T2.1.1** Añadir QR v2, manteniendo el lector v1.
-- [ ] **T2.1.2** Canjear el token del QR por una sesión y consumirlo atómicamente.
-- [ ] **T2.1.3** Generar tokens de sesión aleatorios de 256 bits, solo en memoria.
-- [ ] **T2.1.4** Expirar la sesión tras 30 minutos de inactividad o 8 horas absolutas.
-- [ ] **T2.1.5** La actividad de transferencia renueva la inactividad. El ping no lo hace.
+- [x] **T2.1.1** Añadir QR v2, manteniendo el lector v1.
+- [x] **T2.1.2** Canjear el token del QR por una sesión y consumirlo atómicamente.
+- [x] **T2.1.3** Generar tokens de sesión aleatorios de 256 bits, solo en memoria.
+- [x] **T2.1.4** Expirar la sesión tras 30 minutos de inactividad o 8 horas absolutas.
+- [x] **T2.1.5** La actividad de transferencia renueva la inactividad. El ping no lo hace.
 - [ ] **T2.1.6** Ante caducidad absoluta, conservar el progreso recuperable cuando esté disponible.
-- [ ] **T2.1.7** Ofrecer un modo explícito de compatibilidad v1. Evitar retroceder de protocolo después de un error de certificado.
+- [x] **T2.1.7** Ofrecer un modo explícito de compatibilidad v1. Evitar retroceder de protocolo después de un error de certificado.
 
 #### Etapa 2.2 — Canal de eventos
 
-- [ ] **T2.2.1** Añadir `GET /localdrop/v2/events`.
-- [ ] **T2.2.2** Autorizar antes de aceptar el cambio a WebSocket.
-- [ ] **T2.2.3** Publicar ofertas, decisiones, cambios de estado y finalización.
-- [ ] **T2.2.4** Asignar una secuencia creciente por sesión y una revisión por transferencia.
-- [ ] **T2.2.5** Al reconectar, obtener una instantánea del estado vigente.
-- [ ] **T2.2.6** Reconectar con esperas de 1, 2, 4, 8 y hasta 30 segundos, con variación aleatoria.
-- [ ] **T2.2.7** Usar latidos cada 20 segundos y declarar pérdida tras 60 segundos sin respuesta.
-- [ ] **T2.2.8** Limitar mensajes a 64 KiB, cola a 100 eventos y progreso a cuatro actualizaciones por segundo.
-- [ ] **T2.2.9** Desactivar compresión del canal de eventos.
+- [x] **T2.2.1** Añadir `GET /localdrop/v2/events`.
+- [x] **T2.2.2** Autorizar antes de aceptar el cambio a WebSocket.
+- [x] **T2.2.3** Publicar ofertas, decisiones, cambios de estado y finalización.
+- [x] **T2.2.4** Asignar una secuencia creciente por sesión y una revisión por transferencia.
+- [x] **T2.2.5** Al reconectar, obtener una instantánea del estado vigente.
+- [x] **T2.2.6** Reconectar con esperas de 1, 2, 4, 8 y hasta 30 segundos, con variación aleatoria.
+- [x] **T2.2.7** Usar latidos cada 20 segundos y declarar pérdida tras 60 segundos sin respuesta.
+- [x] **T2.2.8** Limitar mensajes a 64 KiB, cola a 100 eventos y progreso a cuatro actualizaciones por segundo.
+- [x] **T2.2.9** Desactivar compresión del canal de eventos.
 
 #### Etapa 2.3 — Confirmación fiable
 
-- [ ] **T2.3.1** Hacer idempotentes aceptación, cancelación y recibo.
-- [ ] **T2.3.2** Permitir consultar el resultado terminal.
-- [ ] **T2.3.3** Tras 60 segundos sin recibo, pasar a “confirmación pendiente” y liberar la transferencia activa.
-- [ ] **T2.3.4** Incorporar un recibo tardío sin duplicar historial.
+- [x] **T2.3.1** Hacer idempotentes aceptación, cancelación y recibo.
+- [x] **T2.3.2** Permitir consultar el resultado terminal.
+- [x] **T2.3.3** Tras 60 segundos sin recibo, pasar a “confirmación pendiente” y liberar la transferencia activa.
+- [x] **T2.3.4** Incorporar un recibo tardío sin duplicar historial.
 
 #### Dependencias
 
@@ -257,11 +257,11 @@ Reconexión, caída de WSS con HTTPS disponible, duplicados, sesiones caducadas,
 
 #### Criterios de aceptación
 
-- [ ] Las ofertas aparecen automáticamente con la aplicación abierta.
+- [x] Las ofertas aparecen automáticamente con la aplicación abierta.
 - [ ] Latencia objetivo p95 inferior a un segundo en la LAN de referencia.
-- [ ] Ningún estado queda esperando indefinidamente.
-- [ ] Reiniciar el anfitrión invalida sesiones anteriores.
-- [ ] El MVP v1 sigue funcionando.
+- [x] Ningún estado queda esperando indefinidamente.
+- [x] Reiniciar el anfitrión invalida sesiones anteriores.
+- [x] El MVP v1 sigue funcionando.
 
 ### Fase 3 — Descubrimiento automático en la red local
 
@@ -763,7 +763,7 @@ La reversión de una fase debe poder desactivar sus capacidades nuevas. **No se 
 - [x] Pruebas actuales reproducidas.
 - [x] Problemas de confirmación y caducidad cubiertos.
 - [x] Interfaz nueva accesible y adaptable.
-- [ ] Sesiones y eventos seguros operativos.
+- [x] Sesiones y eventos seguros operativos.
 - [ ] Descubrimiento y permisos validados.
 - [ ] Migración sin pérdida de historial.
 - [ ] Credenciales de recuperación protegidas.
@@ -836,3 +836,23 @@ La creación de este archivo no cambia `AGENTS.md`, la especificación activa ni
 - Validación física de cámara/picker/interfaz y candidato final sigue pendiente F7. Las casillas F1 acreditan implementación y evidencia automatizada, no observación física.
 - Revisión: limpieza durante destrucción, notificaciones tardías, no exponer excepciones, recarga SQLite coordinada.
 - Siguiente: F2, sesiones de un uso, WSS con cliente fijado, instantánea e idempotencia.
+
+### Autorización remota y revisión
+
+El 15/12/2026 el titular autorizó expresamente subir `codex/localdrop-v2-*` a `https://github.com/lushiban/Proyecto_final_PAA` y abrir PR en borrador para F0–F7. Esto resuelve el rechazo inicial de revisión automática por alcance de egress insuficiente. No autoriza merge ni publicación.
+
+- F0: commits `0e569d4`, `f4131ad`; PR borrador https://github.com/lushiban/Proyecto_final_PAA/pull/11, base main.
+- F1: commit `c49378b`; PR borrador https://github.com/lushiban/Proyecto_final_PAA/pull/12, base codex/localdrop-v2-f0-base.
+- F2 en rama codex/localdrop-v2-f2-sessions, dependiente de F1. Sin merge realizado.
+
+
+### F2 — sesiones y solicitudes automáticas (15/12/2026)
+
+- T2.1.1–T2.3.4 implementadas/verificadas salvo T2.1.6, dependiente de recuperación F4/F5. [Checkpoint F2](../evidencias/v2/f2/checkpoint.md), resultados y decisiones detallados.
+- 53/53 pruebas completas, análisis sin incidencias. HTTPS/WSS real bidireccional, ofertas y reconexión, saturación, recibos perdidos/tardíos/duplicados, sesión absoluta/inactiva, reinicio y flujo de consentimiento en interfaz a texto 200 %.
+- Windows y APK debug compilados; no instalación ni prueba física. El tiempo Windows incluye interrupción de sesión y no es una medición de rendimiento. p95 LAN sigue pendiente F7.
+- Revisión corrigió apagado ante fallo SQLite, orden persistir/confirmar, vigilancia de escritura, paginación y recargas redundantes de historial.
+- Decisiones D2-01–04: upgrade WSS con pinning y redirecciones desactivadas, heartbeat de aplicación 20/60, cierre privado 4008 compatible con SDK y QR JSON v1/v2. Contrato actualizado.
+- CI F0: ambos checks SUCCESS sobre f4131ad. F1 sin checks por filtro de base; F2 amplía CI para ramas apiladas. No se presume CI de F2 hasta observarlo.
+- Interrupción de aprobación por límite de uso resuelta mediante reintento normal tras «sigue» del titular.
+- Siguiente: F3, adaptadores nativos DNS-SD/NSD, permisos según target efectivo, anuncios no confiables y pruebas locales; validación de red física seguirá pendiente si no hay hardware disponible.

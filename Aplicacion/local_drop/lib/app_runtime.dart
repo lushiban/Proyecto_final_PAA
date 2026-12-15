@@ -6,6 +6,7 @@ import 'infrastructure/file_store.dart';
 import 'infrastructure/history_store.dart';
 import 'infrastructure/lite_client.dart';
 import 'infrastructure/lite_host.dart';
+import 'infrastructure/v2_client.dart';
 import 'presentation/controllers/connection_controller.dart';
 import 'presentation/controllers/history_controller.dart';
 import 'presentation/controllers/transfer_controller.dart';
@@ -22,6 +23,7 @@ class AppRuntime {
     bool? isWindows,
     ClientFactory? clientFactory,
     HostFactory? hostFactory,
+    V2ClientFactory? v2ClientFactory,
   }) async {
     final now = clock ?? DateTime.now;
     final directory =
@@ -56,6 +58,19 @@ class AppRuntime {
       hostFactory:
           hostFactory ??
           ((files, history, clock) => LiteHost(files, history, now: clock)),
+      v2ClientFactory:
+          v2ClientFactory ??
+          ((host, port, certificate, token, files, history, name, now) =>
+              V2Client(
+                host: host,
+                port: port,
+                trustedCertificate: certificate,
+                token: token,
+                files: files,
+                history: history,
+                deviceName: name,
+                clock: now,
+              )),
       onTransferChanged: () {
         history.reload();
       },

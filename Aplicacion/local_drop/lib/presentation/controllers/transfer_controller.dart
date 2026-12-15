@@ -7,6 +7,7 @@ import '../../domain/app_failure.dart';
 import '../../domain/transfer.dart';
 import '../../infrastructure/file_store.dart';
 import '../../infrastructure/lite_client.dart';
+import '../../infrastructure/v2_client.dart';
 import 'connection_controller.dart';
 import 'history_controller.dart';
 
@@ -29,8 +30,7 @@ class TransferController extends ChangeNotifier {
   DateTime? _started;
   int _samples = 0;
 
-  bool get occupied =>
-      busy || preparing || connection.host?.coordinator.busy == true;
+  bool get occupied => busy || preparing || connection.hostBusy;
   double? get bytesPerSecond {
     final started = _started;
     if (!busy || started == null || _samples < 2) return null;
@@ -46,6 +46,9 @@ class TransferController extends ChangeNotifier {
   }
 
   void _changed() {
+    final client = connection.client;
+    if (client is V2Client) remoteOffer = client.offeredDownload;
+    if (client == null) remoteOffer = null;
     if (!_disposed) notifyListeners();
   }
 
@@ -158,14 +161,31 @@ class TransferController extends ChangeNotifier {
         'Inicia el anfitrión y elige un archivo.',
       );
     }
-    await host.offerDownload(source);
+    if (connection.compatibilityMode) {
+      await host.offerDownload(source);
+    } else {
+      await host.v2!.offerDownload(source);
+    }
     prepared = null;
     status = 'Esperando aceptación de Android';
     _changed();
   }
 
-  void acceptUpload() => connection.host!.acceptCurrent();
-  void rejectUpload() => connection.host!.rejectCurrent();
+  void acceptUpload() {
+    if (connection.host!.v2!.current?.state == TransferState.pending) {
+      connection.host!.v2!.decideUpload(true);
+    } else {
+      connection.host!.acceptCurrent();
+    }
+  }
+
+  void rejectUpload() {
+    if (connection.host!.v2!.current?.state == TransferState.pending) {
+      connection.host!.v2!.decideUpload(false);
+    } else {
+      connection.host!.rejectCurrent();
+    }
+  }
 
   Future<void> checkOffer() async {
     if (connection.client == null) return;
@@ -209,6 +229,8 @@ class TransferController extends ChangeNotifier {
     final client = connection.client;
     final id = client?.activeId ?? remoteOffer?.id;
     if (client != null && id != null) await client.cancel(id);
+    final op = connection.host?.v2?.current;
+    if (op != null && op.busy) await connection.host!.v2!.cancel(op);
     status = 'Cancelación solicitada; comprueba el resultado en Historial';
     _changed();
   }
