@@ -1,4 +1,18 @@
-# AGENTS.md — LocalDrop MVP acotado
+# AGENTS.md — LocalDrop evolución v2 autorizada
+
+## Instrucciones activas desde el 14/12/2026
+
+El titular autorizó expresamente ejecutar F0–F7 de [plan-ejecucion-v2](docs/plan-ejecucion-v2.md), fuente principal de seguimiento. [Especificación v2](spec/evolucion-v2.md), [API v2](docs/api-v2.md) y [BDD v2](spec/evolucion-v2.feature) definen el nuevo alcance. Las restricciones históricas de abajo sobre UDP, FIFO, bloques y recuperación quedan sustituidas únicamente para lo incluido en el plan. El MVP y sus instrucciones originales se conservan literalmente en `docs/history/mvp-2026-12-14/`. `/lite/v1` conserva su contrato y límite de 50 MiB.
+
+Ejecutar de manera autónoma por cortes funcionales con RED → GREEN → refactor, pruebas focales, revisión crítica y regresión. No marcar tareas solo porque exista código. Registrar commits, comandos, resultados, errores, bloqueos y punto exacto de continuación al cerrar cada fase. BDD escrito, fixtures y loopback no acreditan hardware. Si falta hardware, mantener pendiente su validación y continuar trabajo independiente.
+
+Producto v2: Flutter Material 3, Windows 11 x64 anfitrión HTTPS y Android 10+ cliente; ambos envían/reciben por LAN IPv4. Un cliente y una transferencia activa; cola máxima 100. QR/manual con pinning fuera de banda, sesiones en memoria y WSS autenticado; descubrimiento DNS-SD/mDNS nativo no autoriza conexiones. SQLite con migraciones aditivas; bloques secuenciales de 2 MiB, hasta 10 GiB; recuperación con consentimiento y credenciales protegidas por Keystore/DPAPI. No anunciar capacidades incompletas.
+
+Autonomía para decisiones técnicas menores y continuar entre fases satisfechas, incluyendo adaptadores y permisos de aplicación necesarios. Instalaciones en dispositivos, firewall, permisos del sistema o firma requieren autorización indispensable si no está concedida. No instalar dependencias ajenas al alcance. Mantener aprobación humana nueva para merge/publicación. Ramas `codex/`, commits pequeños, PR en borrador. Se permiten ramas apiladas para continuar sin esperar merge, documentando la dependencia. No tocar `.claude/` ni `historial-claude-final.txt` preexistentes. La autorización H1 del MVP es histórica; H1 v2 corresponde a la interfaz.
+
+El resto de reglas de seguridad y preservación abajo siguen vigentes. No mTLS, nuevo FFI, OpenSSL Android, servidor Android, nube, carpetas ni servicio permanente en segundo plano. No repetir N10. Al cerrar informar A1–A4 como regresiones del MVP y F0–F7 con evidencia y pendientes.
+
+## Antecedente del MVP (subordinado al alcance v2 anterior)
 
 Estas instrucciones aplican a todo el repo desde la ratificación humana del 08/12/2026. [SDD](spec/spec.md), [BDD](spec/escenarios.feature), [API](docs/api.md), [arquitectura](docs/arquitectura.md), [seguridad](docs/seguridad.md), [plan](spec/plan.md) y [backlog](spec/tasks.md) son activos. Los dos documentos ratificados se conservan en [alcance](docs/cambio_alcance.md) y [MVP](docs/mvp_entrega.md). La versión anterior de este archivo y los 89 tasks se conservan en `scope/pre-mvp-v1.3`. No se presume aprobación del profesor.
 

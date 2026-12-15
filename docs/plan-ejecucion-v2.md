@@ -1,0 +1,827 @@
+# LocalDrop — Plan integral de acción y ejecución v2
+
+Fecha de documentación: 14 de diciembre de 2026.
+
+**Estado: implementación F0–F7 autorizada expresamente el 14/12/2026. F0 verificada por pruebas locales; ejecución en curso.**
+
+La petición inicial fue documental y se conserva en docs/history/mvp-2026-12-14/plan-ejecucion-v2-propuesto.md. Una petición posterior del titular autorizó expresamente implementar F0–F7, actualizar especificaciones e instrucciones, probar y continuar autónomamente. Merge y publicación conservan aprobación humana.
+
+El plan parte del código y la configuración revisados en `main`, junto con el análisis previo del proyecto. La validación realizada para diseñarlo es documental y de diseño. No implica que se hayan ejecutado las pruebas propuestas ni implementado las capacidades descritas.
+
+Los límites numéricos y las decisiones nuevas son **valores propuestos para esta evolución**, no características existentes ni resultados medidos.
+
+El orden recomendado es estabilizar la base, rediseñar la experiencia, introducir sesiones y eventos en tiempo real, añadir descubrimiento automático, construir la recuperación y finalmente integrar los sistemas operativos. Cada fase debe dejar una aplicación funcional.
+
+## 1. Alcance y decisiones técnicas
+
+El producto resultante permitirá encontrar anfitriones Windows en la misma red, emparejarse, recibir solicitudes automáticamente, enviar archivos grandes con recuperación y seleccionar archivos desde el Explorador de Windows o el menú Compartir de Android.
+
+### Objetivos
+
+1. Rediseñar completamente la interfaz.
+2. Detectar automáticamente los dispositivos cercanos.
+3. Recibir solicitudes de transferencia en tiempo real.
+4. Permitir transferencias grandes y recuperables.
+5. Integrar LocalDrop directamente con Windows y el menú Compartir de Android.
+
+| Área | Decisión para ejecutar el plan |
+|---|---|
+| Plataformas | Windows 11 x64 y Android 10 o posterior. Verificar las versiones efectivas del SDK en la primera fase. |
+| Roles | Windows mantiene el servidor. Android inicia las conexiones. Ambos pueden enviar y recibir archivos. |
+| Red | LAN IPv4. “Cercano” significa accesible en la misma red local. |
+| Interfaz | Flutter Material 3 adaptativo. |
+| Estado | Mantener `ChangeNotifier`, separando controladores por responsabilidad. |
+| Persistencia | Mantener SQLite y añadir migraciones transaccionales. |
+| Transferencia | HTTPS con certificado fijado y streaming. |
+| Eventos | WebSocket seguro sobre el mismo servidor HTTPS. |
+| Descubrimiento | DNS-SD/mDNS mediante APIs nativas de Windows y Android. |
+| Emparejamiento | QR y alternativa manual. El descubrimiento nunca autoriza por sí mismo. |
+| Recuperación | Bloques verificados, registro persistente y credencial específica de recuperación. |
+| Integración Windows | Arrastrar archivos, menú **Enviar a → LocalDrop** y mostrar el archivo recibido en el Explorador. |
+| Integración Android | `ACTION_SEND`, `ACTION_SEND_MULTIPLE` y lectura de URI mediante `ContentResolver`. |
+| Concurrencia inicial | Un cliente emparejado y una transferencia activa por anfitrión. Cola de hasta 100 archivos. |
+| Tamaño nuevo | Hasta 10 GiB por archivo, condicionado al espacio disponible. |
+| Ejecución | Aplicación abierta. Suspensión o cierre producen una operación recuperable. |
+
+Se conservan las tecnologías actuales porque permiten implementar los cinco objetivos. Riverpod y Drift quedan como alternativas futuras. Añadir ambas migraciones ahora aumentaría el trabajo sin resolver una dependencia necesaria.
+
+Esta evolución tampoco necesita mTLS, un servidor Android, Linux/macOS, transferencia de carpetas, ejecución permanente en segundo plano ni sincronización del portapapeles. Esas ampliaciones tendrían planes propios.
+
+El alcance actual de `AGENTS.md` excluye descubrimiento UDP y recuperación. **Al autorizar posteriormente la implementación deberá registrarse el alcance nuevo**, preservando la especificación y las evidencias históricas del MVP.
+
+## 2. Reglas comunes para todas las fases
+
+- Cada fase debe terminar con una aplicación funcional en ambos sentidos.
+- El servidor antiguo `/lite/v1` conserva su contrato y límite de 50 MiB durante la transición.
+- El protocolo nuevo utiliza `/localdrop/v2`.
+- Las capacidades se negocian explícitamente. Una capacidad incompleta permanece desactivada.
+- La identidad TLS existente y la alternativa manual siguen disponibles.
+- El receptor acepta cada archivo antes de recibir su contenido.
+- Los nombres remotos nunca determinan rutas arbitrarias.
+- Los archivos recibidos se publican después de verificar tamaño y SHA-256.
+- Los registros excluyen tokens, credenciales de recuperación, contenido de archivos y claves privadas.
+- Los cambios de base de datos son aditivos durante esta evolución.
+- El progreso distingue preparación, envío, verificación y confirmación.
+- Las pruebas físicas se registran sobre los artefactos concretos utilizados.
+- Los cambios de red se tratan explícitamente, sin interrumpir silenciosamente transferencias activas.
+- Las fases se integran mediante PR. El merge conserva el control humano existente.
+
+Para las rutas siguientes, `APP` representa `Aplicacion/local_drop`, `LIB` representa `APP/lib` y `ANDROID` representa `APP/android/app/src/main`. Las rutas `windows/runner/` se entienden dentro de `APP`. Las rutas `docs/`, `spec/`, `tools/` y `evidencias/` parten de la raíz del repositorio.
+
+## 3. Fases de ejecución
+
+### Fase 0 — Fijar la base y los contratos de evolución
+
+#### Objetivo
+
+Convertir las decisiones del plan en una especificación ejecutable y establecer una referencia verificable del funcionamiento actual.
+
+#### Implementación
+
+Documentar el protocolo nuevo, las migraciones y los límites antes de cambiar comportamiento. Registrar los problemas actuales mediante pruebas reproducibles.
+
+#### Etapa 0.1 — Referencia del proyecto
+
+- [x] **T0.1.1** Registrar HEAD, estado de Git, herramientas instaladas y dependencias bloqueadas.
+- [x] **T0.1.2** Identificar los cambios locales preexistentes y excluirlos de los commits.
+- [x] **T0.1.3** Ejecutar análisis y pruebas actuales. Guardar resultados ligados al commit.
+- [x] **T0.1.4** Verificar el SDK Android efectivo, porque actualmente se hereda de Flutter.
+- [x] **T0.1.5** Registrar el mecanismo de firma. La configuración revisada utiliza la firma debug también para el build denominado release.
+
+#### Etapa 0.2 — Contratos
+
+- [x] **T0.2.1** Crear `spec/evolucion-v2.md` con alcance, límites y exclusiones.
+- [x] **T0.2.2** Crear `docs/api-v2.md` con rutas, esquemas, errores y estados.
+- [x] **T0.2.3** Crear `spec/evolucion-v2.feature` con escenarios e identificadores.
+- [x] **T0.2.4** Mantener `docs/plan-ejecucion-v2.md` con este desglose y registrar el avance con evidencias. El documento ya está creado, pero las tareas de implementación siguen pendientes.
+- [x] **T0.2.5** Registrar una decisión arquitectónica sobre sesiones, recuperación y compatibilidad.
+- [x] **T0.2.6** Actualizar las instrucciones activas al comenzar la implementación autorizada.
+
+#### Etapa 0.3 — Regresiones conocidas
+
+- [x] **T0.3.1** Reproducir la pérdida del recibo final Windows → Android.
+- [x] **T0.3.2** Probar caducidad de token durante una transferencia.
+- [x] **T0.3.3** Probar cancelación, cierre de aplicación y cambio de red.
+- [x] **T0.3.4** Corregir defectos reproducidos con pruebas RED → GREEN antes de ampliar el motor.
+
+#### Dependencias
+
+Autorización F0–F7 recibida el 14/12/2026. Esta fase no cambia bibliotecas de producción.
+
+#### Impacto
+
+Documentos nuevos, pruebas en `APP/test` y correcciones focalizadas en `lite_host.dart`, `lite_client.dart` y `app_controller.dart`.
+
+#### Riesgos y prevención
+
+La documentación histórica contiene distintos alcances. Los documentos nuevos deben identificar claramente la evolución y enlazar el MVP conservado.
+
+#### Validación
+
+Suite actual, escenarios negativos reproducibles y transferencia pequeña en ambos sentidos.
+
+#### Criterios de aceptación
+
+- [x] Referencia técnica registrada.
+- [x] Contratos v2 completos.
+- [x] Fallos reproducidos resueltos o identificados como bloqueantes de una fase concreta.
+- [x] Funcionamiento del MVP conservado.
+- [x] Ninguna capacidad futura presentada como implementada.
+
+### Fase 1 — Separar responsabilidades y rediseñar la interfaz
+
+#### Objetivo
+
+Entregar una interfaz nueva y consistente sobre el motor existente, dejando puntos de integración claros para las siguientes fases.
+
+#### Implementación
+
+Extraer las tres vistas de `main.dart`, separar controladores y construir componentes reutilizables. Mantener el protocolo actual durante esta fase.
+
+#### Etapa 1.1 — Organización del código
+
+- [ ] **T1.1.1** Reducir `main.dart` a inicialización y composición.
+- [ ] **T1.1.2** Crear controladores de conexión, transferencias e historial.
+- [ ] **T1.1.3** Inyectar almacenamiento, reloj y transporte desde el arranque.
+- [ ] **T1.1.4** Introducir errores tipados con mensaje de usuario y código diagnóstico.
+- [ ] **T1.1.5** Sustituir mensajes mostrados directamente desde excepciones.
+- [ ] **T1.1.6** Retirar el controlador monolítico cuando todos sus consumidores estén migrados.
+
+#### Etapa 1.2 — Diseño visual
+
+- [ ] **T1.2.1** Definir colores, tipografía, espaciados, iconografía y temas claro/oscuro.
+- [ ] **T1.2.2** Usar navegación inferior por debajo de 840 píxeles lógicos y lateral desde ese ancho.
+- [ ] **T1.2.3** Crear las vistas Dispositivos, Transferencias e Historial.
+- [ ] **T1.2.4** Ubicar IP, puerto, certificado y diagnóstico en opciones avanzadas.
+- [ ] **T1.2.5** Mostrar tamaños legibles, velocidad y tiempo estimado cuando existan mediciones suficientes.
+- [ ] **T1.2.6** Añadir estados vacíos, carga, desconexión, error y finalización.
+- [ ] **T1.2.7** Incorporar navegación por teclado, foco visible y etiquetas accesibles.
+
+#### Etapa 1.3 — Flujo de usuario
+
+- [ ] **T1.3.1** Windows inicia el anfitrión y muestra QR desde una tarjeta principal.
+- [ ] **T1.3.2** Android ofrece escanear QR y conexión manual.
+- [ ] **T1.3.3** Seleccionar archivo conduce a una vista de revisión antes de enviar.
+- [ ] **T1.3.4** El consentimiento muestra nombre, tamaño, dispositivo y destino.
+- [ ] **T1.3.5** El historial presenta estado y acciones. Los hashes quedan en detalles.
+
+#### Dependencias
+
+Fase 0.
+
+#### Impacto
+
+Crear:
+
+- `LIB/app.dart`
+- `LIB/presentation/theme/`
+- `LIB/presentation/pages/`
+- `LIB/presentation/widgets/`
+- `LIB/presentation/controllers/`
+- `LIB/domain/app_failure.dart`
+
+Modificar `main.dart` y retirar gradualmente `presentation/app_controller.dart`. Eliminar únicamente código reemplazado y sin referencias.
+
+#### Riesgos y prevención
+
+Una reorganización amplia puede cambiar comportamiento accidentalmente. Migrar una vista por PR y conservar pruebas de los flujos existentes.
+
+#### Validación
+
+Pruebas de widgets, imágenes de referencia, escalado de texto al 200 %, teclado, ventanas pequeñas y grandes, y transferencia completa con la interfaz nueva.
+
+#### Criterios de aceptación
+
+- [ ] Todas las operaciones actuales siguen accesibles.
+- [ ] No aparecen desbordamientos en los tamaños probados.
+- [ ] No se muestran excepciones crudas ni etiquetas internas como `P1`.
+- [ ] Los estados visuales corresponden a estados reales.
+- [ ] No aparecen botones de funciones todavía inexistentes.
+
+### Fase 2 — Sesiones v2 y solicitudes en tiempo real
+
+#### Objetivo
+
+Eliminar la consulta manual de ofertas y separar el emparejamiento temporal de la duración de una transferencia.
+
+#### Implementación
+
+Añadir sesiones v2 y WebSocket seguro. Reutilizar inicialmente el almacenamiento y streaming actual con límite de 50 MiB.
+
+Dart permite crear WebSockets con cabeceras y un `HttpClient` personalizado. Se empleará el mismo cliente con verificación del certificado para HTTP y WSS. Debe verificarse la firma disponible en el SDK fijado antes de implementarlo. [API oficial de Dart](https://api.dart.dev/dart-io/WebSocket/connect.html)
+
+#### Etapa 2.1 — Sesión y compatibilidad
+
+- [ ] **T2.1.1** Añadir QR v2, manteniendo el lector v1.
+- [ ] **T2.1.2** Canjear el token del QR por una sesión y consumirlo atómicamente.
+- [ ] **T2.1.3** Generar tokens de sesión aleatorios de 256 bits, solo en memoria.
+- [ ] **T2.1.4** Expirar la sesión tras 30 minutos de inactividad o 8 horas absolutas.
+- [ ] **T2.1.5** La actividad de transferencia renueva la inactividad. El ping no lo hace.
+- [ ] **T2.1.6** Ante caducidad absoluta, conservar el progreso recuperable cuando esté disponible.
+- [ ] **T2.1.7** Ofrecer un modo explícito de compatibilidad v1. Evitar retroceder de protocolo después de un error de certificado.
+
+#### Etapa 2.2 — Canal de eventos
+
+- [ ] **T2.2.1** Añadir `GET /localdrop/v2/events`.
+- [ ] **T2.2.2** Autorizar antes de aceptar el cambio a WebSocket.
+- [ ] **T2.2.3** Publicar ofertas, decisiones, cambios de estado y finalización.
+- [ ] **T2.2.4** Asignar una secuencia creciente por sesión y una revisión por transferencia.
+- [ ] **T2.2.5** Al reconectar, obtener una instantánea del estado vigente.
+- [ ] **T2.2.6** Reconectar con esperas de 1, 2, 4, 8 y hasta 30 segundos, con variación aleatoria.
+- [ ] **T2.2.7** Usar latidos cada 20 segundos y declarar pérdida tras 60 segundos sin respuesta.
+- [ ] **T2.2.8** Limitar mensajes a 64 KiB, cola a 100 eventos y progreso a cuatro actualizaciones por segundo.
+- [ ] **T2.2.9** Desactivar compresión del canal de eventos.
+
+#### Etapa 2.3 — Confirmación fiable
+
+- [ ] **T2.3.1** Hacer idempotentes aceptación, cancelación y recibo.
+- [ ] **T2.3.2** Permitir consultar el resultado terminal.
+- [ ] **T2.3.3** Tras 60 segundos sin recibo, pasar a “confirmación pendiente” y liberar la transferencia activa.
+- [ ] **T2.3.4** Incorporar un recibo tardío sin duplicar historial.
+
+#### Dependencias
+
+Fase 1.
+
+#### Impacto
+
+Crear `session_service.dart`, `event_hub.dart`, `event_client.dart` y `protocol/v2/`. Modificar anfitrión, cliente, QR y controladores. Mantener adaptadores v1.
+
+#### Riesgos y prevención
+
+Eventos duplicados o perdidos no deben ejecutar acciones dos veces. El estado consultable por HTTPS es la referencia. Los eventos notifican cambios.
+
+#### Validación
+
+Reconexión, caída de WSS con HTTPS disponible, duplicados, sesiones caducadas, certificado incorrecto, cola saturada y pérdida del recibo.
+
+#### Criterios de aceptación
+
+- [ ] Las ofertas aparecen automáticamente con la aplicación abierta.
+- [ ] Latencia objetivo p95 inferior a un segundo en la LAN de referencia.
+- [ ] Ningún estado queda esperando indefinidamente.
+- [ ] Reiniciar el anfitrión invalida sesiones anteriores.
+- [ ] El MVP v1 sigue funcionando.
+
+### Fase 3 — Descubrimiento automático en la red local
+
+#### Objetivo
+
+Mostrar anfitriones disponibles sin introducir IP y puerto.
+
+#### Implementación
+
+Windows anuncia el servicio `_localdrop._tcp`. Android lo descubre mediante `NsdManager`. Windows muestra Android después del emparejamiento, cuando existe una conexión autenticada.
+
+Las APIs oficiales permiten registrar servicios en Windows y descubrir servicios DNS-SD en Android. [Windows DNS-SD](https://learn.microsoft.com/en-us/windows/win32/api/windns/nf-windns-dnsserviceregister) · [Android NSD](https://developer.android.com/develop/connectivity/wifi/use-nsd)
+
+#### Etapa 3.1 — Publicación y descubrimiento
+
+- [ ] **T3.1.1** Publicar únicamente cuando HTTPS esté escuchando.
+- [ ] **T3.1.2** Anunciar versión, identificador efímero de anuncio y capacidades.
+- [ ] **T3.1.3** Excluir tokens, certificados privados y credenciales de recuperación.
+- [ ] **T3.1.4** Resolver IPv4 y puerto.
+- [ ] **T3.1.5** Gestionar aparición, desaparición, cambios y nombres duplicados.
+- [ ] **T3.1.6** Limitar la lista a 100 servicios y cuatro resoluciones simultáneas.
+- [ ] **T3.1.7** Retirar anuncios al detener el anfitrión.
+
+#### Etapa 3.2 — Confianza y redes cambiantes
+
+- [ ] **T3.2.1** Identificar los resultados como dispositivos encontrados.
+- [ ] **T3.2.2** Al seleccionar uno, solicitar QR o procedimiento manual.
+- [ ] **T3.2.3** Usar los datos verificados del QR para establecer confianza.
+- [ ] **T3.2.4** Ante cambio de red, invalidar anuncios y QR antiguos.
+- [ ] **T3.2.5** Conservar la regla de reinicio del anfitrión y el tratamiento explícito de transferencias activas.
+
+#### Etapa 3.3 — Permisos y degradación
+
+- [ ] **T3.3.1** Implementar un adaptador de permisos condicionado por sistema y SDK objetivo.
+- [ ] **T3.3.2** Para SDK objetivo 37 o superior, aplicar las reglas documentadas de acceso a LAN.
+- [ ] **T3.3.3** Probar denegación, revocación y retorno desde ajustes.
+- [ ] **T3.3.4** Cuando multicast esté bloqueado, mantener QR/manual y explicar la situación.
+- [ ] **T3.3.5** Documentar reglas mínimas de firewall sin desactivar protecciones globales.
+
+Android documenta restricciones específicas desde Android 17 para aplicaciones que apuntan a API 37 o superior. Un QR no elimina los permisos necesarios para abrir una conexión local. [Permisos de red local](https://developer.android.com/privacy-and-security/local-network-permission)
+
+#### Dependencias
+
+Fases 1 y 2.
+
+#### Impacto
+
+Crear:
+
+- `LIB/infrastructure/discovery_service.dart`
+- `APP/windows/runner/windows_discovery.cpp` y `.h`
+- `ANDROID/kotlin/com/example/local_drop/NsdBridge.kt`
+
+Modificar canales nativos, CMake, manifiesto Android y vista Dispositivos.
+
+#### Riesgos y prevención
+
+Routers con aislamiento, VPN, interfaces múltiples y anuncios falsos. El descubrimiento se considera información no confiable y siempre mantiene la alternativa QR/manual.
+
+#### Validación
+
+Dos anfitriones, nombres iguales, redes distintas, hotspot, multicast bloqueado, interfaz desconectada y permisos denegados.
+
+#### Criterios de aceptación
+
+- [ ] Descubrimiento en diez segundos o menos en 19 de 20 intentos sobre la red de referencia.
+- [ ] Ninguna conexión transmite credenciales antes de verificar el servidor.
+- [ ] Los anuncios desaparecen o se marcan inaccesibles al perderse.
+- [ ] La ausencia de descubrimiento no bloquea el flujo manual cuando existe conectividad autorizada.
+
+### Fase 4 — Persistencia de operaciones y preparación para recuperación
+
+#### Objetivo
+
+Conservar el estado necesario para recuperarse después de cerrar la aplicación o perder la conexión.
+
+#### Implementación
+
+Introducir un repositorio persistente de operaciones y almacenamiento temporal administrado, antes de habilitar archivos grandes.
+
+#### Etapa 4.1 — Base de datos
+
+- [ ] **T4.1.1** Añadir tablas de operaciones activas, bloques y cola.
+- [ ] **T4.1.2** Mantener intactos los registros históricos existentes.
+- [ ] **T4.1.3** Añadir identificadores únicos para evitar recibos e historiales duplicados.
+- [ ] **T4.1.4** Serializar escrituras mediante un propietario de SQLite en un isolate.
+- [ ] **T4.1.5** Ejecutar migraciones en transacciones.
+- [ ] **T4.1.6** Convertir estados activos en “interrumpido” al recuperar un proceso terminado.
+
+#### Etapa 4.2 — Archivos temporales
+
+- [ ] **T4.2.1** Separar instantáneas de origen, recepción parcial y archivos publicados.
+- [ ] **T4.2.2** Sustituir la limpieza general al inicio por una limpieza basada en registros.
+- [ ] **T4.2.3** Conservar operaciones recuperables durante siete días.
+- [ ] **T4.2.4** Mostrar espacio ocupado y permitir descartar operaciones.
+- [ ] **T4.2.5** Reservar espacio lógico antes de aceptar una operación.
+- [ ] **T4.2.6** Mantener un margen mínimo de 512 MiB, sin asumir que la comprobación evita un fallo posterior de disco lleno.
+
+#### Etapa 4.3 — Credenciales de recuperación
+
+- [ ] **T4.3.1** Emitir una credencial aleatoria de 256 bits por transferencia aceptada.
+- [ ] **T4.3.2** Guardar su hash en el anfitrión.
+- [ ] **T4.3.3** Proteger la copia Android con una clave AES-GCM de Android Keystore.
+- [ ] **T4.3.4** Usar DPAPI cuando Windows deba almacenar secretos recuperables.
+- [ ] **T4.3.5** Invalidar la credencial al cancelar, finalizar o expirar la operación.
+- [ ] **T4.3.6** Tras perder la sesión, exigir nuevo emparejamiento y confirmación de reanudación.
+
+Android Keystore almacena las claves criptográficas. La credencial se guarda cifrada en almacenamiento privado. [Documentación de Keystore](https://developer.android.com/privacy-and-security/keystore)
+
+#### Dependencias
+
+Fase 2. Puede desarrollarse después de la fase 3 en la secuencia recomendada.
+
+#### Impacto
+
+Crear `operation_store.dart`, `database_worker.dart`, `storage_budget.dart`, `secure_recovery_store.dart` y el adaptador nativo Android correspondiente. Modificar `history_store.dart`, `file_store.dart` y la inicialización.
+
+#### Riesgos y prevención
+
+Desacuerdo entre disco y base de datos. Al iniciar, reconciliar registros y archivos, verificando el contenido antes de considerarlo recuperable.
+
+#### Validación
+
+Migración desde la base actual, cierre durante una transacción, archivos huérfanos, registros sin archivo, credencial ilegible y espacio insuficiente.
+
+#### Criterios de aceptación
+
+- [ ] Historial y ajustes anteriores conservados.
+- [ ] Reiniciar no elimina parciales válidos.
+- [ ] Las credenciales no aparecen en texto claro.
+- [ ] Una operación ajena no puede recuperarse con su identificador solamente.
+- [ ] La falta de espacio produce un estado controlado.
+
+### Fase 5 — Archivos grandes, bloques y recuperación
+
+#### Objetivo
+
+Transferir archivos de hasta 10 GiB y continuar una operación interrumpida sin reenviar los bloques confirmados que sigan siendo válidos.
+
+#### Implementación
+
+Añadir un motor secuencial de bloques de 2 MiB. Ese tamaño es una decisión inicial que deberá medirse.
+
+#### Etapa 5.1 — Preparación
+
+- [ ] **T5.1.1** Crear una instantánea privada del origen mediante streaming.
+- [ ] **T5.1.2** Calcular tamaño, SHA-256 global y hashes por bloque mientras se copia.
+- [ ] **T5.1.3** Rechazar el exceso de tamaño por bytes reales, aunque el proveedor informe otro valor.
+- [ ] **T5.1.4** Persistir un manifiesto inmutable.
+- [ ] **T5.1.5** Mostrar progreso de preparación.
+- [ ] **T5.1.6** Preparar como máximo el siguiente archivo de la cola.
+
+#### Etapa 5.2 — Transferencia de bloques
+
+- [ ] **T5.2.1** Solicitar un bloque cada vez.
+- [ ] **T5.2.2** Validar índice, longitud esperada y hash.
+- [ ] **T5.2.3** Escribir cada bloque en un archivo temporal propio.
+- [ ] **T5.2.4** Confirmarlo únicamente después de cerrar la escritura y registrar el resultado.
+- [ ] **T5.2.5** Tratar un reenvío idéntico como éxito idempotente.
+- [ ] **T5.2.6** Rechazar un bloque repetido con contenido diferente.
+- [ ] **T5.2.7** Aplicar 30 segundos de inactividad por bloque y tres reintentos por fallo transitorio.
+- [ ] **T5.2.8** Después del límite, pausar y permitir reanudación explícita.
+
+#### Etapa 5.3 — Recuperación
+
+- [ ] **T5.3.1** Revalidar los bloques presentes tras reiniciar.
+- [ ] **T5.3.2** Comparar el manifiesto y su digest con la operación autorizada.
+- [ ] **T5.3.3** Recuperar el mapa de bloques confirmados.
+- [ ] **T5.3.4** Reenviar solo los ausentes o dañados.
+- [ ] **T5.3.5** Rechazar reanudación con credencial, manifiesto o consentimiento incorrectos.
+- [ ] **T5.3.6** Si cambia el certificado del anfitrión, exigir nuevo QR antes de transmitir credenciales.
+
+#### Etapa 5.4 — Finalización
+
+- [ ] **T5.4.1** Ensamblar los bloques mediante streaming.
+- [ ] **T5.4.2** Verificar tamaño y SHA-256 del archivo completo.
+- [ ] **T5.4.3** Publicar en un directorio único, en el mismo volumen.
+- [ ] **T5.4.4** Persistir el resultado antes de enviar el recibo.
+- [ ] **T5.4.5** Liberar bloques, instantánea y credenciales cuando corresponda.
+- [ ] **T5.4.6** Reconciliar una caída ocurrida entre publicación y actualización de base de datos.
+
+Durante el ensamblado pueden coexistir bloques y archivo final. Por ello, el receptor reserva hasta dos veces el tamaño pendiente, más el margen. Esta implementación prioriza recuperación comprobable y evita introducir escritura aleatoria compleja.
+
+#### Dependencias
+
+Fase 4.
+
+#### Impacto
+
+Crear `transfer_manifest.dart`, `chunk_store.dart`, `chunk_transfer_engine.dart`, `recovery_service.dart` y rutas de bloques v2. Modificar almacenamiento, controladores y progreso.
+
+#### Riesgos y prevención
+
+Consumo de disco, corrupción parcial, suspensión, duplicados y coste de hashing. Buffers acotados, cola secuencial, verificación después de reiniciar y mediciones sobre Flutter real.
+
+#### Validación
+
+Archivos de 0 bytes, tamaños alrededor del límite de bloque, 50 MiB, 1 GiB y 10 GiB. Cortar red y proceso durante escritura, confirmación, ensamblado y publicación.
+
+#### Criterios de aceptación
+
+- [ ] Transferencia de 10 GiB verificada en ambos sentidos.
+- [ ] Recuperación tras cerrar ambos procesos.
+- [ ] Bloques confirmados y válidos no se reenvían.
+- [ ] Corrupción de un bloque provoca su recuperación específica.
+- [ ] Cancelar no publica un archivo parcial.
+- [ ] Buffer propio del motor limitado a 16 MiB.
+- [ ] El archivo final conserva el SHA-256 original.
+
+### Fase 6 — Cola, integración Android y Explorador de Windows
+
+#### Objetivo
+
+Usar LocalDrop desde las acciones habituales del sistema operativo y procesar selecciones múltiples.
+
+#### Implementación
+
+Todas las entradas convergen en una bandeja de archivos pendientes. Ninguna inicia un envío automáticamente.
+
+#### Etapa 6.1 — Entrada común y cola
+
+- [ ] **T6.1.1** Crear `IncomingSelection` con identificador de importación, origen y referencias a archivos.
+- [ ] **T6.1.2** Validar hasta 100 elementos por selección.
+- [ ] **T6.1.3** Mostrar archivos inválidos individualmente.
+- [ ] **T6.1.4** Permitir quitar elementos y reordenar la cola.
+- [ ] **T6.1.5** Ejecutar un archivo a la vez con consentimiento individual.
+- [ ] **T6.1.6** Al reiniciar, exigir confirmar la continuación.
+
+#### Etapa 6.2 — Compartir en Android
+
+- [ ] **T6.2.1** Registrar `ACTION_SEND` y `ACTION_SEND_MULTIPLE`.
+- [ ] **T6.2.2** Gestionar arranque en frío y `onNewIntent`.
+- [ ] **T6.2.3** Leer `EXTRA_STREAM` y `ClipData`.
+- [ ] **T6.2.4** Aceptar URI `content://` y utilizar `ContentResolver`.
+- [ ] **T6.2.5** Copiar por streaming mientras el permiso temporal sea válido.
+- [ ] **T6.2.6** No convertir la URI en una supuesta ruta de disco.
+- [ ] **T6.2.7** Si el proceso muere antes de terminar la copia y se pierde el acceso, pedir volver a compartir el elemento.
+- [ ] **T6.2.8** Distinguir cancelación, proveedor inaccesible y almacenamiento insuficiente.
+
+Android documenta la recepción mediante filtros de intent y extras. La implementación se realizará en la actividad Flutter mediante Kotlin. [Recepción de contenido compartido](https://developer.android.com/develop/ui/compose/sharing/receive)
+
+#### Etapa 6.3 — Integración Windows
+
+- [ ] **T6.3.1** Admitir archivos locales arrastrados a la ventana.
+- [ ] **T6.3.2** Registrar un acceso directo por usuario en **Enviar a**.
+- [ ] **T6.3.3** Recibir argumentos como rutas, sin ejecutar comandos.
+- [ ] **T6.3.4** Coordinar una única instancia mediante mutex y canal local.
+- [ ] **T6.3.5** Restringir el canal al usuario actual y rechazar clientes remotos.
+- [ ] **T6.3.6** Validar tamaño del mensaje, rutas y tipos de archivo.
+- [ ] **T6.3.7** Rechazar directorios, enlaces y archivos virtuales no compatibles con explicación.
+- [ ] **T6.3.8** Añadir “Mostrar en el Explorador”.
+- [ ] **T6.3.9** Desregistrar el acceso directo sin borrar archivos recibidos.
+
+Windows ofrece recepción de archivos arrastrados mediante `WM_DROPFILES`. Para el canal entre instancias debe establecerse una ACL explícita. [Arrastrar archivos](https://learn.microsoft.com/en-us/windows/win32/shell/wm-dropfiles) · [Seguridad de named pipes](https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipe-security-and-access-rights)
+
+#### Dependencias
+
+Fases 1, 4 y 5.
+
+#### Impacto
+
+Crear `incoming_selection.dart`, `selection_inbox.dart`, `transfer_queue.dart`, `ShareIntentBridge.kt`, `windows_shell_integration.cpp/.h` y scripts de registro/desregistro por usuario. Modificar manifiesto, actividad, runner y vistas.
+
+#### Riesgos y prevención
+
+Doble importación, permisos temporales, rutas especiales y activaciones concurrentes. Identificadores de importación, confirmación visible y un único escritor de la cola.
+
+#### Validación
+
+Galería y gestor de archivos, URI de tamaño desconocido, app cerrada/abierta, cien archivos, nombres Unicode, espacios, segunda instancia y proceso interrumpido durante importación.
+
+#### Criterios de aceptación
+
+- [ ] Compartir desde Android abre la revisión de archivos.
+- [ ] Arrastrar y usar Enviar a producen el mismo flujo.
+- [ ] No se inicia una segunda instancia operativa.
+- [ ] No se envían archivos sin acción del usuario.
+- [ ] La integración se instala y retira por usuario.
+- [ ] Las entradas inválidas no bloquean las válidas.
+
+### Fase 7 — Validación integral, rendimiento y preparación de entrega
+
+#### Objetivo
+
+Demostrar que las cinco capacidades funcionan juntas y cerrar documentación, distribución y evidencias.
+
+#### Implementación
+
+Ejecutar recorridos completos sobre los artefactos candidatos, medir rendimiento en dispositivos físicos y preparar una entrega reproducible con documentación actualizada.
+
+#### Etapa 7.1 — Pruebas completas
+
+- [ ] **T7.1.1** Ejecutar descubrimiento → QR → oferta → aceptación → transferencia → historial.
+- [ ] **T7.1.2** Repetir en ambas direcciones.
+- [ ] **T7.1.3** Interrumpir y recuperar una transferencia iniciada desde Compartir/Enviar a.
+- [ ] **T7.1.4** Probar suspensión, pantalla bloqueada, cambio de red y disco lleno.
+- [ ] **T7.1.5** Verificar compatibilidad v1 y comportamiento explícito ante versiones incompatibles.
+
+#### Etapa 7.2 — Rendimiento
+
+- [ ] **T7.2.1** Medir preparación, red, verificación y confirmación por separado.
+- [ ] **T7.2.2** Comparar bloques de 256 KiB, 1 MiB y 2 MiB en cinco repeticiones.
+- [ ] **T7.2.3** Medir memoria del proceso, CPU, fluidez y bytes retransmitidos.
+- [ ] **T7.2.4** Mantener 2 MiB salvo que otra opción mejore al menos 10 % la mediana sin empeorar límites de memoria o recuperación.
+- [ ] **T7.2.5** Registrar dispositivos, versiones, red y dispersión de resultados.
+
+#### Etapa 7.3 — Entrega
+
+- [ ] **T7.3.1** Actualizar README, arquitectura, API, seguridad y guía de uso.
+- [ ] **T7.3.2** Conservar separados los experimentos históricos y los nuevos.
+- [ ] **T7.3.3** Añadir fixtures sintéticos v2 al MCP y actualizar el Skill.
+- [ ] **T7.3.4** Verificar las herramientas MCP antes de afirmar cobertura nueva.
+- [ ] **T7.3.5** Preparar APK y paquete Windows con hashes y procedencia.
+- [ ] **T7.3.6** Configurar firma de distribución cuando el titular facilite la identidad correspondiente.
+- [ ] **T7.3.7** Realizar una prueba de actualización y de instalación limpia.
+- [ ] **T7.3.8** Preparar un video nuevo y una matriz final de cumplimiento.
+
+#### Dependencias
+
+Todas las fases anteriores.
+
+#### Impacto
+
+Pruebas de integración, CI, documentación, evidencias, fixtures MCP y empaquetado.
+
+#### Riesgos y prevención
+
+Diferencias entre emuladores y hardware, builds debug y distribución, o proveedores Android. Registrar qué combinación se probó y conservar los artefactos exactos.
+
+#### Validación
+
+CI del último commit y pruebas físicas del candidato final. `integration_test` permite automatizar recorridos Flutter, pero los diálogos e interacciones nativas requieren pruebas adicionales. [Pruebas de integración Flutter](https://docs.flutter.dev/testing/integration-tests)
+
+#### Criterios de aceptación
+
+Todos los criterios de finalización indicados en la sección 8 de este plan.
+
+## 4. Contratos transversales para el agente ejecutor
+
+### API v2
+
+| Ruta | Contrato |
+|---|---|
+| `POST /sessions` | Canje del token QR. Devuelve sesión y capacidades. |
+| `GET /state` | Instantánea autorizada de sesión y transferencias. |
+| `GET /events` | WebSocket autenticado. |
+| `POST /transfers` | Oferta con manifiesto e identificador idempotente. |
+| `POST /transfers/{id}/decision` | Aceptar o rechazar. |
+| `GET /transfers/{id}` | Estado, revisión y progreso autorizado. |
+| `GET /transfers/{id}/manifest` | Manifiesto inmutable paginado. |
+| `PUT /transfers/{id}/chunks/{index}` | Carga Android → Windows. |
+| `GET /transfers/{id}/chunks/{index}` | Descarga Windows → Android. |
+| `GET /transfers/{id}/chunks` | Estado paginado de bloques. |
+| `POST /transfers/{id}/pause` | Pausa idempotente. |
+| `POST /transfers/{id}/resume` | Credencial, manifiesto y nueva autorización. |
+| `POST /transfers/{id}/finalize` | Iniciar o consultar finalización. |
+| `POST /transfers/{id}/receipt` | Confirmación idempotente de guardado. |
+| `POST /transfers/{id}/cancel` | Cancelación terminal. |
+
+Todas las rutas tienen el prefijo `/localdrop/v2`. Las respuestas JSON se limitan a 64 KiB y los manifiestos se paginan en grupos de hasta 256 hashes.
+
+Durante la fase 2 se puede utilizar una ruta temporal `content` para el transporte completo de hasta 50 MiB. Se anuncia mediante capacidades y deja de ser necesaria para clientes v2 cuando se activa el transporte por bloques.
+
+### Reglas de protocolo
+
+- Autenticación en cabeceras. Nunca en URL.
+- Identificador aleatorio de transferencia asignado por Windows.
+- Clave idempotente asociada a operación y digest de petición.
+- Repetir la misma petición devuelve el mismo resultado.
+- Reutilizar una clave con otro contenido produce conflicto.
+- Los bloques llevan longitud y hash esperados.
+- El servidor limita tamaños antes y durante la lectura.
+- El cliente no sigue redirecciones para peticiones autenticadas.
+- Una sesión solo accede a sus operaciones autorizadas.
+- Las respuestas de error incluyen código estable y mensaje, sin rutas privadas.
+- El manifiesto contiene versión, nombre, tamaño, tamaño de bloque, SHA-256 global y hashes por bloque.
+- El digest del manifiesto se calcula sobre una codificación JSON canónica definida con vectores de prueba.
+
+### Estados
+
+```mermaid
+stateDiagram-v2
+    [*] --> Preparando
+    Preparando --> EnCola
+    EnCola --> EsperandoAceptacion
+    EsperandoAceptacion --> Transferencia: aceptar
+    EsperandoAceptacion --> Rechazada: rechazar
+    Transferencia --> Pausada
+    Transferencia --> Interrumpida
+    Pausada --> Transferencia: reanudar autorizado
+    Interrumpida --> Transferencia: recuperar autorizado
+    Transferencia --> Verificando
+    Verificando --> ConfirmacionPendiente: publicado localmente
+    ConfirmacionPendiente --> Completada: recibo confirmado
+    ConfirmacionPendiente --> ConfirmacionPendiente: consultar o reintentar recibo
+    Transferencia --> Cancelada
+    Pausada --> Cancelada
+    Interrumpida --> Cancelada
+    Verificando --> Fallida: integridad incorrecta
+```
+
+La implementación conservará por separado el estado local y el resultado conocido del otro equipo. Un archivo guardado con recibo perdido permanece localmente disponible.
+
+## 5. Hoja de ruta y dependencias
+
+| Hito | Fases | Resultado utilizable |
+|---|---|---|
+| H0 | 0 | Base reproducible y contratos cerrados. |
+| H1 | 1 | Interfaz nueva con funciones actuales. |
+| H2 | 2 | Ofertas automáticas y confirmación fiable. |
+| H3 | 3 | Anfitriones visibles en la LAN. |
+| H4 | 4 | Estado persistente y parciales administrados. |
+| H5 | 5 | Archivos grandes y recuperación. |
+| H6 | 6 | Compartir Android, arrastrar y Enviar a Windows. |
+| H7 | 7 | Candidato final probado y documentado. |
+
+```mermaid
+flowchart TD
+    F0["F0 · Base y contratos"] --> F1["F1 · Arquitectura e interfaz"]
+    F1 --> F2["F2 · Sesiones y eventos"]
+    F2 --> F3["F3 · Descubrimiento"]
+    F2 --> F4["F4 · Persistencia y recuperación"]
+    F4 --> F5["F5 · Archivos grandes"]
+    F1 --> F6["F6 · Integración con sistemas"]
+    F5 --> F6
+    F3 --> F7["F7 · Validación integral"]
+    F6 --> F7
+```
+
+La secuencia recomendada es **F0 → F1 → F2 → F3 → F4 → F5 → F6 → F7**. El diagrama muestra que F4 no depende técnicamente del descubrimiento.
+
+### Prioridades y complejidad
+
+| Fase | Prioridad | Complejidad | Principal dificultad |
+|---|---|---|---|
+| F0 | P0 | Media | Coherencia contractual y referencia verificable. |
+| F1 | P0 | Media | Reorganizar sin cambiar comportamiento. |
+| F2 | P0 | Alta | Sesiones, reconexión e idempotencia. |
+| F3 | P1 | Alta | APIs nativas, permisos y redes. |
+| F4 | P0 | Alta | Consistencia entre disco y SQLite. |
+| F5 | P0 | Muy alta | Recuperación correcta después de fallos. |
+| F6 | P1 | Alta | URI, permisos temporales y activación nativa. |
+| F7 | P0 | Alta | Evidencia física y distribución. |
+
+P0 identifica dependencias y condiciones de cierre. P1 sigue siendo obligatorio para los cinco objetivos.
+
+## 6. Estrategia de pruebas e integración
+
+Cada tarea conductual comienza con una prueba que reproduce el comportamiento esperado o el fallo. Las pruebas existentes se conservan.
+
+| Nivel | Cobertura |
+|---|---|
+| Unitarias | Estados, límites, manifiestos, hashes, caducidad, idempotencia. |
+| Persistencia | Migraciones, unicidad, reconciliación y limpieza. |
+| Contrato | v1/v2, JSON inválido, capacidades y permisos por operación. |
+| Transporte real | HTTPS/WSS, pinning, reconexión y recibos perdidos. |
+| Widgets | Navegación, accesibilidad, progreso y errores. |
+| Nativas | NSD, URI compartidas, arrastrar archivos y segunda instancia. |
+| Integración | Recorrido completo entre dos procesos. |
+| Físicas | Android ↔ Windows, distintas redes, suspensión y recuperación. |
+| Rendimiento | Memoria, tiempos, CPU y retransmisión. |
+
+### Matriz mínima de fallos
+
+- Red perdida antes y después de aceptar.
+- Corte a mitad de un bloque.
+- Corte después de confirmar un bloque.
+- Cierre durante el ensamblado.
+- Cierre después de publicar y antes de registrar el resultado.
+- Recibo perdido o duplicado.
+- Certificado cambiado.
+- Sesión caducada.
+- Credencial de recuperación incorrecta.
+- Bloque o manifiesto alterado.
+- Espacio agotado durante escritura.
+- URI revocada.
+- Permiso de red o cámara denegado.
+- Anuncio falso o servicio desaparecido.
+- Cancelación repetida y reanudación de una operación cancelada.
+
+### Integración Git
+
+1. Crear una rama `codex/localdrop-v2-f<numero>-<tema>` desde el `main` verificado.
+2. Mantener PR pequeños por etapa funcional.
+3. Ejecutar pruebas focales durante el trabajo y regresión al cerrar.
+4. Incluir análisis, formato, pruebas, migraciones y builds pertinentes en CI.
+5. Revisar diff completo, secretos, dependencias y `git diff --check`.
+6. Registrar evidencia con commit, comando, entorno y resultado.
+7. Verificar checks correspondientes al último commit antes del merge.
+8. Conservar aprobación humana para merge y publicación.
+
+La reversión de una fase debe poder desactivar sus capacidades nuevas. **No se ejecutarán binarios antiguos sobre una base migrada sin verificar su compatibilidad**, porque el almacenamiento actual rechaza versiones superiores.
+
+## 7. Checklist general de ejecución
+
+- [x] Alcance nuevo registrado y MVP histórico preservado.
+- [x] Herramientas y SDK efectivos identificados.
+- [x] Contratos API, QR, estados y migraciones documentados.
+- [x] Pruebas actuales reproducidas.
+- [x] Problemas de confirmación y caducidad cubiertos.
+- [ ] Interfaz nueva accesible y adaptable.
+- [ ] Sesiones y eventos seguros operativos.
+- [ ] Descubrimiento y permisos validados.
+- [ ] Migración sin pérdida de historial.
+- [ ] Credenciales de recuperación protegidas.
+- [ ] Gestión de espacio y limpieza verificadas.
+- [ ] Transferencias grandes verificadas en ambos sentidos.
+- [ ] Recuperación después de reiniciar ambos equipos.
+- [ ] Cola y consentimiento por archivo.
+- [ ] Compartir Android en arranque frío y caliente.
+- [ ] Arrastrar y Enviar a Windows.
+- [ ] Instalación y desregistro por usuario.
+- [ ] CI verde sobre el commit candidato.
+- [ ] Pruebas físicas ligadas a los artefactos finales.
+- [ ] Investigación, MCP y Skill actualizados con evidencia auténtica.
+- [ ] Firma y empaquetado de distribución resueltos.
+- [ ] Revisión humana final realizada.
+
+## 8. Criterios de finalización del proyecto
+
+La evolución estará terminada cuando se cumplan conjuntamente estas condiciones.
+
+1. **Interfaz completa.** Los cinco flujos principales tienen estados de carga, error, cancelación y éxito, con navegación accesible.
+2. **Descubrimiento comprobado.** Android encuentra anfitriones en la red de referencia y el sistema conserva una alternativa cuando multicast falla.
+3. **Solicitudes automáticas.** Las ofertas aparecen sin consulta manual y sobreviven a la reconexión del canal de eventos.
+4. **Transferencias grandes verificadas.** Un archivo de 10 GiB se transmite en cada dirección con tamaño y SHA-256 coincidentes.
+5. **Recuperación demostrada.** Se recuperan cortes de red y proceso, incluyendo reinicio de ambos equipos.
+6. **Integración nativa comprobada.** Funcionan Compartir Android, arrastrar archivos y Enviar a Windows con la aplicación abierta y cerrada.
+7. **Datos conservados.** La actualización mantiene historial y ajustes. Cancelar y limpiar respetan archivos publicados.
+8. **Seguridad comprobada.** Certificados incorrectos, credenciales inválidas, traversal y contenido alterado se rechazan en pruebas.
+9. **Recursos acotados.** El motor respeta sus límites de buffers, cola y almacenamiento. Las mediciones reales quedan documentadas.
+10. **Entrega reproducible.** Código, CI, artefactos, hashes y evidencias corresponden al mismo candidato.
+11. **Limitaciones explícitas.** La documentación explica roles, plataformas, red local y comportamiento ante suspensión.
+12. **Cierre humano.** El titular revisa el candidato y decide su publicación. La autorización previa del MVP no se extiende automáticamente a un release de esta evolución.
+
+Este plan deja definidos los mecanismos y valores iniciales. Las decisiones condicionadas a mediciones —como el tamaño de bloque— incluyen una regla de selección. Las capacidades condicionadas a hardware o permisos deberán quedar marcadas como pendientes hasta comprobarlas, sin sustituirlas por resultados simulados.
+
+## 9. Instrucciones de uso y registro para el siguiente agente
+
+1. Leer este documento y las instrucciones vigentes del repositorio.
+2. Verificar que exista una autorización posterior para comenzar la implementación. La petición que creó este archivo fue exclusivamente documental.
+3. Cuando exista esa autorización, comenzar por F0 y verificar el estado real del checkout. Los datos de versiones, configuración y resultados anteriores pueden haber cambiado.
+4. Respetar dependencias, alcance y criterios de aceptación. No marcar tareas por la mera existencia de código.
+5. Registrar junto a cada tarea completada el commit y la evidencia pertinente. Distinguir pruebas automatizadas, observación física y resultados reportados por terceros.
+6. Mantener pendientes las tareas que requieran hardware o autorizaciones todavía no disponibles y continuar únicamente con trabajo independiente autorizado.
+7. Si una comprobación invalida una decisión del plan, documentar el hallazgo y la modificación técnica antes de ejecutar tareas dependientes. No presentar una alternativa sin validar como si fuera el diseño original.
+8. Al cerrar cada fase, informar archivos, pruebas observadas, errores corregidos, limitaciones, Git y acciones humanas pendientes.
+
+La creación de este archivo no cambia `AGENTS.md`, la especificación activa ni las autorizaciones anteriores.
+
+## 10. Registro de ejecución autorizado
+
+### F0 — base y contratos (14/12/2026)
+
+- Estado: criterios técnicos locales satisfechos. Evidencia y punto exacto de continuación: [checkpoint F0](../evidencias/v2/f0/checkpoint.md). F1 puede continuar sin esperar merge humano.
+- T0.1.1–T0.1.5: HEAD, cambios locales, Flutter/Dart, SDK Android efectivo y firma debug registrados. Sin instalación ni cambio de dependencias.
+- T0.2.1–T0.2.6: SDD, API, escenarios, ADR-07 e instrucciones actualizados; copias literales del alcance anterior preservadas.
+- T0.3.1–T0.3.4: 4 fallos RED reproducidos; 32 pruebas GREEN y análisis sin incidencias. T0.3.3 cubre cancelación, parada lógica y cambio de red controlado; caída real de proceso/suspensión/interfaz física queda pendiente en F7. No se atribuye prueba física a loopback.
+- Decisión D0-01: conservar caducidad fail-closed de v1; desacoplar QR/sesión solamente en v2. V1 corrige bloqueo por recibo perdido sin anunciar recuperación/recibos tardíos.
+- Decisión D0-02: usar ramas/PR apilados para continuar fases verificadas sin eludir aprobación humana de merge.
+- Decisión D0-03: oferta de manifiesto incluye carga paginada de hashes antes del consentimiento; evita contradecir JSON máximo 64 KiB con 5120 hashes de un archivo de 10 GiB. Contrato en api-v2.md.
+- Pendientes globales: hardware Android↔Windows, permisos/dispositivos cuando sean necesarios, firma de distribución del titular, CI del candidato, merge/publicación humanos. Nada de ello se declara aprobado o ejecutado.
+- Siguiente tarea: F1, pruebas RED de navegación adaptativa/errores y extracción de controladores/vistas. Commits: se anotan después de crearlos.

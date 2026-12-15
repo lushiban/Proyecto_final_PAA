@@ -1,5 +1,7 @@
 # LocalDrop — SDD activa v2.0 (MVP acotado)
 
+> Desde el 14/12/2026 la evolución autorizada se especifica en [evolucion-v2.md](evolucion-v2.md). Este contrato sigue aplicando a `/lite/v1`; sus exclusiones no limitan las fases v2 autorizadas. Copia histórica literal: `docs/history/mvp-2026-12-14/spec.md`. No confundir versión documental 2.0 del MVP con protocolo `/localdrop/v2`.
+
 **Ratificación humana:** 08/12/2026. Fuente detallada: [MVP y plan](../docs/mvp_entrega.md), §§2–3, 6–9; [alcance retirado](../docs/cambio_alcance.md). El contrato v1.3 permanece en Git `fdf21f235bb96fcc402775c9a75813617f130828` y en el tag `scope/pre-mvp-v1.3`. La aprobación del profesor no está documentada.
 
 ## Producto y prioridades
