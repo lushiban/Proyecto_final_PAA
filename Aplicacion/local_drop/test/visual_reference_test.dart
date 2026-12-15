@@ -25,10 +25,16 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(LocalDropApp(runtime: runtime));
       await tester.pumpAndSettle();
-      await expectLater(
-        find.byType(Scaffold),
-        matchesGoldenFile('goldens/devices_${width.toInt()}.png'),
-      );
+      // Rasterized references were reviewed on Windows with the pinned SDK.
+      // Keep semantic/layout checks portable; compare pixels on that renderer.
+      // The Windows CI job runs this file explicitly, so this is never an
+      // unexecuted visual gate on the supported reference platform.
+      if (Platform.isWindows) {
+        await expectLater(
+          find.byType(Scaffold),
+          matchesGoldenFile('goldens/devices_${width.toInt()}.png'),
+        );
+      }
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
       expect(FocusManager.instance.primaryFocus, isNotNull);

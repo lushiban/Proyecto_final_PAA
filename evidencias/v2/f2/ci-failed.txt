@@ -1,0 +1,136 @@
+Ubuntu analysis, tests and APK	Test with coverage	﻿2026-12-15T15:40:59.6171424Z ##[group]Run flutter --no-version-check test --no-pub --coverage
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:40:59.6172216Z ^[[36;1mflutter --no-version-check test --no-pub --coverage^[[0m
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:40:59.6208832Z shell: /usr/bin/bash -e {0}
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:40:59.6209236Z env:
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:40:59.6209512Z   FLUTTER_VERSION: 3.47.1
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:40:59.6209913Z   FLUTTER_REVISION: 6655482ec06e547f90abf8ae7590466f4415978d
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:40:59.6210399Z   FLUTTER_SUPPRESS_ANALYTICS: true
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:40:59.6210910Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:40:59.6211580Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:40:59.6212380Z   MAVEN_ARGS: -ntp
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:40:59.6212651Z ##[endgroup]
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:02.2549522Z
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:09.8375280Z ##[group]✅ Passing tests
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:09.8376899Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/v2_contract_test.dart: F2 QR is consumed atomically and the session outlives the QR
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:09.8795080Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/v2_contract_test.dart: F2 polling does not extend idle expiry and restart rejects sessions
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:09.9119943Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/v2_contract_test.dart: F2 request body and version are validated before issuing a session
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:10.5164986Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/v2_contract_test.dart: F2 pinned HTTPS/WSS delivers automatic offers and both file directions
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:10.6050862Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/v2_contract_test.dart: F2 lost receipt frees slot and late duplicate receipts update one history row
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:10.6543734Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/v2_contract_test.dart: F2 WSS authenticates before upgrade and bounds unacknowledged events
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:11.8190365Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/v2_offers_widget_test.dart: F2 automatic request is visible and requires explicit UI consent
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:11.9145789Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/v2_contract_test.dart: F2 event reconnect retrieves a missed offer over HTTPS
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:11.9468538Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/v2_contract_test.dart: F2 restart invalidates the previous session
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:11.9781209Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/v2_contract_test.dart: F2 stopping closes HTTPS even if terminal history cannot be written
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.4267262Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/widget_test.dart: L-AC-11: three MVP views are reachable
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8519018Z ##[endgroup]
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8520703Z ##[group]❌ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/visual_reference_test.dart: F1 visual reference and keyboard at 360.0 (failed)
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8521769Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8522515Z The following assertion was thrown while running async test code:
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8523035Z Golden "goldens/devices_360.png": Pixel test failed, 1.98%, 6420px diff detected.
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8523533Z Failure feedback can be found at
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8524122Z /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/failures
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8524474Z
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8524597Z When the exception was thrown, this was the stack:
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8525014Z #0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8525552Z <asynchronous suspension>
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8526572Z #1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8527024Z <asynchronous suspension>
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8527256Z <asynchronous suspension>
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8527589Z #3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8527953Z <asynchronous suspension>
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8528177Z <asynchronous suspension>
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8528524Z #5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8528910Z <asynchronous suspension>
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8529441Z #6      main.<anonymous closure> (file:///home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/visual_reference_test.dart:28:7)
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8530066Z <asynchronous suspension>
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8530431Z #7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8530833Z <asynchronous suspension>
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8531183Z #8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8531549Z <asynchronous suspension>
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8531751Z <asynchronous suspension>
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8532223Z (elided 3 frames from dart:async and package:stack_trace)
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8532609Z
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8532722Z The exception was caught asynchronously.
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8533215Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8533562Z Test failed. See exception logs above.
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8533878Z The test description was: F1 visual reference and keyboard at 360.0
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8534099Z
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:14.8534426Z ##[endgroup]
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6706610Z ##[group]❌ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/visual_reference_test.dart: F1 visual reference and keyboard at 1280.0 (failed)
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6708671Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6709609Z The following assertion was thrown while running async test code:
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6710464Z Golden "goldens/devices_1280.png": Pixel test failed, 0.63%, 7295px diff detected.
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6711199Z Failure feedback can be found at
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6712361Z /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/failures
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6712805Z
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6712972Z When the exception was thrown, this was the stack:
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6713450Z #0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6713909Z <asynchronous suspension>
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6714423Z #1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6715026Z <asynchronous suspension>
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6715338Z <asynchronous suspension>
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6715748Z #3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6716204Z <asynchronous suspension>
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6716554Z <asynchronous suspension>
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6717032Z #5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6717531Z <asynchronous suspension>
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6718248Z #6      main.<anonymous closure> (file:///home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/visual_reference_test.dart:28:7)
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6718976Z <asynchronous suspension>
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6719571Z #7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6720121Z <asynchronous suspension>
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6720581Z #8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6721088Z <asynchronous suspension>
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6721715Z <asynchronous suspension>
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6722141Z (elided 3 frames from dart:async and package:stack_trace)
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6722418Z
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6722558Z The exception was caught asynchronously.
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6723318Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6723774Z Test failed. See exception logs above.
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6724206Z The test description was: F1 visual reference and keyboard at 1280.0
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6724524Z
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:15.6725113Z ##[endgroup]
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:16.5508767Z ##[group]✅ Passing tests
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:16.5521116Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/adaptive_layout_test.dart: F1 adaptive navigation at 360.0 and 200% text
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:16.7722810Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/app_failure_test.dart: F1 user failures never expose exception text or private paths
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:16.9748639Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/adaptive_layout_test.dart: F1 adaptive navigation at 839.0 and 200% text
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:17.1948826Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/adaptive_layout_test.dart: F1 adaptive navigation at 840.0 and 200% text
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:17.3924158Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/adaptive_layout_test.dart: F1 adaptive navigation at 1280.0 and 200% text
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:17.7996447Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/filesystem_safety_test.dart: same name received twice: both files kept with exact bytes
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:17.8071512Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/filesystem_safety_test.dart: traversal and reserved names are rejected on both stores
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:17.8256170Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/filesystem_safety_test.dart: failing storage does not publish, keeps prior files, cleans work
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:18.5982971Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/pairing_code_test.dart: QR round trips a single public certificate and a temporary token
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:18.6103912Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/pairing_code_test.dart: QR rejects expired, malformed, oversized and foreign data
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:18.6163289Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/pairing_code_test.dart: F2 QR v2 preserves the envelope and keeps the v1 reader
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:18.6203446Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/pairing_code_test.dart: the public PEM field rejects a second certificate or private block
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:18.9684524Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/history_store_test.dart: L-RF-10: average operation rate uses elapsed microseconds
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:19.0233924Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/history_store_test.dart: L-AC-01: settings and history persist after reopen
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:20.1550477Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/windows_pairing_test.dart: Windows starts TLS with an immutable platform-channel response
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:20.1875083Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/session_service_test.dart: F2 activity extends idle but never the eight-hour absolute lifetime
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:20.1911477Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/session_service_test.dart: F2 invalid credentials do not update activity
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:21.2911016Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/domain_test.dart: L-AC-06 / L-RF-06: metadata accepts empty and 50 MiB inclusive
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:21.2970728Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/domain_test.dart: L-AC-06 / L-RF-06: metadata rejects larger size, path, controls and malformed SHA-256
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:21.3017450Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/domain_test.dart: L-AC-03 / L-AC-09: one operation pending content forbidden; acceptance permits one start
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:21.3045292Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/domain_test.dart: L-AC-03 / L-AC-09: one operation rejected offer cannot be reused
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:22.3457208Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/file_store_test.dart: L-RF-12: startup cleans only owned incomplete work
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:22.3729156Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/file_store_test.dart: L-AC-06/07: snapshot and verified save, including empty
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:22.3825992Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/file_store_test.dart: L-AC-07/08: bad digest is not published
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:22.3922703Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/controllers_transfer_test.dart: F1 separated controllers transfer, review and record in both directions
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:24.0363215Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/https_security_test.dart: L-AC-02: token F0 lost download receipt releases the host after sixty seconds
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:24.4877474Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/https_security_test.dart: L-AC-02: token F0 v1 expiry during upload rejects publication and clears client activity
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:24.9256084Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/https_security_test.dart: L-AC-02: token F0 stop while awaiting consent terminates the client operation
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:25.3846694Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/https_security_test.dart: L-AC-02: token F0 cancellation before consent never publishes content
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:25.4375539Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/https_security_test.dart: L-AC-02: token F0 small file downloads over real HTTPS with confirmation
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:25.4678300Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/https_security_test.dart: L-AC-02: token incorrect token is rejected and no sensitive request succeeds
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:25.4989234Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/https_security_test.dart: L-AC-02: token restart invalidates the previous token
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:25.5242387Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/https_security_test.dart: L-AC-02: token token expires after ten minutes without restarting host
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:25.5569778Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/https_security_test.dart: L-AC-02: TLS peer identity a valid TLS connection with the wrong QR pin sends no HTTP request
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:25.6008475Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/https_security_test.dart: L-AC-02: TLS peer identity client rejects a certificate it was not configured with
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:25.6235842Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/https_security_test.dart: L-AC-02: TLS peer identity raw HttpClient trusting another cert fails the handshake
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:26.0734296Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/https_security_test.dart: L-AC-03: content before consent a network change blocks new pairing and preserves the admitted upload
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:26.5211421Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/https_security_test.dart: L-AC-03: content before consent upload content before decision is refused and file kept intact
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:26.5457128Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/https_security_test.dart: L-AC-03: content before consent download content before decision is refused
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:26.5734793Z ✅ /home/runner/work/Proyecto_final_PAA/Proyecto_final_PAA/Aplicacion/local_drop/test/https_security_test.dart: L-AC-03: content before consent rejected offer cannot then be downloaded
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:27.0175128Z ##[endgroup]
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:27.0175316Z
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:27.0195262Z ##[error]51 tests passed, 2 failed.
+Ubuntu analysis, tests and APK	Test with coverage	2026-12-15T15:41:27.0722449Z ##[error]Process completed with exit code 1.
