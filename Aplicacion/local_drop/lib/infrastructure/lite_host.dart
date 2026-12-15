@@ -6,6 +6,8 @@ import 'dart:math';
 import '../domain/transfer.dart';
 import 'file_store.dart';
 import 'history_store.dart';
+import 'session_service.dart';
+import 'v2_host.dart';
 
 class LiteHost {
   LiteHost(this.files, this.history, {DateTime Function()? now})
@@ -15,6 +17,9 @@ class LiteHost {
   final HistoryStore history;
   final DateTime Function() _now;
   final coordinator = SingleTransferCoordinator();
+  V2Host? v2;
+  bool _v2Paired = false;
+  bool get busy => coordinator.busy || v2?.busy == true;
   final _changes = StreamController<void>.broadcast();
   HttpServer? _server;
   PreparedFile? _offeredSource;
@@ -38,7 +43,8 @@ class LiteHost {
   bool get running => _server != null;
   DateTime? get expires => _expires;
   int get receivedBytes => _receivedBytes;
-  bool get canPair => running && !_pairingSuspended && _tokenIsValid;
+  bool get canPair =>
+      running && !_pairingSuspended && !_v2Paired && _tokenIsValid;
 
   bool get _tokenIsValid {
     final expiry = _expires;
@@ -86,7 +92,25 @@ class LiteHost {
     _expires = _now().toUtc().add(const Duration(minutes: 10));
     _failedAuth = 0;
     _pairingSuspended = false;
+    _v2Paired = false;
     _server = server;
+    v2 = V2Host(
+      files: files,
+      history: history,
+      now: _now,
+      sessions: SessionService(
+        pairToken: _token!,
+        pairExpires: _expires!,
+        now: _now,
+      ),
+      canAdmit: () => !coordinator.busy,
+      canPair: () => canPair,
+      onPair: () {
+        _v2Paired = true;
+        _changes.add(null);
+      },
+      onChange: () => _changes.add(null),
+    );
     server.listen(_handle);
     _deadlineTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       unawaited(
@@ -111,6 +135,13 @@ class LiteHost {
     final server = _server;
     _server = null;
     await server?.close(force: true);
+    try {
+      await v2?.stop();
+    } catch (_) {
+      historyWriteFailed = true;
+    } finally {
+      v2 = null;
+    }
     await _offeredSource?.dispose();
     _offeredSource = null;
     if (coordinator.busy) coordinator.interrupt(coordinator.id!);
@@ -139,7 +170,7 @@ class LiteHost {
   }
 
   Future<void> offerDownload(PreparedFile file) async {
-    if (!canPair) {
+    if (!canPair || v2?.busy == true) {
       throw StateError('Reinicia el anfitrión para iniciar otra transferencia');
     }
     final id = _randomHex(16);
@@ -156,6 +187,7 @@ class LiteHost {
   }
 
   bool _authorized(HttpRequest request) {
+    if (_v2Paired) return false;
     final token = _token;
     if (token == null || !_tokenIsValid) {
       return false;
@@ -272,6 +304,10 @@ class LiteHost {
 
   Future<void> _handle(HttpRequest request) async {
     try {
+      if (request.uri.path.startsWith('/localdrop/v2/')) {
+        await v2!.handle(request);
+        return;
+      }
       if (!_authorized(request)) {
         await _reply(request, HttpStatus.unauthorized);
         return;
@@ -286,6 +322,10 @@ class LiteHost {
           await _reply(request, HttpStatus.ok, {'version': 1});
         }
       } else if (method == 'POST' && path == '/lite/v1/transfers') {
+        if (v2?.busy == true) {
+          await _reply(request, HttpStatus.conflict);
+          return;
+        }
         if (_pairingSuspended) {
           await _reply(request, HttpStatus.serviceUnavailable);
           return;

@@ -38,6 +38,7 @@ class PairingCode {
     this.token,
     this.expires,
     this.certificateDer,
+    this.version,
   );
 
   // Fits one QR in byte mode at error correction M, including the envelope.
@@ -50,6 +51,7 @@ class PairingCode {
   final String token;
   final DateTime expires;
   final Uint8List certificateDer;
+  final int version;
 
   static String encodeSession({
     required String ip,
@@ -58,6 +60,7 @@ class PairingCode {
     required DateTime expires,
     required Uint8List certificateDer,
     required DateTime now,
+    int version = 1,
   }) {
     final value = PairingCode._(
       ip,
@@ -65,6 +68,7 @@ class PairingCode {
       token,
       expires,
       certificateDer,
+      version,
     ).encode();
     if (value.length > maxLength) {
       throw StateError(
@@ -76,7 +80,7 @@ class PairingCode {
   }
 
   String encode() => jsonEncode({
-    'v': 1,
+    'v': version,
     'ip': ip,
     'p': port,
     't': token,
@@ -96,7 +100,7 @@ class PairingCode {
     if (decoded is! Map<String, dynamic> ||
         decoded.length != 6 ||
         decoded['v'] is! int ||
-        decoded['v'] != 1) {
+        (decoded['v'] != 1 && decoded['v'] != 2)) {
       throw invalid;
     }
     final ip = decoded['ip'];
@@ -142,6 +146,7 @@ class PairingCode {
       token,
       DateTime.fromMillisecondsSinceEpoch(expiry, isUtc: true),
       der,
+      decoded['v'] as int,
     );
   }
 

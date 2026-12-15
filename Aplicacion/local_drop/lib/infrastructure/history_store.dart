@@ -191,4 +191,53 @@ class HistoryStore {
       }
     });
   }
+
+  /// Reconcile a v2 terminal result without inserting a second history entry.
+  /// Legacy duplicate rows, if any, remain intact; only the latest matching row
+  /// is updated. F4 adds the persistent operation/receipt constraints.
+  Future<void> upsert(TransferRecord record) async {
+    final databasePath = path;
+    await Isolate.run(() {
+      final db = sqlite3.open(databasePath);
+      try {
+        db.execute('PRAGMA busy_timeout = 5000');
+        db.execute('BEGIN IMMEDIATE');
+        final existing = db.select(
+          'SELECT id FROM transfers WHERE operation_id = ? AND direction = ? ORDER BY id DESC LIMIT 1',
+          [record.operationId, record.direction],
+        );
+        final values = [
+          record.name,
+          record.size,
+          record.sha256,
+          record.status,
+          record.bytes,
+          record.startedAt.toUtc().toIso8601String(),
+          record.finishedAt.toUtc().toIso8601String(),
+          record.localPath,
+          record.error,
+        ];
+        if (existing.isEmpty) {
+          db.execute(
+            '''INSERT INTO transfers (name,size,sha256,status,bytes,started_at,finished_at,local_path,error,operation_id,direction)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?)''',
+            [...values, record.operationId, record.direction],
+          );
+        } else {
+          db.execute(
+            '''UPDATE transfers SET name=?,size=?,sha256=?,status=?,bytes=?,started_at=?,finished_at=?,local_path=?,error=? WHERE id=?''',
+            [...values, existing.single['id']],
+          );
+        }
+        db.execute('COMMIT');
+      } catch (_) {
+        try {
+          db.execute('ROLLBACK');
+        } catch (_) {}
+        rethrow;
+      } finally {
+        db.close();
+      }
+    });
+  }
 }

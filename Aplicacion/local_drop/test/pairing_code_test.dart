@@ -57,12 +57,19 @@ void main() {
       qr({'p': 65536}),
       qr({'t': 'other'}),
       qr({'c': 'abcd'}),
-      qr({'v': 2}),
+      qr({'v': 99}),
       qr({'key': 'not allowed'}),
       'a' * 2500,
     ]) {
       expect(() => PairingCode.parse(input, now: now), throwsFormatException);
     }
+  });
+
+  test('F2 QR v2 preserves the envelope and keeps the v1 reader', () {
+    expect(PairingCode.parse(qr(), now: now).version, 1);
+    final code = PairingCode.parse(qr({'v': 2}), now: now);
+    expect(code.version, 2);
+    expect(PairingCode.parse(code.encode(), now: now).version, 2);
   });
 
   test(

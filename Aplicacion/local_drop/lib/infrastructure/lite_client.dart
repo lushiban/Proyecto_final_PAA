@@ -82,26 +82,45 @@ class LiteClient {
   final LocalFileStore files;
   final HistoryStore history;
   late final HttpClient _http;
+  HttpClient get transport => _http;
+  String get authorizationToken => token;
+  int get jsonLimit => 8192;
   bool _cancelled = false;
   String? activeId;
 
-  Uri _uri(String path) =>
-      Uri(scheme: 'https', host: host, port: port, path: path);
+  Uri _uri(String path) {
+    final relative = Uri.parse(path);
+    if (relative.hasScheme ||
+        relative.hasAuthority ||
+        !relative.path.startsWith('/')) {
+      throw const FormatException('Relative protocol path required');
+    }
+    return Uri(
+      scheme: 'https',
+      host: host,
+      port: port,
+      path: relative.path,
+      query: relative.hasQuery ? relative.query : null,
+    );
+  }
 
-  Future<HttpClientRequest> _open(String method, String path) async {
+  Future<HttpClientRequest> openRequest(String method, String path) async {
     final request = await _http.openUrl(method, _uri(path));
     request.followRedirects = false;
-    request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+    request.headers.set(
+      HttpHeaders.authorizationHeader,
+      'Bearer $authorizationToken',
+    );
     request.headers.set(HttpHeaders.cacheControlHeader, 'no-store');
     return request;
   }
 
-  Future<Map<String, dynamic>> _readJson(HttpClientResponse response) async {
+  Future<Map<String, dynamic>> readJson(HttpClientResponse response) async {
     var length = 0;
     final bytes = <int>[];
     await for (final chunk in response) {
       length += chunk.length;
-      if (length > 8192) throw const FormatException('Response too large');
+      if (length > jsonLimit) throw const FormatException('Response too large');
       bytes.addAll(chunk);
     }
     final decoded = jsonDecode(utf8.decode(bytes));
@@ -111,11 +130,11 @@ class LiteClient {
     return decoded;
   }
 
-  Future<HttpClientResponse> _post(
+  Future<HttpClientResponse> postJson(
     String path,
     Map<String, Object?> body,
   ) async {
-    final request = await _open('POST', path);
+    final request = await openRequest('POST', path);
     request.headers.contentType = ContentType.json;
     final bytes = utf8.encode(jsonEncode(body));
     request.contentLength = bytes.length;
@@ -124,18 +143,18 @@ class LiteClient {
   }
 
   Future<void> checkSession() async {
-    final request = await _open('GET', '/lite/v1/session');
+    final request = await openRequest('GET', '/lite/v1/session');
     final response = await request.close();
     if (response.statusCode != HttpStatus.ok) {
       await response.drain<void>();
       throw StateError('Session rejected (${response.statusCode})');
     }
-    final body = await _readJson(response);
+    final body = await readJson(response);
     if (body['version'] != 1) throw StateError('Protocol version mismatch');
   }
 
   Future<RemoteOffer?> current() async {
-    final request = await _open('GET', '/lite/v1/transfers/current');
+    final request = await openRequest('GET', '/lite/v1/transfers/current');
     final response = await request.close();
     if (response.statusCode == HttpStatus.noContent) {
       await response.drain<void>();
@@ -145,7 +164,7 @@ class LiteClient {
       await response.drain<void>();
       throw StateError('Cannot read offer (${response.statusCode})');
     }
-    final json = await _readJson(response);
+    final json = await readJson(response);
     if (json['id'] is! String ||
         json['direction'] is! String ||
         json['state'] is! String ||
@@ -176,7 +195,7 @@ class LiteClient {
     String? id;
     var sent = 0;
     try {
-      final offer = await _post('/lite/v1/transfers', {
+      final offer = await postJson('/lite/v1/transfers', {
         'name': metadata.name,
         'size': metadata.size,
         'sha256': metadata.sha256,
@@ -185,7 +204,7 @@ class LiteClient {
         await offer.drain<void>();
         throw StateError('Offer rejected (${offer.statusCode})');
       }
-      final offered = await _readJson(offer);
+      final offered = await readJson(offer);
       id = offered['id'] as String;
       activeId = id;
       final deadline = DateTime.now().add(const Duration(seconds: 60));
@@ -204,7 +223,10 @@ class LiteClient {
         }
         await Future<void>.delayed(const Duration(milliseconds: 400));
       }
-      final request = await _open('PUT', '/lite/v1/transfers/$id/content');
+      final request = await openRequest(
+        'PUT',
+        '/lite/v1/transfers/$id/content',
+      );
       request.headers.contentType = ContentType.binary;
       request.contentLength = metadata.size;
       await request.addStream(
@@ -220,7 +242,7 @@ class LiteClient {
         await response.drain<void>();
         throw StateError('Upload unconfirmed (${response.statusCode})');
       }
-      final receipt = await _readJson(response);
+      final receipt = await readJson(response);
       if (receipt['id'] != id || receipt['sha256'] != metadata.sha256) {
         throw StateError('Invalid confirmation');
       }
@@ -264,7 +286,7 @@ class LiteClient {
   }
 
   Future<void> decideDownload(String id, bool accept) async {
-    final response = await _post('/lite/v1/transfers/$id/decision', {
+    final response = await postJson('/lite/v1/transfers/$id/decision', {
       'accept': accept,
     });
     await response.drain<void>();
@@ -289,7 +311,7 @@ class LiteClient {
     try {
       await decideDownload(offer.id, true);
       if (_cancelled) throw StateError('Cancelled locally');
-      final request = await _open(
+      final request = await openRequest(
         'GET',
         '/lite/v1/transfers/${offer.id}/content',
       );
@@ -310,7 +332,7 @@ class LiteClient {
         canPublish: () => !_cancelled,
       );
       if (_cancelled) throw StateError('Cancelled locally');
-      final receipt = await _post('/lite/v1/transfers/${offer.id}/receipt', {
+      final receipt = await postJson('/lite/v1/transfers/${offer.id}/receipt', {
         'status': 'saved',
         'sha256': offer.metadata.sha256,
       });
@@ -359,7 +381,7 @@ class LiteClient {
   Future<void> cancel(String id) async {
     _cancelled = true;
     try {
-      final response = await _post('/lite/v1/transfers/$id/cancel', {});
+      final response = await postJson('/lite/v1/transfers/$id/cancel', {});
       await response.drain<void>();
     } catch (_) {
       // Local cancellation still stands; remote cleanup is unconfirmed.
