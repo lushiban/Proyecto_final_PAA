@@ -1,0 +1,16 @@
+00:00 +0: loading C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/discovery_service_test.dart
+00:00 +0: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/discovery_service_test.dart: F3 Windows publication is ephemeral and withdrawal errors remain visible
+00:00 +1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/discovery_service_test.dart: F3 selection clears earlier trust and denied LAN prevents creating a transport
+00:02 +2: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/discovery_service_test.dart: F3 announcements with equal names remain distinct and never establish trust
+00:02 +3: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/discovery_service_test.dart: F3 bounded discovery clears lost and changed-network services
+00:02 +4: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/discovery_service_test.dart: F3 denied LAN permission explains fallback without starting discovery
+00:03 +5: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 QR is consumed atomically and the session outlives the QR
+00:03 +6: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 polling does not extend idle expiry and restart rejects sessions
+00:03 +7: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 request body and version are validated before issuing a session
+00:03 +8: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 pinned HTTPS/WSS delivers automatic offers and both file directions
+00:03 +9: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 lost receipt frees slot and late duplicate receipts update one history row
+00:04 +10: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 WSS authenticates before upgrade and bounds unacknowledged events
+00:04 +11: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 event reconnect retrieves a missed offer over HTTPS
+00:05 +12: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 restart invalidates the previous session
+00:05 +13: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 stopping closes HTTPS even if terminal history cannot be written
+00:05 +14: All tests passed!

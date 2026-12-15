@@ -1,0 +1,2 @@
+Building Windows application...                                    27,6s
+√ Built build\windows\x64\runner\Debug\local_drop.exe

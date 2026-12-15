@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import '../../domain/pairing_code.dart' as pairing;
 import '../../domain/transfer.dart';
 import '../../infrastructure/file_store.dart';
+import '../../infrastructure/discovery_service.dart';
 import '../../infrastructure/history_store.dart';
 import '../../infrastructure/lite_client.dart';
 import '../../infrastructure/lite_host.dart';
@@ -49,7 +50,9 @@ class ConnectionController extends ChangeNotifier {
     required this.v2ClientFactory,
     required this.onTransferChanged,
     required this.isWindows,
+    required this.discovery,
   });
+  final DiscoveryService discovery;
   final DateTime Function() now;
   final ClientFactory clientFactory;
   final HostFactory hostFactory;
@@ -135,10 +138,22 @@ class ConnectionController extends ChangeNotifier {
   }
 
   Future<void> initialize() async {
+    discovery.addListener(_emit);
     settings = await history.settings();
     if (isWindows) await refreshAddresses();
     status = 'Listo para conectar';
     if (!_disposed) _emit();
+    unawaited(discovery.start());
+  }
+
+  void selectDiscovered(DiscoveredHost device) {
+    if (client != null || connecting) return;
+    trustedCertificate = null;
+    certificateFingerprint = null;
+    fingerprintConfirmed = false;
+    status =
+        'Verifica ${device.name} con su QR o importa su certificado público.';
+    _emit();
   }
 
   Future<void> rename(String value) async {
@@ -279,6 +294,19 @@ class ConnectionController extends ChangeNotifier {
         unawaited(checkHostNetwork());
       });
       await checkHostNetwork();
+      if (!_disposed &&
+          host == service &&
+          !hostNetworkChanged &&
+          !compatibilityMode) {
+        await discovery.publish(
+          ip: address.address,
+          port: service.port!,
+          name: settings!.displayName,
+        );
+        if (_disposed || hostNetworkChanged || host != service) {
+          await discovery.withdraw();
+        }
+      }
     } finally {
       changingHost = false;
       if (!_disposed) _emit();
@@ -317,6 +345,7 @@ class ConnectionController extends ChangeNotifier {
   void _invalidateHostNetwork(LiteHost service) {
     hostNetworkChanged = true;
     service.suspendPairing();
+    unawaited(discovery.withdraw());
     _emit();
   }
 
@@ -363,6 +392,7 @@ class ConnectionController extends ChangeNotifier {
     _emit();
     try {
       await _hostEvents?.cancel();
+      await discovery.withdraw();
       await service.stop();
       status = 'Anfitrión detenido';
     } finally {
@@ -414,6 +444,8 @@ class ConnectionController extends ChangeNotifier {
     connecting = true;
     _emit();
     try {
+      await discovery.ensurePermission();
+      if (_disposed) return;
       connection = (useV2 ?? !compatibilityMode)
           ? v2ClientFactory(
               ip,
@@ -474,6 +506,9 @@ class ConnectionController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    discovery.removeListener(_emit);
+    unawaited(discovery.withdraw());
+    discovery.dispose();
     _networkTimer?.cancel();
     unawaited(_hostEvents?.cancel());
     unawaited(_clientEvents?.cancel());

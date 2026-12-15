@@ -277,29 +277,29 @@ Las APIs oficiales permiten registrar servicios en Windows y descubrir servicios
 
 #### Etapa 3.1 — Publicación y descubrimiento
 
-- [ ] **T3.1.1** Publicar únicamente cuando HTTPS esté escuchando.
-- [ ] **T3.1.2** Anunciar versión, identificador efímero de anuncio y capacidades.
-- [ ] **T3.1.3** Excluir tokens, certificados privados y credenciales de recuperación.
-- [ ] **T3.1.4** Resolver IPv4 y puerto.
-- [ ] **T3.1.5** Gestionar aparición, desaparición, cambios y nombres duplicados.
-- [ ] **T3.1.6** Limitar la lista a 100 servicios y cuatro resoluciones simultáneas.
-- [ ] **T3.1.7** Retirar anuncios al detener el anfitrión.
+- [x] **T3.1.1** Publicar únicamente cuando HTTPS esté escuchando.
+- [x] **T3.1.2** Anunciar versión, identificador efímero de anuncio y capacidades.
+- [x] **T3.1.3** Excluir tokens, certificados privados y credenciales de recuperación.
+- [x] **T3.1.4** Resolver IPv4 y puerto.
+- [x] **T3.1.5** Gestionar aparición, desaparición, cambios y nombres duplicados.
+- [x] **T3.1.6** Limitar la lista a 100 servicios y cuatro resoluciones simultáneas.
+- [x] **T3.1.7** Retirar anuncios al detener el anfitrión.
 
 #### Etapa 3.2 — Confianza y redes cambiantes
 
-- [ ] **T3.2.1** Identificar los resultados como dispositivos encontrados.
-- [ ] **T3.2.2** Al seleccionar uno, solicitar QR o procedimiento manual.
-- [ ] **T3.2.3** Usar los datos verificados del QR para establecer confianza.
-- [ ] **T3.2.4** Ante cambio de red, invalidar anuncios y QR antiguos.
-- [ ] **T3.2.5** Conservar la regla de reinicio del anfitrión y el tratamiento explícito de transferencias activas.
+- [x] **T3.2.1** Identificar los resultados como dispositivos encontrados.
+- [x] **T3.2.2** Al seleccionar uno, solicitar QR o procedimiento manual.
+- [x] **T3.2.3** Usar los datos verificados del QR para establecer confianza.
+- [x] **T3.2.4** Ante cambio de red, invalidar anuncios y QR antiguos.
+- [x] **T3.2.5** Conservar la regla de reinicio del anfitrión y el tratamiento explícito de transferencias activas.
 
 #### Etapa 3.3 — Permisos y degradación
 
-- [ ] **T3.3.1** Implementar un adaptador de permisos condicionado por sistema y SDK objetivo.
+- [x] **T3.3.1** Implementar un adaptador de permisos condicionado por sistema y SDK objetivo.
 - [ ] **T3.3.2** Para SDK objetivo 37 o superior, aplicar las reglas documentadas de acceso a LAN.
 - [ ] **T3.3.3** Probar denegación, revocación y retorno desde ajustes.
-- [ ] **T3.3.4** Cuando multicast esté bloqueado, mantener QR/manual y explicar la situación.
-- [ ] **T3.3.5** Documentar reglas mínimas de firewall sin desactivar protecciones globales.
+- [x] **T3.3.4** Cuando multicast esté bloqueado, mantener QR/manual y explicar la situación.
+- [x] **T3.3.5** Documentar reglas mínimas de firewall sin desactivar protecciones globales.
 
 Android documenta restricciones específicas desde Android 17 para aplicaciones que apuntan a API 37 o superior. Un QR no elimina los permisos necesarios para abrir una conexión local. [Permisos de red local](https://developer.android.com/privacy-and-security/local-network-permission)
 
@@ -856,3 +856,12 @@ El 15/12/2026 el titular autorizó expresamente subir `codex/localdrop-v2-*` a `
 - CI F0: ambos checks SUCCESS sobre f4131ad. F1 sin checks por filtro de base; F2 amplía CI para ramas apiladas. No se presume CI de F2 hasta observarlo.
 - Interrupción de aprobación por límite de uso resuelta mediante reintento normal tras «sigue» del titular.
 - Siguiente: F3, adaptadores nativos DNS-SD/NSD, permisos según target efectivo, anuncios no confiables y pruebas locales; validación de red física seguirá pendiente si no hay hardware disponible.
+
+### F3 — descubrimiento y confianza (15/12/2026)
+
+- Implementación Windows DNS-SD / Android NSD, interfaz, permisos del target efectivo y degradación disponibles; [checkpoint F3](../evidencias/v2/f3/checkpoint.md) describe evidencia, límites y continuación.
+- 59/59 pruebas y análisis limpio. Builds Windows/APK debug correctos. Una regresión de contención SQLite se reprodujo RED y corrigió aplicando espera acotada a lecturas/escrituras.
+- T3.1.1–7, T3.2.1–5 y T3.3.1/4/5 acreditan implementación, revisión y pruebas locales; no acreditan red física. T3.3.2 condicionado a migrar el target actual 36 a 37; T3.3.3 y los criterios de red física permanecen pendientes.
+- Guía de red/firewall y decisiones D3-01–03 registradas; sin cambios de firewall ni instalaciones. Capacidades de bloques/recuperación no anunciadas todavía.
+- F2: commits bf08b2f/38ae21e y corrección CI 811fb08, PR borrador #13. El run inicial falló dos goldens por renderizador; CI corregido para compararlos en Windows y mantiene pruebas funcionales en Ubuntu. Verificar run 49581472876 antes de afirmar éxito.
+- Continuación autorizada: F4, persistencia. La falta de hardware de descubrimiento no impide implementar ni verificar la base persistente, independiente de multicast.

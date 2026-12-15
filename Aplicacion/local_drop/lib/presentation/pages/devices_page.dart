@@ -7,6 +7,7 @@ import 'package:pretty_qr_code/pretty_qr_code.dart';
 
 import '../../domain/app_failure.dart';
 import '../../domain/pairing_code.dart';
+import '../../infrastructure/discovery_service.dart';
 import '../controllers/connection_controller.dart';
 import '../pairing_scanner_page.dart';
 import '../widgets/page_content.dart';
@@ -26,6 +27,7 @@ class _DevicesPageState extends State<DevicesPage> {
   final name = TextEditingController();
   bool manualHost = false;
   bool showToken = false;
+  bool manualExpanded = false;
   String? qr;
   Timer? _hideQr;
   Timer? _hideToken;
@@ -177,6 +179,9 @@ class _DevicesPageState extends State<DevicesPage> {
               label: const Text('Iniciar anfitrión'),
             ),
           if (c.isWindows && c.host != null) ...[
+            Text(
+              c.discovery.published ? 'Visible para dispositivos de la red' : 'El descubrimiento no está disponible. Puedes conectar por QR o manualmente.',
+            ),
             if (c.canShowHostQr)
               FilledButton.icon(
                 onPressed: () => userAction(context, _showQr),
@@ -247,6 +252,51 @@ class _DevicesPageState extends State<DevicesPage> {
             ),
         ],
       ),
+      if (c.discovery.platform == DiscoveryPlatform.android && !c.connected)
+        SectionCard(
+          children: [
+            Text(
+              'Dispositivos encontrados',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const Text(
+              'Encontrar un equipo no verifica su identidad. Confírmala antes de conectar.',
+            ),
+            if (c.discovery.status == DiscoveryStatus.searching)
+              const LinearProgressIndicator(),
+            if (c.discovery.status == DiscoveryStatus.unavailable)
+              const Text(
+                'No se encontraron equipos. La red puede bloquear el descubrimiento; prueba QR o conexión manual.',
+              ),
+            if (c.discovery.status == DiscoveryStatus.permissionDenied)
+              const Text(
+                'Permite el acceso a la red local en Ajustes. También es necesario para conectar con QR.',
+              ),
+            for (final device in c.discovery.hosts)
+              ListTile(
+                title: Text(device.name),
+                subtitle: Text(
+                  '${device.ip}:${device.port} · identidad sin verificar',
+                ),
+                leading: const Icon(Icons.computer),
+                onTap: c.connecting
+                    ? null
+                    : () {
+                        c.selectDiscovered(device);
+                        setState(() {
+                          ip.text = device.ip;
+                          port.text = '${device.port}';
+                          token.clear();
+                          manualExpanded = true;
+                        });
+                      },
+              ),
+            OutlinedButton(
+              onPressed: () => userAction(context, c.discovery.start),
+              child: const Text('Buscar de nuevo'),
+            ),
+          ],
+        ),
       SectionCard(
         children: [
           TextField(
@@ -264,6 +314,8 @@ class _DevicesPageState extends State<DevicesPage> {
       ),
       Card(
         child: ExpansionTile(
+          key: ValueKey(manualExpanded),
+          initiallyExpanded: manualExpanded,
           title: const Text('Opciones avanzadas'),
           subtitle: const Text('Conexión manual y diagnóstico'),
           childrenPadding: const EdgeInsets.all(20),

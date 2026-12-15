@@ -1,5 +1,21 @@
 package com.example.local_drop
 
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
 
-class MainActivity : FlutterActivity()
+class MainActivity : FlutterActivity() {
+    private var discovery: NsdBridge? = null
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        discovery = NsdBridge(this, flutterEngine.dartExecutor.binaryMessenger)
+    }
+    override fun onResume() { super.onResume(); discovery?.resume() }
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        discovery?.permissionResult(requestCode)
+    }
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        discovery?.close(); discovery = null
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+}

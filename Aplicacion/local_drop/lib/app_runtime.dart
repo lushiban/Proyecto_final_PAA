@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 
 import 'infrastructure/file_store.dart';
+import 'infrastructure/discovery_service.dart';
 import 'infrastructure/history_store.dart';
 import 'infrastructure/lite_client.dart';
 import 'infrastructure/lite_host.dart';
@@ -24,6 +25,7 @@ class AppRuntime {
     ClientFactory? clientFactory,
     HostFactory? hostFactory,
     V2ClientFactory? v2ClientFactory,
+    DiscoveryService? discovery,
   }) async {
     final now = clock ?? DateTime.now;
     final directory =
@@ -44,6 +46,15 @@ class AppRuntime {
       history: store,
       now: now,
       isWindows: isWindows ?? Platform.isWindows,
+      discovery:
+          discovery ??
+          DiscoveryService(
+            platform: (isWindows ?? Platform.isWindows)
+                ? DiscoveryPlatform.windows
+                : Platform.isAndroid
+                ? DiscoveryPlatform.android
+                : DiscoveryPlatform.unsupported,
+          ),
       clientFactory:
           clientFactory ??
           ((host, port, cert, token, files, history, pin) => LiteClient(

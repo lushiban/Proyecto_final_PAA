@@ -56,7 +56,7 @@ class HistoryStore {
     ).map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
     final databasePath = path;
     await Isolate.run(() {
-      final db = sqlite3.open(databasePath);
+      final db = _openDatabase(databasePath);
       try {
         final version =
             db.select('PRAGMA user_version').single.columnAt(0) as int;
@@ -96,7 +96,7 @@ class HistoryStore {
   Future<LocalSettings> settings() async {
     final databasePath = path;
     return Isolate.run(() {
-      final db = sqlite3.open(databasePath);
+      final db = _openDatabase(databasePath);
       try {
         final row = db
             .select(
@@ -122,7 +122,7 @@ class HistoryStore {
     }
     final databasePath = path;
     await Isolate.run(() {
-      final db = sqlite3.open(databasePath);
+      final db = _openDatabase(databasePath);
       try {
         db.execute('UPDATE settings SET display_name = ? WHERE id = 1', [name]);
       } finally {
@@ -134,7 +134,7 @@ class HistoryStore {
   Future<void> add(TransferRecord record) async {
     final databasePath = path;
     await Isolate.run(() {
-      final db = sqlite3.open(databasePath);
+      final db = _openDatabase(databasePath);
       try {
         db.execute(
           '''INSERT INTO transfers
@@ -164,7 +164,7 @@ class HistoryStore {
   Future<List<TransferRecord>> recent() async {
     final databasePath = path;
     return Isolate.run(() {
-      final db = sqlite3.open(databasePath);
+      final db = _openDatabase(databasePath);
       try {
         return db
             .select('''SELECT operation_id, direction, name, size, sha256,
@@ -198,7 +198,7 @@ class HistoryStore {
   Future<void> upsert(TransferRecord record) async {
     final databasePath = path;
     await Isolate.run(() {
-      final db = sqlite3.open(databasePath);
+      final db = _openDatabase(databasePath);
       try {
         db.execute('PRAGMA busy_timeout = 5000');
         db.execute('BEGIN IMMEDIATE');
@@ -240,4 +240,12 @@ class HistoryStore {
       }
     });
   }
+}
+
+// Reads and writes can overlap while a receipt is persisted. Every connection
+// must honor the bounded lock wait, not only the receipt writer.
+Database _openDatabase(String path) {
+  final db = sqlite3.open(path);
+  db.execute('PRAGMA busy_timeout = 5000');
+  return db;
 }

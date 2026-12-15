@@ -1,0 +1,62 @@
+00:00 +0: loading C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/discovery_service_test.dart
+test/discovery_service_test.dart:4:8: Error: Error when reading 'lib/infrastructure/discovery_service.dart': El sistema no puede encontrar el archivo especificado
+import 'package:local_drop/infrastructure/discovery_service.dart';
+       ^
+test/discovery_service_test.dart:11:13: Error: Undefined name 'DiscoveredHost'.
+    final a=DiscoveredHost.parse(announcement('a'*32));
+            ^^^^^^^^^^^^^^
+test/discovery_service_test.dart:12:13: Error: Undefined name 'DiscoveredHost'.
+    final b=DiscoveredHost.parse(announcement('b'*32));
+            ^^^^^^^^^^^^^^
+test/discovery_service_test.dart:18:18: Error: Undefined name 'DiscoveredHost'.
+      expect(()=>DiscoveredHost.parse(invalid),throwsFormatException);
+                 ^^^^^^^^^^^^^^
+test/discovery_service_test.dart:27:45: Error: Undefined name 'DiscoveryPlatform'.
+    final service=DiscoveryService(platform:DiscoveryPlatform.android,channel:channel,eventStream:events.stream);
+                                            ^^^^^^^^^^^^^^^^^
+test/discovery_service_test.dart:27:19: Error: Method not found: 'DiscoveryService'.
+    final service=DiscoveryService(platform:DiscoveryPlatform.android,channel:channel,eventStream:events.stream);
+                  ^^^^^^^^^^^^^^^^
+test/discovery_service_test.dart:43:45: Error: Undefined name 'DiscoveryPlatform'.
+    final service=DiscoveryService(platform:DiscoveryPlatform.android,channel:channel,eventStream:const Stream.empty());
+                                            ^^^^^^^^^^^^^^^^^
+test/discovery_service_test.dart:43:19: Error: Method not found: 'DiscoveryService'.
+    final service=DiscoveryService(platform:DiscoveryPlatform.android,channel:channel,eventStream:const Stream.empty());
+                  ^^^^^^^^^^^^^^^^
+test/discovery_service_test.dart:44:78: Error: Undefined name 'DiscoveryStatus'.
+    await service.start();expect(calls,['permission']);expect(service.status,DiscoveryStatus.permissionDenied);
+                                                                             ^^^^^^^^^^^^^^^
+00:00 +0 -1: loading C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/discovery_service_test.dart [E]
+  Failed to load "C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/discovery_service_test.dart":
+  Compilation failed for testPath=C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/discovery_service_test.dart: test/discovery_service_test.dart:4:8: Error: Error when reading 'lib/infrastructure/discovery_service.dart': El sistema no puede encontrar el archivo especificado
+  import 'package:local_drop/infrastructure/discovery_service.dart';
+         ^
+  test/discovery_service_test.dart:11:13: Error: Undefined name 'DiscoveredHost'.
+      final a=DiscoveredHost.parse(announcement('a'*32));
+              ^^^^^^^^^^^^^^
+  test/discovery_service_test.dart:12:13: Error: Undefined name 'DiscoveredHost'.
+      final b=DiscoveredHost.parse(announcement('b'*32));
+              ^^^^^^^^^^^^^^
+  test/discovery_service_test.dart:18:18: Error: Undefined name 'DiscoveredHost'.
+        expect(()=>DiscoveredHost.parse(invalid),throwsFormatException);
+                   ^^^^^^^^^^^^^^
+  test/discovery_service_test.dart:27:45: Error: Undefined name 'DiscoveryPlatform'.
+      final service=DiscoveryService(platform:DiscoveryPlatform.android,channel:channel,eventStream:events.stream);
+                                              ^^^^^^^^^^^^^^^^^
+  test/discovery_service_test.dart:27:19: Error: Method not found: 'DiscoveryService'.
+      final service=DiscoveryService(platform:DiscoveryPlatform.android,channel:channel,eventStream:events.stream);
+                    ^^^^^^^^^^^^^^^^
+  test/discovery_service_test.dart:43:45: Error: Undefined name 'DiscoveryPlatform'.
+      final service=DiscoveryService(platform:DiscoveryPlatform.android,channel:channel,eventStream:const Stream.empty());
+                                              ^^^^^^^^^^^^^^^^^
+  test/discovery_service_test.dart:43:19: Error: Method not found: 'DiscoveryService'.
+      final service=DiscoveryService(platform:DiscoveryPlatform.android,channel:channel,eventStream:const Stream.empty());
+                    ^^^^^^^^^^^^^^^^
+  test/discovery_service_test.dart:44:78: Error: Undefined name 'DiscoveryStatus'.
+      await service.start();expect(calls,['permission']);expect(service.status,DiscoveryStatus.permissionDenied);
+                                                                               ^^^^^^^^^^^^^^^
+  .
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/discovery_service_test.dart: loading C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/discovery_service_test.dart
