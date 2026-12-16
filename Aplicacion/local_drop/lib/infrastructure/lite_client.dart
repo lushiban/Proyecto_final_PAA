@@ -9,11 +9,24 @@ import 'file_store.dart';
 import 'history_store.dart';
 
 class RemoteOffer {
-  RemoteOffer(this.id, this.direction, this.metadata, this.state);
+  RemoteOffer(
+    this.id,
+    this.direction,
+    this.metadata,
+    this.state, {
+    this.manifestDigest,
+    this.blockSize,
+    this.blockCount,
+    this.manifestPending = false,
+  });
   final String id;
   final TransferDirection direction;
   final TransferMetadata metadata;
   final TransferState state;
+  final String? manifestDigest;
+  final int? blockSize;
+  final int? blockCount;
+  final bool manifestPending;
 }
 
 class LiteClient {
@@ -37,7 +50,8 @@ class LiteClient {
     _http = HttpClient(context: context);
     _http.findProxy = (_) => 'DIRECT';
     _http.connectionTimeout = const Duration(seconds: 5);
-    _http.maxConnectionsPerHost = 1;
+    // Allow liveness probing alongside an active v1 file transfer without pool starvation.
+    _http.maxConnectionsPerHost = 2;
     _http.autoUncompress = false;
     if (pinnedCertificateDer != null) {
       final pin = List<int>.unmodifiable(pinnedCertificateDer);
@@ -49,28 +63,45 @@ class LiteClient {
             proxyPort != null) {
           throw const HandshakeException('Destino distinto al QR');
         }
+        var cancelled = false;
         final task = await SecureSocket.startConnect(
           host,
           port,
           context: context,
         );
         return ConnectionTask.fromSocket(
-          task.socket.then((socket) {
-            final peer = socket.peerCertificate;
-            final now = DateTime.now();
-            if (peer == null ||
-                !listEquals(peer.der, pin) ||
-                now.isBefore(peer.startValidity) ||
-                !now.isBefore(peer.endValidity)) {
-              socket.destroy();
-              throw const HandshakeException(
-                'El certificado no coincide con el QR o ha caducado',
-              );
-            }
-            // Hand the verified socket to HttpClient before it can send headers.
-            return socket;
-          }),
-          task.cancel,
+          task.socket
+              .timeout(
+                const Duration(seconds: 8),
+                onTimeout: () {
+                  cancelled = true;
+                  task.cancel();
+                  throw TimeoutException('TLS handshake timeout');
+                },
+              )
+              .then((socket) {
+                if (cancelled) {
+                  socket.destroy();
+                  throw const SocketException('Connection attempt cancelled');
+                }
+                final peer = socket.peerCertificate;
+                final now = DateTime.now();
+                if (peer == null ||
+                    !listEquals(peer.der, pin) ||
+                    now.isBefore(peer.startValidity) ||
+                    !now.isBefore(peer.endValidity)) {
+                  socket.destroy();
+                  throw const HandshakeException(
+                    'El certificado no coincide con el QR o ha caducado',
+                  );
+                }
+                // Hand the verified socket to HttpClient before it can send headers.
+                return socket;
+              }),
+          () {
+            cancelled = true;
+            task.cancel();
+          },
         );
       };
     }
@@ -82,26 +113,45 @@ class LiteClient {
   final LocalFileStore files;
   final HistoryStore history;
   late final HttpClient _http;
+  HttpClient get transport => _http;
+  String get authorizationToken => token;
+  int get jsonLimit => 8192;
   bool _cancelled = false;
   String? activeId;
 
-  Uri _uri(String path) =>
-      Uri(scheme: 'https', host: host, port: port, path: path);
+  Uri _uri(String path) {
+    final relative = Uri.parse(path);
+    if (relative.hasScheme ||
+        relative.hasAuthority ||
+        !relative.path.startsWith('/')) {
+      throw const FormatException('Relative protocol path required');
+    }
+    return Uri(
+      scheme: 'https',
+      host: host,
+      port: port,
+      path: relative.path,
+      query: relative.hasQuery ? relative.query : null,
+    );
+  }
 
-  Future<HttpClientRequest> _open(String method, String path) async {
+  Future<HttpClientRequest> openRequest(String method, String path) async {
     final request = await _http.openUrl(method, _uri(path));
     request.followRedirects = false;
-    request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+    request.headers.set(
+      HttpHeaders.authorizationHeader,
+      'Bearer $authorizationToken',
+    );
     request.headers.set(HttpHeaders.cacheControlHeader, 'no-store');
     return request;
   }
 
-  Future<Map<String, dynamic>> _readJson(HttpClientResponse response) async {
+  Future<Map<String, dynamic>> readJson(HttpClientResponse response) async {
     var length = 0;
     final bytes = <int>[];
     await for (final chunk in response) {
       length += chunk.length;
-      if (length > 8192) throw const FormatException('Response too large');
+      if (length > jsonLimit) throw const FormatException('Response too large');
       bytes.addAll(chunk);
     }
     final decoded = jsonDecode(utf8.decode(bytes));
@@ -111,11 +161,11 @@ class LiteClient {
     return decoded;
   }
 
-  Future<HttpClientResponse> _post(
+  Future<HttpClientResponse> postJson(
     String path,
     Map<String, Object?> body,
   ) async {
-    final request = await _open('POST', path);
+    final request = await openRequest('POST', path);
     request.headers.contentType = ContentType.json;
     final bytes = utf8.encode(jsonEncode(body));
     request.contentLength = bytes.length;
@@ -124,18 +174,18 @@ class LiteClient {
   }
 
   Future<void> checkSession() async {
-    final request = await _open('GET', '/lite/v1/session');
+    final request = await openRequest('GET', '/lite/v1/session');
     final response = await request.close();
     if (response.statusCode != HttpStatus.ok) {
       await response.drain<void>();
       throw StateError('Session rejected (${response.statusCode})');
     }
-    final body = await _readJson(response);
+    final body = await readJson(response);
     if (body['version'] != 1) throw StateError('Protocol version mismatch');
   }
 
   Future<RemoteOffer?> current() async {
-    final request = await _open('GET', '/lite/v1/transfers/current');
+    final request = await openRequest('GET', '/lite/v1/transfers/current');
     final response = await request.close();
     if (response.statusCode == HttpStatus.noContent) {
       await response.drain<void>();
@@ -145,7 +195,7 @@ class LiteClient {
       await response.drain<void>();
       throw StateError('Cannot read offer (${response.statusCode})');
     }
-    final json = await _readJson(response);
+    final json = await readJson(response);
     if (json['id'] is! String ||
         json['direction'] is! String ||
         json['state'] is! String ||
@@ -176,7 +226,7 @@ class LiteClient {
     String? id;
     var sent = 0;
     try {
-      final offer = await _post('/lite/v1/transfers', {
+      final offer = await postJson('/lite/v1/transfers', {
         'name': metadata.name,
         'size': metadata.size,
         'sha256': metadata.sha256,
@@ -185,7 +235,7 @@ class LiteClient {
         await offer.drain<void>();
         throw StateError('Offer rejected (${offer.statusCode})');
       }
-      final offered = await _readJson(offer);
+      final offered = await readJson(offer);
       id = offered['id'] as String;
       activeId = id;
       final deadline = DateTime.now().add(const Duration(seconds: 60));
@@ -204,7 +254,10 @@ class LiteClient {
         }
         await Future<void>.delayed(const Duration(milliseconds: 400));
       }
-      final request = await _open('PUT', '/lite/v1/transfers/$id/content');
+      final request = await openRequest(
+        'PUT',
+        '/lite/v1/transfers/$id/content',
+      );
       request.headers.contentType = ContentType.binary;
       request.contentLength = metadata.size;
       await request.addStream(
@@ -220,7 +273,7 @@ class LiteClient {
         await response.drain<void>();
         throw StateError('Upload unconfirmed (${response.statusCode})');
       }
-      final receipt = await _readJson(response);
+      final receipt = await readJson(response);
       if (receipt['id'] != id || receipt['sha256'] != metadata.sha256) {
         throw StateError('Invalid confirmation');
       }
@@ -258,11 +311,13 @@ class LiteClient {
         );
       }
       rethrow;
+    } finally {
+      activeId = null;
     }
   }
 
   Future<void> decideDownload(String id, bool accept) async {
-    final response = await _post('/lite/v1/transfers/$id/decision', {
+    final response = await postJson('/lite/v1/transfers/$id/decision', {
       'accept': accept,
     });
     await response.drain<void>();
@@ -287,7 +342,7 @@ class LiteClient {
     try {
       await decideDownload(offer.id, true);
       if (_cancelled) throw StateError('Cancelled locally');
-      final request = await _open(
+      final request = await openRequest(
         'GET',
         '/lite/v1/transfers/${offer.id}/content',
       );
@@ -308,7 +363,7 @@ class LiteClient {
         canPublish: () => !_cancelled,
       );
       if (_cancelled) throw StateError('Cancelled locally');
-      final receipt = await _post('/lite/v1/transfers/${offer.id}/receipt', {
+      final receipt = await postJson('/lite/v1/transfers/${offer.id}/receipt', {
         'status': 'saved',
         'sha256': offer.metadata.sha256,
       });
@@ -357,12 +412,15 @@ class LiteClient {
   Future<void> cancel(String id) async {
     _cancelled = true;
     try {
-      final response = await _post('/lite/v1/transfers/$id/cancel', {});
+      final response = await postJson('/lite/v1/transfers/$id/cancel', {});
       await response.drain<void>();
     } catch (_) {
       // Local cancellation still stands; remote cleanup is unconfirmed.
     }
   }
 
-  void close() => _http.close(force: true);
+  void close() {
+    _cancelled = true;
+    _http.close(force: true);
+  }
 }

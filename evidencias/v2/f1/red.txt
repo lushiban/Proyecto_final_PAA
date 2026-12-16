@@ -1,0 +1,112 @@
+00:00 +0: loading C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart
+00:00 +0: F1 adaptive navigation at 360.0 and 200% text
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: at least one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "Dispositivos": []>
+   Which: means none were found but some were expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///C:/Users/eduta/Documents/Universidad/Semestre%203/Programacion%20de%20Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart:16:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///C:/Users/eduta/Documents/Universidad/Semestre%203/Programacion%20de%20Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart line 16
+The test description was:
+  F1 adaptive navigation at 360.0 and 200% text
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:00 +0 -1: F1 adaptive navigation at 360.0 and 200% text [E]
+  Test failed. See exception logs above.
+  The test description was: F1 adaptive navigation at 360.0 and 200% text
+
+00:00 +0 -1: F1 adaptive navigation at 839.0 and 200% text
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: at least one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "Dispositivos": []>
+   Which: means none were found but some were expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///C:/Users/eduta/Documents/Universidad/Semestre%203/Programacion%20de%20Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart:16:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///C:/Users/eduta/Documents/Universidad/Semestre%203/Programacion%20de%20Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart line 16
+The test description was:
+  F1 adaptive navigation at 839.0 and 200% text
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:01 +0 -2: F1 adaptive navigation at 839.0 and 200% text [E]
+  Test failed. See exception logs above.
+  The test description was: F1 adaptive navigation at 839.0 and 200% text
+
+00:01 +0 -2: F1 adaptive navigation at 840.0 and 200% text
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: at least one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "Dispositivos": []>
+   Which: means none were found but some were expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///C:/Users/eduta/Documents/Universidad/Semestre%203/Programacion%20de%20Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart:16:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///C:/Users/eduta/Documents/Universidad/Semestre%203/Programacion%20de%20Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart line 16
+The test description was:
+  F1 adaptive navigation at 840.0 and 200% text
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:01 +0 -3: F1 adaptive navigation at 840.0 and 200% text [E]
+  Test failed. See exception logs above.
+  The test description was: F1 adaptive navigation at 840.0 and 200% text
+
+00:01 +0 -3: F1 adaptive navigation at 1280.0 and 200% text
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: at least one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "Dispositivos": []>
+   Which: means none were found but some were expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///C:/Users/eduta/Documents/Universidad/Semestre%203/Programacion%20de%20Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart:16:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///C:/Users/eduta/Documents/Universidad/Semestre%203/Programacion%20de%20Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart line 16
+The test description was:
+  F1 adaptive navigation at 1280.0 and 200% text
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:01 +0 -4: F1 adaptive navigation at 1280.0 and 200% text [E]
+  Test failed. See exception logs above.
+  The test description was: F1 adaptive navigation at 1280.0 and 200% text
+
+00:01 +0 -4: Some tests failed.
+
+Failing tests:
+  C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart: F1 adaptive navigation at 1280.0 and 200% text
+  C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart: F1 adaptive navigation at 360.0 and 200% text
+  C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart: F1 adaptive navigation at 839.0 and 200% text
+  C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart: F1 adaptive navigation at 840.0 and 200% text

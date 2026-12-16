@@ -2,7 +2,7 @@ name: LocalDrop CI
 
 on:
   pull_request:
-    branches: [planificacion_de_proyecto, main]
+    branches: [planificacion_de_proyecto, main, 'codex/localdrop-v2-*']
 
 permissions:
   contents: read
@@ -130,6 +130,10 @@ jobs:
           flutter --no-version-check pub get --enforce-lockfile
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git diff --exit-code -- pubspec.yaml pubspec.lock
+
+      - name: Verify Windows visual references
+        shell: pwsh
+        run: flutter --no-version-check test --no-pub test/visual_reference_test.dart
 
       - name: Build Windows x64 debug
         shell: pwsh

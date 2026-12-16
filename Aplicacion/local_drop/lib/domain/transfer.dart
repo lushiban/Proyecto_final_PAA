@@ -1,6 +1,9 @@
 import 'dart:convert';
 
 const maximumFileBytes = 50 * 1024 * 1024;
+const maximumV2FileBytes = 10 * 1024 * 1024 * 1024;
+const defaultV2BlockSize = 2 * 1024 * 1024;
+const maximumEngineBufferBytes = 16 * 1024 * 1024;
 
 enum TransferDirection { androidToWindows, windowsToAndroid }
 
@@ -8,6 +11,7 @@ enum TransferState {
   pending,
   accepted,
   transferring,
+  paused,
   verifying,
   completed,
   rejected,
@@ -23,11 +27,12 @@ class TransferMetadata {
     required this.name,
     required this.size,
     required this.sha256,
+    int maxBytes = maximumFileBytes,
   }) {
-    if (size < 0 || size > maximumFileBytes) {
-      throw ArgumentError.value(size, 'size', 'Outside 0–50 MiB');
+    if (size < 0 || size > maxBytes) {
+      throw ArgumentError.value(size, 'size', 'Outside allowed limit');
     }
-    if (!_validName(name)) {
+    if (!isValidName(name)) {
       throw ArgumentError.value(name, 'name', 'Unsafe file name');
     }
     if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(sha256)) {
@@ -38,6 +43,8 @@ class TransferMetadata {
   final String name;
   final int size;
   final String sha256;
+
+  static bool isValidName(String value) => _validName(value);
 
   static bool _validName(String value) {
     if (value.isEmpty || utf8.encode(value).length > 255) return false;

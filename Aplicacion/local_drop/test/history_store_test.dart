@@ -1,9 +1,35 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart';
 import 'package:local_drop/infrastructure/history_store.dart';
 
 void main() {
+  test('history waits for a concurrent receipt transaction instead of failing locked', () async {
+    final root = await Directory.systemTemp.createTemp('history-lock-');
+    final store = HistoryStore('${root.path}/history.db');
+    await store.initialize();
+    final writer = sqlite3.open(store.path);
+    try {
+      writer.execute('BEGIN EXCLUSIVE');
+      final reading = store.recent();
+      // Attach error handling before releasing the writer, retaining the failure.
+      Object? failure;
+      final completed = reading.then(
+        (_) {},
+        onError: (Object error) {
+          failure = error;
+        },
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      writer.execute('COMMIT');
+      await completed;
+      expect(failure, isNull);
+    } finally {
+      writer.close();
+      await root.delete(recursive: true);
+    }
+  });
   test('L-RF-10: average operation rate uses elapsed microseconds', () {
     TransferRecord record(DateTime end) => TransferRecord(
       operationId: 'rate',

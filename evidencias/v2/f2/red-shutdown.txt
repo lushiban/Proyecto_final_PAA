@@ -1,0 +1,14 @@
+00:00 +0: loading C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart
+00:00 +0: F2 stopping closes HTTPS even if terminal history cannot be written
+00:00 +0 -1: F2 stopping closes HTTPS even if terminal history cannot be written [E]
+  FileSystemException: injected write failure, path = ''
+  test\v2_contract_test.dart 20:15                       FailingHistory.upsert
+  package:local_drop/infrastructure/v2_host.dart 62:74   V2Host._record
+  package:local_drop/infrastructure/v2_host.dart 116:13  V2Host._sweep
+  package:local_drop/infrastructure/v2_host.dart 96:21   V2Host.sweep
+  package:local_drop/infrastructure/v2_host.dart 131:13  V2Host.stop
+
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 stopping closes HTTPS even if terminal history cannot be written

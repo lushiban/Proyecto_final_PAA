@@ -1,6 +1,9 @@
-# LocalDrop Lite — API activa v2.1
+# LocalDrop — Contratos API (`/lite/v1` heredado y `/localdrop/v2` activo)
 
-Fuente ratificada: [MVP §6](mvp_entrega.md#6-api-rest-propuesta-contrato-pequeño). Namespace `/lite/v1`; no hay compatibilidad con los 19 endpoints de API v1.1 conservada en Git `scope/pre-mvp-v1.3`. HTTPS HTTP/1.1. Toda ruta exige `Authorization: Bearer <token temporal>` válido antes de leer cuerpo o revelar metadatos; `GET /session` responde solo versión y vigencia no sensible. Sin token válido: 401. Sin caché. JSON UTF-8 ≤8 KiB, tipado estrictamente; sin token en URL/JSON/log.
+> [!NOTE]
+> El protocolo principal de **LocalDrop v2** (`/localdrop/v2`, sesiones de un cliente, WSS `/events`, bloques de 2 MiB hasta 10 GiB y recuperación) está especificado en **[docs/api-v2.md](api-v2.md)**. El contrato **`/lite/v1`** descrito abajo se conserva intacto en paralelo únicamente para compatibilidad explícita de archivos de 0–50 MiB.
+
+Fuente ratificada heredada: [MVP §6](mvp_entrega.md#6-api-rest-propuesta-contrato-pequeño). Namespace `/lite/v1`; HTTPS HTTP/1.1. Toda ruta exige `Authorization: Bearer <token temporal>` válido antes de leer cuerpo o revelar metadatos; `GET /session` responde solo versión y vigencia no sensible. Sin token válido: 401. Sin caché. JSON UTF-8 ≤8 KiB, tipado estrictamente; sin token en URL/JSON/log.
 
 El emparejamiento por QR no añade ni modifica endpoints: el QR transporta fuera del canal la IPv4, el puerto, el token temporal y el certificado público del anfitrión (formato en [arquitectura](arquitectura.md#emparejamiento)); Android lo usa para construir la base URL fija y fijar el certificado antes de la primera petición `/lite/v1`. Los endpoints siguientes son idénticos con conexión manual o por QR.
 

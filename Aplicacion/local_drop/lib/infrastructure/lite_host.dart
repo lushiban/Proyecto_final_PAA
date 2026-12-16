@@ -2,19 +2,49 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
+import '../domain/app_failure.dart';
 import '../domain/transfer.dart';
+import 'chunk_store.dart';
+import 'connection_diagnostics.dart';
 import 'file_store.dart';
 import 'history_store.dart';
+import 'operation_store.dart';
+import 'recovery_service.dart';
+import 'session_service.dart';
+import 'storage_budget.dart';
+import 'trusted_device_store.dart';
+import 'v2_host.dart';
 
 class LiteHost {
-  LiteHost(this.files, this.history, {DateTime Function()? now})
-    : _now = now ?? DateTime.now;
+  LiteHost(
+    this.files,
+    this.history, {
+    DateTime Function()? now,
+    this.operationStore,
+    this.budget,
+    this.hostFingerprint,
+    this.trustedDevices,
+    this.hostDisplayName,
+    this.chunkStore,
+    this.recovery,
+  }) : _now = now ?? DateTime.now;
 
   final LocalFileStore files;
   final HistoryStore history;
   final DateTime Function() _now;
+  final OperationStore? operationStore;
+  final StorageBudget? budget;
+  final String? hostFingerprint;
+  final TrustedDeviceStore? trustedDevices;
+  final String Function()? hostDisplayName;
+  final ChunkStore? chunkStore;
+  final RecoveryService? recovery;
   final coordinator = SingleTransferCoordinator();
+  V2Host? v2;
+  bool _v2Paired = false;
+  bool get busy => coordinator.busy || v2?.busy == true;
   final _changes = StreamController<void>.broadcast();
   HttpServer? _server;
   PreparedFile? _offeredSource;
@@ -23,6 +53,10 @@ class LiteHost {
   DateTime? _offeredAt;
   DateTime? _acceptedAt;
   DateTime? _startedAt;
+  DateTime? _awaitingReceiptAt;
+  Timer? _deadlineTimer;
+  Future<void>? _maintenance;
+  bool historyWriteFailed = false;
   int _failedAuth = 0;
   int _receivedBytes = 0;
   bool _pairingSuspended = false;
@@ -34,7 +68,8 @@ class LiteHost {
   bool get running => _server != null;
   DateTime? get expires => _expires;
   int get receivedBytes => _receivedBytes;
-  bool get canPair => running && !_pairingSuspended && _tokenIsValid;
+  bool get canPair =>
+      running && !_pairingSuspended && !_v2Paired && _tokenIsValid;
 
   bool get _tokenIsValid {
     final expiry = _expires;
@@ -74,6 +109,9 @@ class LiteHost {
     required InternetAddress address,
     required int port,
     required SecurityContext context,
+    String? hostFingerprint,
+    Uint8List? hostCertificateDer,
+    String Function()? hostDisplayName,
   }) async {
     if (_server != null) throw StateError('Host already running');
     final server = await HttpServer.bindSecure(address, port, context);
@@ -82,17 +120,104 @@ class LiteHost {
     _expires = _now().toUtc().add(const Duration(minutes: 10));
     _failedAuth = 0;
     _pairingSuspended = false;
+    _v2Paired = false;
     _server = server;
+    v2 = V2Host(
+      files: files,
+      history: history,
+      now: _now,
+      sessions: SessionService(
+        pairToken: _token!,
+        pairExpires: _expires!,
+        now: _now,
+      ),
+      canAdmit: () => !coordinator.busy,
+      canPair: () => canPair,
+      isNetworkValid: () => running && !_pairingSuspended,
+      onPair: () {
+        _v2Paired = true;
+        _changes.add(null);
+      },
+      onChange: () => _changes.add(null),
+      operationStore: operationStore,
+      budget: budget,
+      hostFingerprint: hostFingerprint ?? this.hostFingerprint,
+      hostCertificateDer: hostCertificateDer,
+      hostDisplayName: hostDisplayName ?? this.hostDisplayName,
+      trustedDevices: trustedDevices,
+      chunkStore: chunkStore,
+      recovery: recovery,
+    );
     server.listen(_handle);
+    _deadlineTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      unawaited(
+        _expireOffer().catchError((Object _) {
+          historyWriteFailed = true;
+          _changes.add(null);
+        }),
+      );
+    });
+    _changes.add(null);
+  }
+
+  /// Safely revokes the active session/client and rotates a fresh single-use
+  /// pairing token without stopping the HTTPS listener or losing persisted data.
+  Future<void> resetPairing({bool interrupt = false}) async {
+    if (!running) {
+      throw const AppFailure(
+        'host_stopped',
+        'Inicia el anfitrión antes de generar un nuevo emparejamiento.',
+      );
+    }
+    if (busy && !interrupt) {
+      throw const AppFailure(
+        'host_busy',
+        'Hay una transferencia en curso. Confirma si deseas interrumpirla antes de desvincular.',
+      );
+    }
+    final nextToken = _randomHex(32);
+    final nextExpires = _now().toUtc().add(const Duration(minutes: 10));
+    await v2?.resetForNewPairing(
+      pairToken: nextToken,
+      pairExpires: nextExpires,
+    );
+    if (coordinator.busy) coordinator.interrupt(coordinator.id!);
+    await _offeredSource?.dispose();
+    _offeredSource = null;
+    _token = nextToken;
+    _expires = nextExpires;
+    _failedAuth = 0;
+    _pairingSuspended = false;
+    _v2Paired = false;
+    ConnectionDiagnostics.shared.record(
+      component: 'LiteHost',
+      operation: 'reset_pairing',
+      code: 'ok',
+      fromState: 'paired',
+      toState: 'awaiting_pair',
+    );
     _changes.add(null);
   }
 
   Future<void> stop() async {
+    _deadlineTimer?.cancel();
+    try {
+      await _maintenance;
+    } catch (_) {
+      historyWriteFailed = true;
+    }
     _token = null;
     _expires = null;
     final server = _server;
     _server = null;
     await server?.close(force: true);
+    try {
+      await v2?.stop();
+    } catch (_) {
+      historyWriteFailed = true;
+    } finally {
+      v2 = null;
+    }
     await _offeredSource?.dispose();
     _offeredSource = null;
     if (coordinator.busy) coordinator.interrupt(coordinator.id!);
@@ -121,7 +246,7 @@ class LiteHost {
   }
 
   Future<void> offerDownload(PreparedFile file) async {
-    if (!canPair) {
+    if (!canPair || v2?.busy == true) {
       throw StateError('Reinicia el anfitrión para iniciar otra transferencia');
     }
     final id = _randomHex(16);
@@ -138,6 +263,7 @@ class LiteHost {
   }
 
   bool _authorized(HttpRequest request) {
+    if (_v2Paired) return false;
     final token = _token;
     if (token == null || !_tokenIsValid) {
       return false;
@@ -200,7 +326,12 @@ class LiteHost {
     'state': coordinator.state!.name,
   };
 
-  void _expireOffer() {
+  Future<void> _expireOffer() =>
+      _maintenance ??= _checkDeadlines().whenComplete(() {
+        _maintenance = null;
+      });
+
+  Future<void> _checkDeadlines() async {
     final state = coordinator.state;
     final now = _now().toUtc();
     if ((state == TransferState.pending &&
@@ -210,17 +341,54 @@ class LiteHost {
             _acceptedAt != null &&
             now.difference(_acceptedAt!) > const Duration(seconds: 30))) {
       coordinator.expire(coordinator.id!);
+      final source = _offeredSource;
+      _offeredSource = null;
       _changes.add(null);
+      await source?.dispose();
+    } else if (state == TransferState.verifying &&
+        coordinator.direction == TransferDirection.windowsToAndroid &&
+        _awaitingReceiptAt != null &&
+        now.difference(_awaitingReceiptAt!) >= const Duration(seconds: 60)) {
+      final id = coordinator.id!;
+      final metadata = coordinator.metadata!;
+      final started = _startedAt!;
+      final source = _offeredSource;
+      _offeredSource = null;
+      coordinator.unconfirmed(id);
+      _changes.add(null);
+      try {
+        await history.add(
+          TransferRecord(
+            operationId: id,
+            direction: TransferDirection.windowsToAndroid.name,
+            name: metadata.name,
+            size: metadata.size,
+            sha256: metadata.sha256,
+            status: 'unconfirmed',
+            bytes: metadata.size,
+            startedAt: started,
+            finishedAt: now,
+            localPath: null,
+            error: 'receipt_timeout',
+          ),
+        );
+      } finally {
+        await source?.dispose();
+      }
     }
   }
 
   Future<void> _handle(HttpRequest request) async {
     try {
+      if (request.uri.path.startsWith('/localdrop/v2/')) {
+        await v2!.handle(request);
+        return;
+      }
       if (!_authorized(request)) {
         await _reply(request, HttpStatus.unauthorized);
         return;
       }
-      _expireOffer();
+      await _expireOffer();
       final path = request.uri.path;
       final method = request.method;
       if (method == 'GET' && path == '/lite/v1/session') {
@@ -230,6 +398,10 @@ class LiteHost {
           await _reply(request, HttpStatus.ok, {'version': 1});
         }
       } else if (method == 'POST' && path == '/lite/v1/transfers') {
+        if (v2?.busy == true) {
+          await _reply(request, HttpStatus.conflict);
+          return;
+        }
         if (_pairingSuspended) {
           await _reply(request, HttpStatus.serviceUnavailable);
           return;
@@ -402,10 +574,11 @@ class LiteHost {
       request.response.contentLength = source.metadata.size;
       try {
         await request.response.addStream(source.file.openRead());
-        await request.response.close();
         if (coordinator.state == TransferState.transferring) {
           coordinator.verifying(id);
+          _awaitingReceiptAt = _now().toUtc();
         }
+        await request.response.close();
         _changes.add(null);
       } catch (_) {
         if (coordinator.busy) coordinator.fail(id);

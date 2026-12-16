@@ -1,58 +1,54 @@
-# LocalDrop — Arquitectura activa v2.1
+# LocalDrop — Arquitectura activa v2
 
-Ratificada por el responsable el 08/12/2026 según [MVP §§4–5](mvp_entrega.md); v2.1 añade el emparejamiento por QR y la identidad Windows automática ya implementados en `codex/emparejamiento-qr`. La arquitectura v1.2 se conserva en `scope/pre-mvp-v1.3`; ADR-06 sigue técnicamente abierto y queda pospuesto. G2–G5 no condicionan este MVP.
+La arquitectura v2 evoluciona el núcleo del MVP ([mvp_entrega.md](mvp_entrega.md), histórico v2.1 en `docs/history/mvp-2026-12-14/`) preservando `/lite/v1` e incorporando `/localdrop/v2` sin mTLS, sin servidor en Android, sin transferencia de carpetas y sin servicio permanente en segundo plano.
 
 ```mermaid
 flowchart LR
-  subgraph Android[Android — cliente]
+  subgraph Android["Android 10+ — cliente"]
     direction TB
-    AUI[UI Flutter · 3 vistas] --> ACTRL[LocalDropController]
-    ACTRL --> ACL[LiteClient · HTTPS]
-    ASCAN[Lector QR · mobile_scanner] --> ACTRL
-    ACTRL --> AFS[FileStore · temporal privado]
-    ACTRL --> AHS[(SQLite historial)]
-    ACL -. pin TLS del certificado del QR .-> ACL
+    AUI["UI Material 3 (Dispositivos / Transferencias / Historial)"] --> ACTRL["Connection / Transfer / History Controllers"]
+    ACTRL --> AQUEUE["SelectionInbox + TransferQueue (SQLite)"]
+    ACTRL --> ADISC["DiscoveryService (NSD Android, no autorizante)"]
+    ACTRL --> ACL["V2Client / LiteClient · TLS pinning"]
+    ACTRL --> AWORK["ChunkStore + ChunkTransferEngine + ManagedStorage"]
+    AWORK --> ASEC["SecureRecoveryStore -> Share/Keystore Bridge"]
+    AUI -. "Share ACTION_SEND*" .-> ACTRL
+    ACTRL --> ADB["DatabaseWorker (SQLite v2)"]
   end
 
-  subgraph Windows[Windows 11 x64 — anfitrión]
+  subgraph Windows["Windows 11 x64 — anfitrión HTTPS/WSS"]
     direction TB
-    WUI[UI Flutter · 3 vistas] --> WCTRL[LocalDropController]
-    WCTRL --> WHS[LiteHost · HTTPS]
-    WCTRL --> WQR[PairingCode · QR]
-    WCTRL --> WPAIR[windows_pairing · MethodChannel]
-    WPAIR --> CNG[CNG P-256 + certificado autofirmado + DPAPI]
-    WHS --> WFS[FileStore · temporal privado]
-    WCTRL --> WHIST[(SQLite historial)]
+    WUI["UI Material 3 adaptativa"] --> WCTRL["Connection / Transfer / History Controllers"]
+    WCTRL --> WHOST["LiteHost (/lite/v1) + V2Host (/localdrop/v2 + WSS)"]
+    WCTRL --> WDISC["DiscoveryService (DNS-SD Windows)"]
+    WCTRL --> WPAIR["windows_pairing (CNG P-256 + DPAPI)"]
+    WCTRL --> WWIN["windows_shell_integration (Drop / SendTo / Explorer)"]
+    WHOST --> WWORK["ChunkStore + RecoveryService + ManagedStorage"]
+    WWORK --> WSEC["SecureRecoveryStore -> DPAPI binding"]
+    WCTRL --> WDB["DatabaseWorker (SQLite v2)"]
   end
 
-  ACL <-->|TLS 1.2+ · stream HTTP · token temporal| WHS
-  WQR -. IPv4 · puerto · token · certificado DER en QR .-> ASCAN
+  ACL <-->|"HTTPS + WSS · pinning certificado · Bearer token"| WHOST
+  ADISC -. "Anuncio LAN no confiable (requiere QR/manual)" .- WDISC
 ```
 
-MVVM con ChangeNotifier/Streams y dominio Dart; la aplicación coordina una operación, consentimiento, cancelación y estados. Infraestructura concreta para `dart:io` HTTPS, selección/archivos, SHA-256 incremental y SQLite; inyección por constructor cuando haya más de una implementación real. No crear sockets/SQL/hash en widgets ni clases vacías para funciones pospuestas. Windows es el único servidor. Para ambos sentidos Android inicia la conexión. Un stream de bytes con backpressure reemplaza bloques y checkpoints. Se escribe en temporal privado y se publica sin sobrescribir tras tamaño/hash correctos; no se presume atomicidad entre archivo y DB. Guardas de estado serializan turno y rechazan eventos tardíos; `await` solo no asegura exclusión.
+## Capas y módulos principales
 
-## Emparejamiento
+1. **Presentación y ciclo de vida (`Aplicacion/local_drop/lib/`)**:
+   - `app.dart`, `app_runtime.dart`: inicializan dependencias concretas, observan `AppLifecycleState.resumed` (`WidgetsBindingObserver` → `ConnectionController.onAppResumed()`), ejecutan reconciliación al arranque (`RecoveryService.reconcileAtStartup`) y cierre determinista (`AppRuntime.close()` → `TransferController.close()` → `ConnectionController.close()` → `DatabaseWorker.closePath()`).
+   - `presentation/controllers/`: `ConnectionController` (priorización de adaptadores LAN físicos, supervisión Windows por adaptador, `resetPairing`, `retryConnection`), `TransferController`, `HistoryController`.
+   - `presentation/pages/`: `DevicesPage`, `TransfersPage`, `HistoryPage` con `LayoutBuilder` adaptativo (navegación inferior vs `NavigationRail` >= 840 dp) y escala de texto hasta 200 %.
 
-Hay dos rutas que producen la misma información de sesión: IPv4, puerto, token temporal y certificado público.
+2. **Protocolo y sesiones (`lib/protocol/v2/`, `lib/infrastructure/`)**:
+   - `V2Host` + `SessionService` + `EventHub`: un cliente por sesión, token de 256 bits en memoria, `idleSeconds=1800`, `absoluteSeconds=28800`, canal `/localdrop/v2/events` por WebSocket con pinning, heartbeat cada 5 s (timeout 15 s), notificación inmediata de disponibilidad real (`peerConnected`, `Conectado en línea` vs `Vinculado (sin conexión)`) y desvinculación segura (`resetPairing`) que revoca sesiones huérfanas y rota `pairToken` sin detener el servidor.
+   - `V2Client` + `EventClient` + `LiteClient`: verificación TLS estricta en `connectionFactory` (cancelación segura sin fugas, esquema, host, puerto, sin proxy ni redirecciones, igualdad exacta DER), `maxConnectionsPerHost = 2` (en v1 y v2), upgrade RFC 6455 con `persistentConnection = false`, capacidades declaradas (`content50`, `events`, `receipts`, `chunks2`, `recovery`, `queue100`), registro diagnóstico estructurado sin secretos (`ConnectionDiagnostics`) y diferenciación entre sesión vinculada (`paired`), conexión activa en línea (`connected`), fallo inicial del canal de eventos e invalidación `401`.
 
-- **QR:** Windows genera un JSON `{"v":1,"ip","p","t","exp","c"}` de como máximo 2000 caracteres. `c` es el certificado DER en Base64 URL sin relleno; `t` es el token de 64 caracteres hex y `exp` su caducidad. Android lo lee con el lector de QR, valida estructura, IP (no loopback, link-local ni multicast), puerto, token y caducidad, y comprueba que el DER decodificado es un certificado PEM válido. La confirmación de pantalla es obligatoria antes de conectar y la coincidencia exacta con el certificado del servidor se comprueba durante el handshake TLS.
-- **Manual:** Windows escribe el certificado público PEM en un archivo (guardado con selector de archivos) y expone el token por la interfaz; Android importa el PEM, compara la huella SHA-256 DER por un canal independiente, marca la casilla y escribe IP, puerto y token.
+3. **Persistencia, bloques y recuperación**:
+   - `DatabaseWorker`: un único `Isolate` propietario por ruta canónica de SQLite; cola serializada ejecutada en `Zone.root` para no quedar atrapada en zonas efímeras de tests; `PRAGMA busy_timeout=0`, `PRAGMA foreign_keys=ON`, `PRAGMA synchronous=FULL`, migración aditiva `user_version` 1 → 2 (`operations`, `chunks`, `queue`, `receipts`, `managed_assets`).
+   - `TransferManifest` (`transfer_manifest.dart`): JSON canónico ordenado por clave, `digest` SHA-256 independiente y paginación en páginas de hasta 256 hashes (<= 64 KiB JSON) para soportar hasta 10 GiB (5120 bloques de 2 MiB).
+   - `ChunkStore`, `ChunkTransferEngine`, `RecoveryService`, `ManagedStorage`, `StorageBudget`: snapshot privado, validación de cada chunk de 2 MiB, reintentos transitorios acotados (3), pausa y reanudación con credencial sellada por `SecureRecoveryStore` (`SecureRecoveryBridge.kt` en Android, `ProtectRecovery` DPAPI en Windows), reserva `2× + 512 MiB` en receptor y reconciliación tras reinicio sin duplicar archivos ni historial.
 
-`LiteClient` fija el certificado en un `connectionFactory`: una conexión TLS solo se acepta si el esquema, host, puerto y proxy coinciden con los previstos y el certificado del extremo es exactamente el fijado y está vigente. La comprobación ocurre antes de enviar cabeceras HTTP.
-
-## Identidad del anfitrión Windows
-
-`windows_pairing.cpp` (MethodChannel `localdrop/windows_pairing`) gestiona la identidad del servidor con API nativas:
-
-- Llave P-256 creada con CNG (Cryptographic Next Generation) y persistida; certificado autofirmado `CN=LocalDrop` con SAN de la IPv4 LAN, EKU `serverAuth`, `keyUsage` crítico `digitalSignature` y vigencia de 30 días.
-- Certificado y clave PKCS#8 cifrados con DPAPI (`CryptProtectData`) y guardados en el registro privado del usuario (`HKCU\Software\LocalDrop\Pairing`, valor `IdentityV1`, ≤ 8192 bytes). Los buffers de clave se zeroizan al terminar.
-- Métodos: `hostIdentity` (crea o reutiliza la identidad para una IP), `certificateExpiry` y `connectedProfiles` (identificadores de los perfiles de red activos, para detectar un cambio de red).
-- Los errores devuelven un mensaje genérico; el canal no expone claves privadas.
-
-Si el usuario lo prefiere, la interfaz permite usar un certificado y clave provistos manualmente (PEM); en ese caso el archivo de clave queda fuera del repositorio y bajo `SecureServerSocket`.
-
-## Exclusiones
-
-No se introducen UDP, FIFO, mTLS, FFI, servidor Android, ni segundo plano. QR aquí es el emparejamiento descrito, no un servicio ni un protocolo adicional. El certificado de servidor es el único material criptográfico persistente y nunca se sirve por el canal HTTP de la aplicación.
-
-El certificado de servidor y el token se exponen al cliente por QR o por canal manual; la verificación de hoja, IP/SAN y vigencia ocurre antes de HTTP sensible. El token es temporal y no persistente. [Seguridad activa](seguridad.md) y [API activa](api.md) especifican las guardas. Tools/MCP/Skill son de desarrollo, ajenos al runtime.
+4. **Cola e integración del SO**:
+   - `IncomingSelection`, `SelectionInbox`, `TransferQueue`: deduplicación por `importId`, tope de 100 elementos, rechazo individual de entradas inválidas/carpetas/enlaces, reordenamiento y confirmación obligatoria tras reinicio.
+   - Android (`ShareIntentBridge.kt`): `ACTION_SEND` / `ACTION_SEND_MULTIPLE` en frío y `onNewIntent`, lectura streaming vía `ContentResolver` sin inventar rutas físicas, limpieza de `.tmp` interrumpidos con aviso visible.
+   - Windows (`windows_shell_integration.cpp/.h`, `tools/windows/*sendto.ps1`): `WM_DROPFILES`, instancia única por mutex de SID, named pipe con DACL restringida al SID actual + `PIPE_REJECT_REMOTE_CLIENTS`, validación de longitud/caracteres de control/atributos y "Mostrar en el Explorador".

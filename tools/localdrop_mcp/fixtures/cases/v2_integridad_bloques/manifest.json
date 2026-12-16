@@ -1,0 +1,31 @@
+{
+  "case_id": "v2_integridad_bloques",
+  "block_size_bytes": 2097152,
+  "files": [
+    {
+      "file_id": "file_01",
+      "size_bytes": 4195328,
+      "sha256": "345d0de43350d96bbc01e2317969804b11e35cb5083b580381fe65a67306aa6f",
+      "blocks": [
+        {
+          "index": 0,
+          "offset": 0,
+          "length": 2097152,
+          "sha256": "e5677ab4a9309eff83446a2892d6dc5da2d36bd152c2a608f117006bc8830c87"
+        },
+        {
+          "index": 1,
+          "offset": 2097152,
+          "length": 2097152,
+          "sha256": "03ec2885629ee4145d4f41d0fdde5c28b2407bffa0fbc1fe3bf2db3b3f4f049e"
+        },
+        {
+          "index": 2,
+          "offset": 4194304,
+          "length": 1024,
+          "sha256": "70885b606203d588a693be99e72b641e393f47ef22ec6c5706a8fd952a3b08bb"
+        }
+      ]
+    }
+  ]
+}

@@ -71,6 +71,40 @@
         "manifest.json",
         "trace.json"
       ]
+    },
+    {
+      "case_id": "v2_integridad_bloques",
+      "type": "integridad",
+      "description": "Fixture sintetico v2 multibloque (4 MiB + 1 KiB, 3 bloques de 2 MiB).",
+      "files": [
+        "file_01"
+      ],
+      "artifacts": [
+        "manifest.json",
+        "original/file_01",
+        "received/file_01"
+      ]
+    },
+    {
+      "case_id": "v2_metricas_bloques",
+      "type": "metricas",
+      "description": "Muestras sinteticas v2 para 256 KiB, 1 MiB y 2 MiB (5 repeticiones de 8 MiB).",
+      "files": [],
+      "artifacts": [
+        "metrics.json"
+      ]
+    },
+    {
+      "case_id": "v2_recuperacion_pausa",
+      "type": "recuperacion",
+      "description": "Fixture sintetico v2 de 20 MiB reanudado en 10 MiB (5 bloques durables, 5 restantes).",
+      "files": [
+        "file_01"
+      ],
+      "artifacts": [
+        "manifest.json",
+        "trace.json"
+      ]
     }
   ]
 }

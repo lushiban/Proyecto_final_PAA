@@ -1,0 +1,9 @@
+00:00 +0: loading C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/managed_storage_test.dart
+00:00 +0: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/managed_storage_test.dart: F4 registered partial survives restart, expires after seven days and keeps published/unregistered files
+00:00 +1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/managed_storage_test.dart: F4 registered partial survives restart, expires after seven days and keeps published/unregistered files
+00:00 +2: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/managed_storage_test.dart: F4 registered partial survives restart, expires after seven days and keeps published/unregistered files
+00:00 +3: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/operation_store_test.dart: F4 transaction rolls back all statements and serializes concurrent receipts
+00:00 +4: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/managed_storage_test.dart: F4 missing files and malicious record paths cannot cause outside deletion
+00:00 +5: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/managed_storage_test.dart: F4 reservations include double receiver bytes and 512 MiB without overbooking
+00:00 +6: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/managed_storage_test.dart: F4 secure store fails closed when native key is unavailable and never writes plaintext
+00:00 +7: All tests passed!

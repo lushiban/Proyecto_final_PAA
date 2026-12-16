@@ -2,7 +2,12 @@
 #define RUNNER_WINDOWS_PAIRING_H_
 
 #include <flutter/binary_messenger.h>
+#include <flutter/encodable_value.h>
+#include <flutter/method_channel.h>
 
-void RegisterWindowsPairing(flutter::BinaryMessenger* messenger);
+#include <memory>
+
+std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
+RegisterWindowsPairing(flutter::BinaryMessenger* messenger);
 
 #endif  // RUNNER_WINDOWS_PAIRING_H_

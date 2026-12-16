@@ -1,0 +1,75 @@
+00:00 +0: loading C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart
+00:00 +0: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart: F1 adaptive navigation at 360.0 and 200% text
+00:00 +1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart: F1 adaptive navigation at 360.0 and 200% text
+00:02 +2: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart: F1 adaptive navigation at 360.0 and 200% text
+00:02 +3: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart: F1 adaptive navigation at 360.0 and 200% text
+00:02 +4: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart: F1 adaptive navigation at 360.0 and 200% text
+00:02 +5: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/controllers_transfer_test.dart: F1 separated controllers transfer, review and record in both directions
+00:03 +6: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/controllers_transfer_test.dart: F1 separated controllers transfer, review and record in both directions
+00:03 +7: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/controllers_transfer_test.dart: F1 separated controllers transfer, review and record in both directions
+00:03 +8: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/controllers_transfer_test.dart: F1 separated controllers transfer, review and record in both directions
+00:03 +9: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/controllers_transfer_test.dart: F1 separated controllers transfer, review and record in both directions
+00:03 +10: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/controllers_transfer_test.dart: F1 separated controllers transfer, review and record in both directions
+00:04 +11: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart: F1 adaptive navigation at 840.0 and 200% text
+00:04 +12: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart: F1 adaptive navigation at 840.0 and 200% text
+00:04 +13: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart: F1 adaptive navigation at 840.0 and 200% text
+00:04 +14: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart: F1 adaptive navigation at 840.0 and 200% text
+00:04 +15: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart: F1 adaptive navigation at 1280.0 and 200% text
+00:04 +16: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart: F1 adaptive navigation at 1280.0 and 200% text
+00:05 +17: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart: F1 adaptive navigation at 1280.0 and 200% text
+00:05 +18: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/adaptive_layout_test.dart: F1 adaptive navigation at 1280.0 and 200% text
+00:05 +19: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/history_store_test.dart: L-RF-10: average operation rate uses elapsed microseconds
+00:05 +20: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/history_store_test.dart: L-AC-01: settings and history persist after reopen
+00:07 +21: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/https_security_test.dart: (setUpAll)
+00:07 +21: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/https_security_test.dart: L-AC-02: token F0 lost download receipt releases the host after sixty seconds
+00:08 +22: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/https_security_test.dart: L-AC-02: token F0 v1 expiry during upload rejects publication and clears client activity
+00:08 +23: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/https_security_test.dart: L-AC-02: token F0 v1 expiry during upload rejects publication and clears client activity
+00:08 +24: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/https_security_test.dart: L-AC-02: token F0 v1 expiry during upload rejects publication and clears client activity
+00:08 +25: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/https_security_test.dart: L-AC-02: token F0 v1 expiry during upload rejects publication and clears client activity
+00:08 +26: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/https_security_test.dart: L-AC-02: token F0 v1 expiry during upload rejects publication and clears client activity
+00:09 +27: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/https_security_test.dart: L-AC-02: token F0 stop while awaiting consent terminates the client operation
+00:10 +28: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/https_security_test.dart: L-AC-02: token F0 stop while awaiting consent terminates the client operation
+00:10 +29: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/https_security_test.dart: L-AC-02: token F0 stop while awaiting consent terminates the client operation
+00:11 +30: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/https_security_test.dart: L-AC-02: token F0 stop while awaiting consent terminates the client operation
+00:13 +31: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_offers_widget_test.dart: F2 automatic request is visible and requires explicit UI consent
+00:14 +32: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_offers_widget_test.dart: F2 automatic request is visible and requires explicit UI consent
+00:14 +33: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_offers_widget_test.dart: F2 automatic request is visible and requires explicit UI consent
+00:14 +33 -1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_offers_widget_test.dart: F2 automatic request is visible and requires explicit UI consent
+00:14 +33 -1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 pinned HTTPS/WSS delivers automatic offers and both file directions [E]
+  SqliteException(5): while selecting from statement, database is locked, database is locked (code 5)
+    Causing statement: SELECT operation_id, direction, name, size, sha256,
+            status, bytes, started_at, finished_at, local_path, error
+            FROM transfers ORDER BY id DESC LIMIT 100
+  package:sqlite3/src/implementation/exception.dart 101:3      throwException
+  package:sqlite3/src/implementation/statement.dart 52:5       StatementImplementation.throwStatementException
+  package:sqlite3/src/implementation/statement.dart 126:7      StatementImplementation._selectResults
+  package:sqlite3/src/implementation/statement.dart 296:12     StatementImplementation.selectWith
+  package:sqlite3/src/statement.dart 110:12                    CommonPreparedStatement.select
+  package:sqlite3/src/implementation/database.dart 523:19      DatabaseImplementation.select
+  package:local_drop/infrastructure/history_store.dart 170:14  HistoryStore.recent.<fn>
+
+00:14 +34 -1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_offers_widget_test.dart: F2 automatic request is visible and requires explicit UI consent
+00:15 +35 -1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_offers_widget_test.dart: F2 automatic request is visible and requires explicit UI consent
+00:15 +36 -1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_offers_widget_test.dart: F2 automatic request is visible and requires explicit UI consent
+00:15 +37 -1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_offers_widget_test.dart: F2 automatic request is visible and requires explicit UI consent
+00:16 +38 -1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_offers_widget_test.dart: F2 automatic request is visible and requires explicit UI consent
+00:16 +39 -1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_offers_widget_test.dart: F2 automatic request is visible and requires explicit UI consent
+00:16 +40 -1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_offers_widget_test.dart: F2 automatic request is visible and requires explicit UI consent
+00:16 +41 -1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_offers_widget_test.dart: F2 automatic request is visible and requires explicit UI consent
+00:16 +42 -1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_offers_widget_test.dart: F2 automatic request is visible and requires explicit UI consent
+00:16 +43 -1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/widget_test.dart: L-AC-11: three MVP views are reachable
+00:16 +44 -1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/widget_test.dart: L-AC-11: three MVP views are reachable
+00:16 +45 -1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/widget_test.dart: L-AC-11: three MVP views are reachable
+00:16 +46 -1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/widget_test.dart: L-AC-11: three MVP views are reachable
+00:16 +47 -1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/widget_test.dart: L-AC-11: three MVP views are reachable
+00:16 +48 -1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/widget_test.dart: L-AC-11: three MVP views are reachable
+00:17 +49 -1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 event reconnect retrieves a missed offer over HTTPS
+00:17 +50 -1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 event reconnect retrieves a missed offer over HTTPS
+00:17 +51 -1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 event reconnect retrieves a missed offer over HTTPS
+00:17 +52 -1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 event reconnect retrieves a missed offer over HTTPS
+00:17 +53 -1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 restart invalidates the previous session
+00:17 +54 -1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 stopping closes HTTPS even if terminal history cannot be written
+00:17 +55 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 pinned HTTPS/WSS delivers automatic offers and both file directions

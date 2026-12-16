@@ -1,0 +1,14 @@
+00:00 +0: loading C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/history_store_test.dart
+00:00 +0: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/history_store_test.dart: history waits for a concurrent receipt transaction instead of failing locked
+00:00 +1: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/history_store_test.dart: history waits for a concurrent receipt transaction instead of failing locked
+00:00 +2: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/history_store_test.dart: history waits for a concurrent receipt transaction instead of failing locked
+00:00 +3: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/history_store_test.dart: history waits for a concurrent receipt transaction instead of failing locked
+00:00 +4: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 pinned HTTPS/WSS delivers automatic offers and both file directions
+00:00 +5: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 pinned HTTPS/WSS delivers automatic offers and both file directions
+00:00 +6: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 pinned HTTPS/WSS delivers automatic offers and both file directions
+00:01 +7: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 lost receipt frees slot and late duplicate receipts update one history row
+00:01 +8: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 WSS authenticates before upgrade and bounds unacknowledged events
+00:01 +9: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 event reconnect retrieves a missed offer over HTTPS
+00:02 +10: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 restart invalidates the previous session
+00:02 +11: C:/Users/eduta/Documents/Universidad/Semestre 3/Programacion de Apps/Proyecto_final/Aplicacion/local_drop/test/v2_contract_test.dart: F2 stopping closes HTTPS even if terminal history cannot be written
+00:02 +12: All tests passed!

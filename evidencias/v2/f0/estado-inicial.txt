@@ -1,0 +1,6 @@
+## codex/localdrop-v2-f0-base
+?? .claude/
+?? docs/history/
+?? docs/plan-ejecucion-v2.md
+?? evidencias/v2/
+?? historial-claude-final.txt

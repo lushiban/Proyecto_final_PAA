@@ -5,8 +5,9 @@
 #include "flutter/generated_plugin_registrant.h"
 #include "windows_pairing.h"
 
-FlutterWindow::FlutterWindow(const flutter::DartProject& project)
-    : project_(project) {}
+FlutterWindow::FlutterWindow(const flutter::DartProject& project,
+                             std::vector<std::string> initial_args)
+    : project_(project), initial_args_(std::move(initial_args)) {}
 
 FlutterWindow::~FlutterWindow() {}
 
@@ -26,7 +27,11 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
-  RegisterWindowsPairing(flutter_controller_->engine()->messenger());
+  pairing_ = RegisterWindowsPairing(flutter_controller_->engine()->messenger());
+  storage_ = RegisterWindowsStorage(flutter_controller_->engine()->messenger());
+  discovery_ = std::make_unique<WindowsDiscovery>(flutter_controller_->engine()->messenger(), GetHandle());
+  shell_ = std::make_unique<WindowsShellIntegration>(
+      flutter_controller_->engine()->messenger(), GetHandle(), initial_args_);
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
@@ -42,6 +47,12 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  if (pairing_) pairing_->SetMethodCallHandler(nullptr);
+  pairing_.reset();
+  if (storage_) storage_->SetMethodCallHandler(nullptr);
+  storage_.reset();
+  shell_.reset();
+  discovery_.reset();
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }
@@ -53,6 +64,8 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
+  if (discovery_ && discovery_->HandleMessage(message)) return 0;
+  if (shell_ && shell_->HandleMessage(message, wparam, lparam)) return 0;
   // Give Flutter, including plugins, an opportunity to handle window messages.
   if (flutter_controller_) {
     std::optional<LRESULT> result =
