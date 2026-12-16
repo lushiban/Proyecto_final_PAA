@@ -258,6 +258,18 @@ class ConnectionController extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
+  void _onDiscoveryChanged() {
+    if (_disposed) return;
+    _emit();
+    if (!isWindows &&
+        paired &&
+        !connected &&
+        (discovery.status == DiscoveryStatus.available ||
+            discovery.status == DiscoveryStatus.searching)) {
+      retryConnection();
+    }
+  }
+
   Future<void> refreshTrustedPeers() async {
     final store = trustedStore;
     if (store == null || _disposed) return;
@@ -270,7 +282,7 @@ class ConnectionController extends ChangeNotifier {
   }
 
   Future<void> initialize() async {
-    discovery.addListener(_emit);
+    discovery.addListener(_onDiscoveryChanged);
     settings = await history.settings();
     if (isWindows) await refreshAddresses();
     await refreshTrustedPeers();
@@ -1190,7 +1202,7 @@ class ConnectionController extends ChangeNotifier {
   Future<void> close() async {
     _disposed = true;
     _connectOpId++;
-    discovery.removeListener(_emit);
+    discovery.removeListener(_onDiscoveryChanged);
     _pendingConnection?.close();
     _pendingConnection = null;
     pendingClientPairing?.close();
@@ -1214,7 +1226,7 @@ class ConnectionController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _connectOpId++;
-    discovery.removeListener(_emit);
+    discovery.removeListener(_onDiscoveryChanged);
     _pendingConnection?.close();
     _pendingConnection = null;
     pendingClientPairing?.close();

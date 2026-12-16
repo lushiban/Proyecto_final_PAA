@@ -210,6 +210,10 @@ class V2Host {
       final elapsed = now().difference(op.changed ?? op.created);
       if (op.busy && sessions.current == null) {
         op.state = TransferState.interrupted;
+      } else if (op.state == TransferState.transferring &&
+          op.isChunked &&
+          elapsed >= const Duration(seconds: 30)) {
+        op.state = TransferState.interrupted;
       } else if ((op.state == TransferState.pending &&
               elapsed >= const Duration(seconds: 60)) ||
           (op.state == TransferState.accepted &&
@@ -740,13 +744,38 @@ class V2Host {
         if (verified == null) {
           throw const ProtocolError(401, 'unauthorized');
         }
-        if (busy || !canAdmit()) {
+        if (!canAdmit()) {
           throw const ProtocolError(409, 'busy');
         }
         final activeSession = sessions.current;
         if (activeSession != null &&
             activeSession.trustedDeviceId != verified.deviceId) {
           throw const ProtocolError(409, 'busy');
+        }
+        if (busy) {
+          final ownRecoverableOnly =
+              activeSession != null &&
+              activeSession.trustedDeviceId == verified.deviceId &&
+              operations.values
+                  .where((op) => op.busy)
+                  .every(
+                    (op) =>
+                        op.sessionId == activeSession.id &&
+                        op.isChunked &&
+                        op.finalizing == null,
+                  );
+          if (!ownRecoverableOnly) {
+            throw const ProtocolError(409, 'busy');
+          }
+          // Same verified trusted device reconnecting after a Wi-Fi drop:
+          // cleanly mark its stalled chunked transfer interrupted (preserving
+          // all confirmed blocks and recovery credentials) so it can resume.
+          for (final op in operations.values.where((op) => op.busy).toList()) {
+            op.state = TransferState.interrupted;
+            _changed(op, 'state');
+            await _record(op);
+            await _syncOpState(op, 'interrupted');
+          }
         }
         if (activeSession != null) {
           await events.disconnect(code: 1001);
@@ -1324,6 +1353,7 @@ class V2Host {
         if (op.state != TransferState.transferring) {
           throw const ProtocolError(409, 'invalid_state');
         }
+        op.changed = now().toUtc();
         return slice;
       }),
     );
@@ -1388,6 +1418,7 @@ class V2Host {
             throw const ProtocolError(409, 'invalid_state');
           }
           lastWrite = now();
+          op.changed = now().toUtc();
           op.bytes += slice.length;
           op.revision++;
           events.publish('progress', transferId: op.id, revision: op.revision);

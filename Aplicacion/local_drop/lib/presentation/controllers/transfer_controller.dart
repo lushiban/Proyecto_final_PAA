@@ -416,6 +416,23 @@ class TransferController extends ChangeNotifier {
         'La operación ya no está disponible para reanudarse.',
       );
     }
+    if (!connection.isWindows && connection.paired && !connection.connected) {
+      // Session is still valid; force an immediate channel reconnect instead
+      // of waiting for the backoff timer or asking the user to re-pair.
+      connection.retryConnection();
+      final deadline = DateTime.now().add(const Duration(seconds: 4));
+      while (connection.paired &&
+          !connection.connected &&
+          DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+      if (connection.paired && !connection.connected) {
+        throw const AppFailure(
+          'network_unavailable',
+          'Reconectando con Windows. Espera unos segundos a que vuelva la conexión e intenta reanudar de nuevo.',
+        );
+      }
+    }
     final paired = connection.isWindows
         ? connection.host != null &&
               connection.peerName != null &&
