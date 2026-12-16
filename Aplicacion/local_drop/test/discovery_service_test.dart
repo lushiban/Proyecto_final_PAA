@@ -3,8 +3,15 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:local_drop/infrastructure/discovery_service.dart';
 import 'package:local_drop/app_runtime.dart';
+import 'package:local_drop/infrastructure/database_worker.dart';
+import 'package:local_drop/infrastructure/discovery_service.dart';
+import 'package:local_drop/infrastructure/file_store.dart';
+import 'package:local_drop/infrastructure/history_store.dart';
+import 'package:local_drop/infrastructure/lite_host.dart';
+import 'package:local_drop/infrastructure/v2_client.dart';
+
+import 'support/tls_fixtures.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -183,4 +190,71 @@ void main() {
       service.dispose();
     },
   );
+  test('selectDiscovered clears stale trust and expired client when sessionExpired is true', () async {
+    const channel = MethodChannel('localdrop/discovery');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(
+      channel,
+      (call) async => call.method == 'permission' ? {'granted': true} : null,
+    );
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final root = await Directory.systemTemp.createTemp('localdrop-sel-exp-');
+    final fixture = generateSelfSignedLoopbackFixture();
+    final identity = fixture.writeTo(root);
+    final hostRoot = await Directory('${root.path}/host').create();
+    final clientRoot = await Directory('${root.path}/client').create();
+    final hostDb = '${hostRoot.path}/host.sqlite3';
+    await HistoryStore(hostDb).initialize();
+    final host = LiteHost(LocalFileStore(hostRoot), HistoryStore(hostDb));
+    await HttpOverrides.runWithHttpOverrides(() async {
+      await host.start(
+        address: InternetAddress.loopbackIPv4,
+        port: 0,
+        certificatePath: identity.certificatePath,
+        keyPath: identity.keyPath,
+      );
+      final runtime = await AppRuntime.open(
+        root: clientRoot,
+        isWindows: false,
+        discovery: DiscoveryService(
+          platform: DiscoveryPlatform.android,
+          channel: channel,
+          eventStream: const Stream.empty(),
+        ),
+      );
+      try {
+        runtime.connection.trustedCertificate = fixture.certificatePem;
+        runtime.connection.certificateFingerprint = 'old-fp';
+        runtime.connection.confirmFingerprint(true);
+        await runtime.connection.connect('127.0.0.1', host.port!, host.token!);
+        final v2 = runtime.connection.client as V2Client;
+        v2.sessionExpired = true;
+        expect(runtime.connection.paired, isFalse);
+        expect(runtime.connection.client, isNotNull);
+
+        runtime.connection.selectDiscovered(
+          const DiscoveredHost(
+            'b1b2b3b4b5b6b7b8b9b0c1c2c3c4c5c6',
+            'Nuevo PC',
+            '192.168.100.40',
+            45455,
+            ['content50', 'events', 'receipts'],
+          ),
+        );
+        expect(runtime.connection.client, isNull);
+        expect(runtime.connection.trustedCertificate, isNull);
+        expect(runtime.connection.certificateFingerprint, isNull);
+        expect(runtime.connection.fingerprintConfirmed, isFalse);
+        expect(runtime.connection.status, contains('Nuevo PC'));
+      } finally {
+        await runtime.close();
+        await host.stop();
+        await DatabaseWorker.closePath(hostDb);
+        await root.delete(recursive: true);
+      }
+    }, _RealHttp());
+  });
 }
+
+class _RealHttp extends HttpOverrides {}

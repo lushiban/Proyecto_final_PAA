@@ -143,7 +143,7 @@ class DiscoveryService extends ChangeNotifier {
       _notify();
       await _channel.invokeMethod<void>('start');
       _emptyTimer?.cancel();
-      _emptyTimer = Timer(const Duration(seconds: 10), () {
+      _emptyTimer = Timer(const Duration(seconds: 12), () {
         if (_hosts.isEmpty && status == DiscoveryStatus.searching) {
           status = DiscoveryStatus.unavailable;
           _notify();
@@ -168,6 +168,8 @@ class DiscoveryService extends ChangeNotifier {
           if (_hosts.length < 100 || _hosts.containsKey(host.id)) {
             _hosts[host.id] = host;
           }
+          _emptyTimer?.cancel();
+          _emptyTimer = null;
           final prev = status.name;
           status = DiscoveryStatus.available;
           ConnectionDiagnostics.shared.record(
@@ -206,6 +208,8 @@ class DiscoveryService extends ChangeNotifier {
           toState: status.name,
         );
       case 'error':
+        _emptyTimer?.cancel();
+        _emptyTimer = null;
         _hosts.clear();
         final code = value['code'];
         status = code == 'permission'

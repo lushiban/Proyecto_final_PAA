@@ -173,7 +173,10 @@ class ConnectionController extends ChangeNotifier {
   }
 
   void selectDiscovered(DiscoveredHost device) {
-    if (client != null || connecting) return;
+    if (paired || connecting) return;
+    if (client != null) {
+      disconnect();
+    }
     trustedCertificate = null;
     certificateFingerprint = null;
     fingerprintConfirmed = false;
