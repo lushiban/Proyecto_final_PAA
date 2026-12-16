@@ -44,7 +44,7 @@ void main() {
       expect((await history.recent()).length, 2);
       final rows = await DatabaseWorker.forPath(history.path)
           .query('PRAGMA user_version');
-      expect(rows.single['user_version'], 2);
+      expect(rows.single['user_version'], 3);
       expect(await operations.all(), isEmpty);
     },
   );

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
 import '../domain/app_failure.dart';
 import '../domain/transfer.dart';
@@ -13,6 +14,7 @@ import 'operation_store.dart';
 import 'recovery_service.dart';
 import 'session_service.dart';
 import 'storage_budget.dart';
+import 'trusted_device_store.dart';
 import 'v2_host.dart';
 
 class LiteHost {
@@ -23,6 +25,8 @@ class LiteHost {
     this.operationStore,
     this.budget,
     this.hostFingerprint,
+    this.trustedDevices,
+    this.hostDisplayName,
     this.chunkStore,
     this.recovery,
   }) : _now = now ?? DateTime.now;
@@ -33,6 +37,8 @@ class LiteHost {
   final OperationStore? operationStore;
   final StorageBudget? budget;
   final String? hostFingerprint;
+  final TrustedDeviceStore? trustedDevices;
+  final String Function()? hostDisplayName;
   final ChunkStore? chunkStore;
   final RecoveryService? recovery;
   final coordinator = SingleTransferCoordinator();
@@ -104,6 +110,8 @@ class LiteHost {
     required int port,
     required SecurityContext context,
     String? hostFingerprint,
+    Uint8List? hostCertificateDer,
+    String Function()? hostDisplayName,
   }) async {
     if (_server != null) throw StateError('Host already running');
     final server = await HttpServer.bindSecure(address, port, context);
@@ -125,6 +133,7 @@ class LiteHost {
       ),
       canAdmit: () => !coordinator.busy,
       canPair: () => canPair,
+      isNetworkValid: () => running && !_pairingSuspended,
       onPair: () {
         _v2Paired = true;
         _changes.add(null);
@@ -133,6 +142,9 @@ class LiteHost {
       operationStore: operationStore,
       budget: budget,
       hostFingerprint: hostFingerprint ?? this.hostFingerprint,
+      hostCertificateDer: hostCertificateDer,
+      hostDisplayName: hostDisplayName ?? this.hostDisplayName,
+      trustedDevices: trustedDevices,
       chunkStore: chunkStore,
       recovery: recovery,
     );

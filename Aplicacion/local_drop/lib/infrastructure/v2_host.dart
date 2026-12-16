@@ -19,8 +19,45 @@ import 'recovery_service.dart';
 import 'secure_recovery_store.dart';
 import 'session_service.dart';
 import 'storage_budget.dart';
+import 'trusted_device_store.dart';
 
 typedef JsonResponse = (int, Map<String, Object?>);
+
+class PendingPairRequest {
+  PendingPairRequest({
+    required this.requestId,
+    required this.deviceName,
+    required this.clientNonce,
+    required this.hostNonce,
+    required this.pollSecret,
+    required this.verificationCode,
+    required this.createdAt,
+  });
+
+  final String requestId;
+  final String deviceName;
+  final String clientNonce;
+  final String hostNonce;
+  final String pollSecret;
+  final String verificationCode;
+  final DateTime createdAt;
+  String status = 'pending';
+  Map<String, Object?>? approvedPayload;
+  Uint8List? _secretBuffer;
+
+  void attachSecret(Uint8List buffer) {
+    _secretBuffer = buffer;
+  }
+
+  void clearSecrets() {
+    final buf = _secretBuffer;
+    if (buf != null) {
+      buf.fillRange(0, buf.length, 0);
+      _secretBuffer = null;
+    }
+    approvedPayload = null;
+  }
+}
 
 class V2Host {
   V2Host({
@@ -35,6 +72,10 @@ class V2Host {
     this.operationStore,
     this.budget,
     this.hostFingerprint,
+    this.hostCertificateDer,
+    this.hostDisplayName,
+    this.isNetworkValid,
+    this.trustedDevices,
     this.chunkStore,
     this.recovery,
   }) {
@@ -63,6 +104,10 @@ class V2Host {
   final OperationStore? operationStore;
   final StorageBudget? budget;
   String? hostFingerprint;
+  Uint8List? hostCertificateDer;
+  final String Function()? hostDisplayName;
+  final bool Function()? isNetworkValid;
+  final TrustedDeviceStore? trustedDevices;
   final ChunkStore? chunkStore;
   final RecoveryService? recovery;
   late final EventHub events;
@@ -73,6 +118,10 @@ class V2Host {
   final Map<String, (String, Future<JsonResponse>)> _keys = {};
   V2Transfer? current;
   bool _hadSession = false;
+  PendingPairRequest? _pendingPair;
+  final List<DateTime> _pairRequestTimes = [];
+  PendingPairRequest? get pendingPairRequest =>
+      _pendingPair?.status == 'pending' ? _pendingPair : null;
   bool get busy => operations.values.any((op) => op.busy);
   bool get peerConnected => events.peerConnected;
 
@@ -200,12 +249,94 @@ class V2Host {
     } else {
       _hadSession = true;
     }
+    final pair = _pendingPair;
+    if (pair != null &&
+        pair.status == 'pending' &&
+        now().toUtc().difference(pair.createdAt) >=
+            const Duration(seconds: 60)) {
+      pair.status = 'expired';
+      pair.clearSecrets();
+      onChange();
+    }
+  }
+
+  List<String> _capabilities() => [
+    'content50',
+    'events',
+    'receipts',
+    if (chunkStore != null) 'chunks2',
+    if (chunkStore != null && recovery != null) 'recovery',
+    if (operationStore != null) 'queue100',
+    if (trustedDevices != null) 'trustedPair',
+  ];
+
+  Future<void> decidePairRequest(bool approve) async {
+    final pair = _pendingPair;
+    if (pair == null || pair.status != 'pending') return;
+    if (!approve) {
+      pair.status = 'rejected';
+      pair.clearSecrets();
+      onChange();
+      return;
+    }
+    if (busy || !canAdmit()) {
+      throw const ProtocolError(409, 'busy');
+    }
+    if (isNetworkValid != null && !isNetworkValid!()) {
+      throw const ProtocolError(503, 'network_changed');
+    }
+    String? deviceId;
+    String? deviceTokenB64;
+    if (trustedDevices != null) {
+      final created = await trustedDevices!.createTrustedDevice(
+        deviceName: pair.deviceName,
+        now: now().toUtc(),
+      );
+      deviceId = created.deviceId;
+      deviceTokenB64 = base64Url.encode(created.tokenBytes).replaceAll('=', '');
+      pair.attachSecret(created.tokenBytes);
+    }
+    if (sessions.current != null) {
+      await events.disconnect(code: 1001);
+    }
+    final session = sessions.issueVerified(
+      deviceName: pair.deviceName,
+      trustedDeviceId: deviceId,
+    );
+    _hadSession = true;
+    onPair();
+    pair.approvedPayload = {
+      'status': 'approved',
+      'version': 2,
+      'sessionId': session.id,
+      'token': session.token,
+      'capabilities': _capabilities(),
+      'idleSeconds': 1800,
+      'absoluteSeconds': 28800,
+      'hostName': hostDisplayName?.call() ?? 'LocalDrop',
+      'deviceId': ?deviceId,
+      'deviceToken': ?deviceTokenB64,
+    };
+    pair.status = 'approved';
+    onChange();
+  }
+
+  Future<void> revokeTrustedDevice(String deviceId) async {
+    await trustedDevices?.removeTrustedDevice(deviceId);
+    if (sessions.current?.trustedDeviceId == deviceId) {
+      sessions.invalidate();
+      await events.disconnect(code: 1001);
+      _hadSession = false;
+      onChange();
+    }
   }
 
   Future<void> resetForNewPairing({
     required String pairToken,
     required DateTime pairExpires,
   }) async {
+    _pendingPair?.clearSecrets();
+    _pendingPair = null;
     sessions.invalidate();
     await events.disconnect(code: 1001);
     try {
@@ -229,6 +360,8 @@ class V2Host {
 
   Future<void> stop() async {
     _timer?.cancel();
+    _pendingPair?.clearSecrets();
+    _pendingPair = null;
     sessions.invalidate();
     await events.disconnect();
     try {
@@ -452,20 +585,175 @@ class V2Host {
     try {
       await sweep();
       final path = request.uri.path.substring('/localdrop/v2'.length);
-      if (request.method == 'POST' && path == '/sessions') {
+      if (request.method == 'POST' && path == '/pair-requests') {
+        if (hostCertificateDer == null) {
+          throw const ProtocolError(503, 'unavailable');
+        }
+        if (isNetworkValid != null && !isNetworkValid!()) {
+          throw const ProtocolError(503, 'network_changed');
+        }
+        if (busy || !canAdmit() || events.peerConnected) {
+          throw const ProtocolError(409, 'busy');
+        }
+        if (_pendingPair != null && _pendingPair!.status == 'pending') {
+          throw const ProtocolError(409, 'busy');
+        }
+        final currentNow = now().toUtc();
+        _pairRequestTimes.removeWhere(
+          (t) => currentNow.difference(t) >= const Duration(minutes: 1),
+        );
+        if (_pairRequestTimes.length >= 10) {
+          throw const ProtocolError(429, 'capacity');
+        }
         final body = await _body(request);
         if (body['version'] != 2) {
           throw const ProtocolError(426, 'version_unsupported');
         }
-        if (body.length != 2 || body['deviceName'] is! String) {
+        final name = body['deviceName'];
+        final clientNonce = body['clientNonce'];
+        if (body.length != 3 ||
+            name is! String ||
+            name.isEmpty ||
+            name.length > 64 ||
+            name.trim() != name ||
+            name.codeUnits.any((n) => n < 32 || n == 127) ||
+            clientNonce is! String ||
+            !RegExp(r'^[0-9a-f]{32}$').hasMatch(clientNonce)) {
           throw const ProtocolError(400, 'invalid_request');
         }
-        if (sessions.consumed) throw const ProtocolError(401, 'unauthorized');
-        if (!canPair()) throw const ProtocolError(503, 'network_changed');
-        if (busy || !canAdmit()) throw const ProtocolError(409, 'busy');
-        final session = sessions.exchange(
-          _token(request),
-          body['deviceName'] as String,
+        _pairRequestTimes.add(currentNow);
+        _pendingPair?.clearSecrets();
+        final requestId = randomHex(16);
+        final hostNonce = randomHex(16);
+        final pollSecret = randomHex(32);
+        final code = computeSasCode(
+          hostCertificateDer: hostCertificateDer!,
+          clientNonce: clientNonce,
+          hostNonce: hostNonce,
+        );
+        _pendingPair = PendingPairRequest(
+          requestId: requestId,
+          deviceName: name,
+          clientNonce: clientNonce,
+          hostNonce: hostNonce,
+          pollSecret: pollSecret,
+          verificationCode: code,
+          createdAt: currentNow,
+        );
+        onChange();
+        await _reply(request, (
+          202,
+          {
+            'version': 2,
+            'requestId': requestId,
+            'hostNonce': hostNonce,
+            'pollSecret': pollSecret,
+            'expiresInSeconds': 60,
+            'hostName': hostDisplayName?.call() ?? 'LocalDrop',
+          },
+        ));
+        return;
+      }
+      if (path.startsWith('/pair-requests/')) {
+        final rest = path.substring('/pair-requests/'.length).split('/');
+        final reqId = rest.isNotEmpty ? rest[0] : '';
+        final action = rest.length == 2 ? rest[1] : null;
+        final pair = _pendingPair;
+        if (pair == null || pair.requestId != reqId) {
+          throw const ProtocolError(404, 'not_found');
+        }
+        final supplied = _token(request);
+        if (!constantTimeEqual(pair.pollSecret, supplied)) {
+          throw const ProtocolError(401, 'unauthorized');
+        }
+        if (request.method == 'POST' && action == 'cancel') {
+          pair.clearSecrets();
+          _pendingPair = null;
+          onChange();
+          await _reply(request, (200, {'status': 'cancelled'}));
+          return;
+        }
+        if (request.method == 'GET' && action == null) {
+          if (pair.status == 'pending') {
+            await _reply(request, (200, {'status': 'pending'}));
+            return;
+          }
+          if (pair.status == 'approved' && pair.approvedPayload != null) {
+            final payload = Map<String, Object?>.from(pair.approvedPayload!);
+            pair.clearSecrets();
+            _pendingPair = null;
+            onChange();
+            await _reply(request, (200, payload));
+            return;
+          }
+          final terminalStatus = pair.status;
+          pair.clearSecrets();
+          _pendingPair = null;
+          onChange();
+          await _reply(request, (200, {'status': terminalStatus}));
+          return;
+        }
+        throw const ProtocolError(404, 'not_found');
+      }
+      if (request.method == 'POST' && path == '/sessions/trusted') {
+        if (trustedDevices == null) {
+          throw const ProtocolError(404, 'not_found');
+        }
+        if (isNetworkValid != null && !isNetworkValid!()) {
+          throw const ProtocolError(503, 'network_changed');
+        }
+        final body = await _body(request);
+        if (body['version'] != 2) {
+          throw const ProtocolError(426, 'version_unsupported');
+        }
+        final deviceId = body['deviceId'];
+        final deviceName = body['deviceName'];
+        if (body.length != 3 ||
+            deviceId is! String ||
+            !RegExp(r'^[0-9a-f]{32}$').hasMatch(deviceId) ||
+            deviceName is! String ||
+            deviceName.isEmpty ||
+            deviceName.length > 64 ||
+            deviceName.trim() != deviceName ||
+            deviceName.codeUnits.any((n) => n < 32 || n == 127)) {
+          throw const ProtocolError(400, 'invalid_request');
+        }
+        final rawHex = _token(request);
+        final tokenBytes = Uint8List(32);
+        for (var i = 0; i < 32; i++) {
+          tokenBytes[i] = int.parse(
+            rawHex.substring(i * 2, i * 2 + 2),
+            radix: 16,
+          );
+        }
+        final TrustedDevice? verified;
+        try {
+          verified = await trustedDevices!.verifyTrustedDevice(
+            deviceId: deviceId,
+            tokenBytes: tokenBytes,
+            deviceName: deviceName,
+            now: now().toUtc(),
+          );
+        } finally {
+          tokenBytes.fillRange(0, tokenBytes.length, 0);
+        }
+        if (verified == null) {
+          throw const ProtocolError(401, 'unauthorized');
+        }
+        if (busy || !canAdmit()) {
+          throw const ProtocolError(409, 'busy');
+        }
+        final activeSession = sessions.current;
+        if (activeSession != null &&
+            activeSession.trustedDeviceId != verified.deviceId) {
+          throw const ProtocolError(409, 'busy');
+        }
+        if (activeSession != null) {
+          await events.disconnect(code: 1001);
+        }
+        final session = sessions.issueVerified(
+          deviceName: deviceName,
+          trustedDeviceId: verified.deviceId,
         );
         _hadSession = true;
         onPair();
@@ -475,18 +763,65 @@ class V2Host {
             'version': 2,
             'sessionId': session.id,
             'token': session.token,
-            'capabilities': [
-              'content50',
-              'events',
-              'receipts',
-              if (chunkStore != null) 'chunks2',
-              if (chunkStore != null && recovery != null) 'recovery',
-              if (operationStore != null) 'queue100',
-            ],
+            'capabilities': _capabilities(),
             'idleSeconds': 1800,
             'absoluteSeconds': 28800,
+            'hostName': hostDisplayName?.call() ?? 'LocalDrop',
           },
         ));
+        return;
+      }
+      if (request.method == 'POST' && path == '/sessions') {
+        final body = await _body(request);
+        if (body['version'] != 2) {
+          throw const ProtocolError(426, 'version_unsupported');
+        }
+        final remember = body['remember'] == true;
+        final validLength =
+            body.length == 2 || (body.length == 3 && body['remember'] is bool);
+        if (!validLength || body['deviceName'] is! String) {
+          throw const ProtocolError(400, 'invalid_request');
+        }
+        if (sessions.consumed) throw const ProtocolError(401, 'unauthorized');
+        if (!canPair()) throw const ProtocolError(503, 'network_changed');
+        if (busy || !canAdmit()) throw const ProtocolError(409, 'busy');
+        final session = sessions.exchange(
+          _token(request),
+          body['deviceName'] as String,
+        );
+        String? deviceId;
+        String? deviceTokenB64;
+        Uint8List? tokenBuf;
+        try {
+          if (remember && trustedDevices != null) {
+            final created = await trustedDevices!.createTrustedDevice(
+              deviceName: session.deviceName,
+              now: now().toUtc(),
+            );
+            deviceId = created.deviceId;
+            tokenBuf = created.tokenBytes;
+            deviceTokenB64 = base64Url.encode(tokenBuf).replaceAll('=', '');
+            session.trustedDeviceId = deviceId;
+          }
+          _hadSession = true;
+          onPair();
+          await _reply(request, (
+            201,
+            {
+              'version': 2,
+              'sessionId': session.id,
+              'token': session.token,
+              'capabilities': _capabilities(),
+              'idleSeconds': 1800,
+              'absoluteSeconds': 28800,
+              'deviceId': ?deviceId,
+              'deviceToken': ?deviceTokenB64,
+              if (remember) 'hostName': hostDisplayName?.call() ?? 'LocalDrop',
+            },
+          ));
+        } finally {
+          tokenBuf?.fillRange(0, tokenBuf.length, 0);
+        }
         return;
       }
       final token = _token(request);

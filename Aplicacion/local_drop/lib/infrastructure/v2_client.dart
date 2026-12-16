@@ -22,6 +22,208 @@ import 'operation_store.dart';
 import 'secure_recovery_store.dart';
 import 'session_service.dart';
 import 'storage_budget.dart';
+import 'trusted_device_store.dart';
+
+class InteractivePairingResult {
+  const InteractivePairingResult({
+    required this.host,
+    required this.port,
+    required this.hostName,
+    required this.certificateDer,
+    required this.sessionId,
+    required this.sessionToken,
+    required this.capabilities,
+    this.deviceId,
+    this.deviceToken,
+  });
+
+  final String host;
+  final int port;
+  final String hostName;
+  final Uint8List certificateDer;
+  final String sessionId;
+  final String sessionToken;
+  final Set<String> capabilities;
+  final String? deviceId;
+  final Uint8List? deviceToken;
+
+  void clearSecrets() {
+    final buf = deviceToken;
+    if (buf != null) {
+      buf.fillRange(0, buf.length, 0);
+    }
+  }
+}
+
+/// Active interactive 6-digit SAS pairing session on the client side.
+/// Pins the exact X.509 DER certificate captured during the unauthenticated
+/// TLS probe and binds the 6-digit visual code to that exact DER + nonces.
+class InteractivePairingHandle {
+  InteractivePairingHandle._({
+    required this.host,
+    required this.port,
+    required this.hostName,
+    required this.verificationCode,
+    required this.certificateDer,
+    required this.requestId,
+    required this._pollSecret,
+    required this._http,
+    required DateTime Function() clock,
+  }) : _now = clock;
+
+  final String host;
+  final int port;
+  final String hostName;
+  final String verificationCode;
+  final Uint8List certificateDer;
+  final String requestId;
+  final String _pollSecret;
+  final HttpClient _http;
+  final DateTime Function() _now;
+  bool _cancelled = false;
+  bool _closed = false;
+
+  String get hostFingerprint => certificateFingerprint(certificateDer);
+
+  Future<Map<String, dynamic>> _request(String method, String path) async {
+    final req = await _http.openUrl(
+      method,
+      Uri(scheme: 'https', host: host, port: port, path: path),
+    );
+    req.followRedirects = false;
+    req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $_pollSecret');
+    req.headers.set(HttpHeaders.cacheControlHeader, 'no-store');
+    if (method == 'POST') {
+      req.headers.contentType = ContentType.json;
+      req.contentLength = 2;
+      req.add(const [0x7b, 0x7d]); // '{}'
+    }
+    final res = await req.close().timeout(const Duration(seconds: 10));
+    final bytes = <int>[];
+    await for (final chunk in res.timeout(const Duration(seconds: 10))) {
+      if (bytes.length + chunk.length > 65536) {
+        throw const FormatException('Response too large');
+      }
+      bytes.addAll(chunk);
+    }
+    final decoded = jsonDecode(utf8.decode(bytes));
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Invalid JSON response');
+    }
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw ProtocolError(
+        res.statusCode,
+        decoded['code'] is String ? decoded['code'] as String : 'unavailable',
+      );
+    }
+    return decoded;
+  }
+
+  Future<InteractivePairingResult> waitForApproval() async {
+    final deadline = _now().add(const Duration(seconds: 65));
+    try {
+      while (true) {
+        if (_cancelled) {
+          throw const AppFailure('pair_cancelled', 'Verificación cancelada.');
+        }
+        if (!_now().isBefore(deadline)) {
+          throw const AppFailure(
+            'pair_expired',
+            'El código de verificación caducó. Toca el dispositivo para intentarlo de nuevo.',
+          );
+        }
+        final json = await _request(
+          'GET',
+          '/localdrop/v2/pair-requests/$requestId',
+        );
+        final state = json['status'];
+        if (state == 'pending') {
+          await Future<void>.delayed(const Duration(milliseconds: 400));
+          continue;
+        }
+        if (state == 'approved') {
+          if (json['version'] != 2 ||
+              json['token'] is! String ||
+              !RegExp(r'^[0-9a-f]{64}$').hasMatch(json['token'] as String) ||
+              json['sessionId'] is! String ||
+              json['capabilities'] is! List ||
+              !(json['capabilities'] as List).contains('content50')) {
+            throw const FormatException('Invalid approved pairing payload');
+          }
+          Uint8List? deviceToken;
+          String? deviceId;
+          final rawId = json['deviceId'];
+          final rawTok = json['deviceToken'];
+          if (rawId is String &&
+              RegExp(r'^[0-9a-f]{32}$').hasMatch(rawId) &&
+              rawTok is String &&
+              rawTok.isNotEmpty) {
+            final padded = base64Url.normalize(rawTok);
+            final decoded = Uint8List.fromList(base64Url.decode(padded));
+            if (decoded.length == 32) {
+              deviceId = rawId;
+              deviceToken = decoded;
+            } else {
+              decoded.fillRange(0, decoded.length, 0);
+            }
+          }
+          final resolvedHostName =
+              json['hostName'] is String &&
+                  (json['hostName'] as String).isNotEmpty
+              ? json['hostName'] as String
+              : hostName;
+          return InteractivePairingResult(
+            host: host,
+            port: port,
+            hostName: resolvedHostName,
+            certificateDer: Uint8List.fromList(certificateDer),
+            sessionId: json['sessionId'] as String,
+            sessionToken: json['token'] as String,
+            capabilities: Set<String>.unmodifiable(
+              (json['capabilities'] as List).whereType<String>(),
+            ),
+            deviceId: deviceId,
+            deviceToken: deviceToken,
+          );
+        }
+        if (state == 'rejected') {
+          throw const AppFailure(
+            'pair_rejected',
+            'La solicitud de conexión fue rechazada en Windows.',
+          );
+        }
+        if (state == 'expired') {
+          throw const AppFailure(
+            'pair_expired',
+            'El código de verificación caducó. Toca el dispositivo para intentarlo de nuevo.',
+          );
+        }
+        throw const AppFailure('pair_cancelled', 'Verificación cancelada.');
+      }
+    } finally {
+      close();
+    }
+  }
+
+  Future<void> cancel() async {
+    _cancelled = true;
+    if (!_closed) {
+      try {
+        await _request(
+          'POST',
+          '/localdrop/v2/pair-requests/$requestId/cancel',
+        ).timeout(const Duration(seconds: 3));
+      } catch (_) {}
+    }
+    close();
+  }
+
+  void close() {
+    if (_closed) return;
+    _closed = true;
+    _http.close(force: true);
+  }
+}
 
 class V2Client extends LiteClient {
   V2Client({
@@ -80,6 +282,186 @@ class V2Client extends LiteClient {
   int historyRevision = 0;
   bool _cancelled = false;
   bool _paused = false;
+  ({String deviceId, Uint8List deviceToken, String hostName})? _pairedTrust;
+
+  ({String deviceId, Uint8List deviceToken, String hostName})?
+  consumePairedTrust() {
+    final value = _pairedTrust;
+    _pairedTrust = null;
+    return value;
+  }
+
+  static Future<InteractivePairingHandle> startInteractivePairing({
+    required String host,
+    required int port,
+    required String deviceName,
+    DateTime Function()? clock,
+  }) async {
+    if (InternetAddress.tryParse(host)?.type != InternetAddressType.IPv4 ||
+        port < 1 ||
+        port > 65535) {
+      throw ArgumentError('IPv4 or port invalid');
+    }
+    final nowFn = clock ?? DateTime.now;
+    X509Certificate? captured;
+    final probeContext = SecurityContext(withTrustedRoots: false);
+    // Probe ONLY to read the peer's X.509 DER certificate; never send HTTP or
+    // secrets on this unverified socket. The user verifies this exact DER via
+    // the 6-digit SAS code before any session or file is authorized.
+    final probe = await SecureSocket.connect(
+      host,
+      port,
+      context: probeContext,
+      timeout: const Duration(seconds: 5),
+      onBadCertificate: (cert) {
+        captured = cert;
+        return true;
+      },
+    );
+    captured ??= probe.peerCertificate;
+    probe.destroy();
+
+    final cert = captured;
+    final currentTime = nowFn();
+    if (cert == null ||
+        cert.der.isEmpty ||
+        cert.der.length > 8192 ||
+        currentTime.isBefore(cert.startValidity) ||
+        !currentTime.isBefore(cert.endValidity)) {
+      throw const HandshakeException(
+        'El certificado del anfitrión no es válido o ha caducado',
+      );
+    }
+    final der = Uint8List.fromList(cert.der);
+    final pem = pemCertificate(der);
+    final pinnedContext = SecurityContext(withTrustedRoots: false)
+      ..setTrustedCertificatesBytes(pem);
+    final http = HttpClient(context: pinnedContext);
+    http.findProxy = (_) => 'DIRECT';
+    http.connectionTimeout = const Duration(seconds: 5);
+    http.maxConnectionsPerHost = 1;
+    http.autoUncompress = false;
+    final pin = List<int>.unmodifiable(der);
+    http.connectionFactory = (uri, proxyHost, proxyPort) async {
+      if (uri.scheme != 'https' ||
+          uri.host != host ||
+          uri.port != port ||
+          proxyHost != null ||
+          proxyPort != null) {
+        throw const HandshakeException('Destino distinto al anfitrión');
+      }
+      var cancelled = false;
+      final task = await SecureSocket.startConnect(
+        host,
+        port,
+        context: pinnedContext,
+      );
+      return ConnectionTask.fromSocket(
+        task.socket.then((socket) {
+          if (cancelled) {
+            socket.destroy();
+            throw const SocketException('Connection attempt cancelled');
+          }
+          final peer = socket.peerCertificate;
+          final t = nowFn();
+          if (peer == null ||
+              !listEquals(peer.der, pin) ||
+              t.isBefore(peer.startValidity) ||
+              !t.isBefore(peer.endValidity)) {
+            socket.destroy();
+            throw const HandshakeException(
+              'El certificado cambió durante la verificación',
+            );
+          }
+          return socket;
+        }),
+        () {
+          cancelled = true;
+          task.cancel();
+        },
+      );
+    };
+
+    try {
+      final clientNonce = randomHex(16);
+      final req = await http.openUrl(
+        'POST',
+        Uri(
+          scheme: 'https',
+          host: host,
+          port: port,
+          path: '/localdrop/v2/pair-requests',
+        ),
+      );
+      req.followRedirects = false;
+      req.headers.set(HttpHeaders.cacheControlHeader, 'no-store');
+      req.headers.contentType = ContentType.json;
+      final payload = utf8.encode(
+        jsonEncode({
+          'version': 2,
+          'deviceName': deviceName,
+          'clientNonce': clientNonce,
+        }),
+      );
+      req.contentLength = payload.length;
+      req.add(payload);
+      final res = await req.close().timeout(const Duration(seconds: 10));
+      final bytes = <int>[];
+      await for (final chunk in res.timeout(const Duration(seconds: 10))) {
+        if (bytes.length + chunk.length > 65536) {
+          throw const FormatException('Response too large');
+        }
+        bytes.addAll(chunk);
+      }
+      final decoded = jsonDecode(utf8.decode(bytes));
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException('Invalid pair-request response');
+      }
+      if (res.statusCode < 200 || res.statusCode >= 300) {
+        throw ProtocolError(
+          res.statusCode,
+          decoded['code'] is String ? decoded['code'] as String : 'unavailable',
+        );
+      }
+      final requestId = decoded['requestId'];
+      final hostNonce = decoded['hostNonce'];
+      final pollSecret = decoded['pollSecret'];
+      if (decoded['version'] != 2 ||
+          requestId is! String ||
+          requestId.isEmpty ||
+          hostNonce is! String ||
+          !RegExp(r'^[0-9a-f]{32}$').hasMatch(hostNonce) ||
+          pollSecret is! String ||
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(pollSecret)) {
+        throw const FormatException('Invalid pair-request response');
+      }
+      final code = computeSasCode(
+        hostCertificateDer: der,
+        clientNonce: clientNonce,
+        hostNonce: hostNonce,
+      );
+      final hostName =
+          decoded['hostName'] is String &&
+              (decoded['hostName'] as String).isNotEmpty
+          ? decoded['hostName'] as String
+          : host;
+      return InteractivePairingHandle._(
+        host: host,
+        port: port,
+        hostName: hostName,
+        verificationCode: code,
+        certificateDer: der,
+        requestId: requestId,
+        pollSecret: pollSecret,
+        http: http,
+        clock: nowFn,
+      );
+    } catch (_) {
+      http.close(force: true);
+      rethrow;
+    }
+  }
+
   @override
   String get authorizationToken => _sessionToken ?? token;
   @override
@@ -120,11 +502,12 @@ class V2Client extends LiteClient {
   }
 
   @override
-  Future<void> checkSession() async {
+  Future<void> checkSession({bool remember = false}) async {
     final startedAt = now();
     final result = await _json('POST', '/sessions', {
       'deviceName': deviceName,
       'version': 2,
+      if (remember) 'remember': true,
     });
     if (result['version'] != 2 ||
         result['token'] is! String ||
@@ -134,16 +517,116 @@ class V2Client extends LiteClient {
         !(result['capabilities'] as List).contains('content50')) {
       throw const FormatException('Invalid v2 session');
     }
-    _sessionToken = result['token'] as String;
-    sessionId = result['sessionId'] as String;
-    capabilities = Set<String>.unmodifiable(
-      (result['capabilities'] as List).whereType<String>(),
+    _extractPairedTrust(result);
+    await attachPreauthenticatedSession(
+      sessionId: result['sessionId'] as String,
+      sessionToken: result['token'] as String,
+      capabilities: Set<String>.unmodifiable(
+        (result['capabilities'] as List).whereType<String>(),
+      ),
+      startedAt: startedAt,
     );
+  }
+
+  void _extractPairedTrust(Map<String, dynamic> result) {
+    final rawId = result['deviceId'];
+    final rawTok = result['deviceToken'];
+    if (rawId is String &&
+        RegExp(r'^[0-9a-f]{32}$').hasMatch(rawId) &&
+        rawTok is String &&
+        rawTok.isNotEmpty) {
+      final padded = base64Url.normalize(rawTok);
+      final decoded = Uint8List.fromList(base64Url.decode(padded));
+      if (decoded.length == 32) {
+        _pairedTrust?.deviceToken.fillRange(
+          0,
+          _pairedTrust!.deviceToken.length,
+          0,
+        );
+        _pairedTrust = (
+          deviceId: rawId,
+          deviceToken: decoded,
+          hostName:
+              result['hostName'] is String &&
+                  (result['hostName'] as String).isNotEmpty
+              ? result['hostName'] as String
+              : host,
+        );
+      } else {
+        decoded.fillRange(0, decoded.length, 0);
+      }
+    }
+  }
+
+  Future<String?> authenticateTrusted({
+    required String deviceId,
+    required Uint8List deviceToken,
+  }) async {
+    if (deviceToken.length != 32) {
+      throw const FormatException('Invalid trusted device token');
+    }
+    final startedAt = now();
+    final tokenHex = deviceToken
+        .map((b) => b.toRadixString(16).padLeft(2, '0'))
+        .join();
+    final req = await openRequest('POST', '/localdrop/v2/sessions/trusted');
+    // Override Bearer header strictly for this exact-DER-pinned handshake call.
+    req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $tokenHex');
+    req.headers.contentType = ContentType.json;
+    final bodyBytes = utf8.encode(
+      jsonEncode({
+        'version': 2,
+        'deviceId': deviceId,
+        'deviceName': deviceName,
+      }),
+    );
+    req.contentLength = bodyBytes.length;
+    req.add(bodyBytes);
+    final response = await req.close().timeout(const Duration(seconds: 15));
+    final result = await readJson(response)
+        .timeout(const Duration(seconds: 15));
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ProtocolError(
+        response.statusCode,
+        result['code'] is String ? result['code'] as String : 'unavailable',
+      );
+    }
+    if (result['version'] != 2 ||
+        result['token'] is! String ||
+        !RegExp(r'^[0-9a-f]{64}$').hasMatch(result['token'] as String) ||
+        result['sessionId'] is! String ||
+        result['capabilities'] is! List ||
+        !(result['capabilities'] as List).contains('content50')) {
+      throw const FormatException('Invalid trusted v2 session');
+    }
+    await attachPreauthenticatedSession(
+      sessionId: result['sessionId'] as String,
+      sessionToken: result['token'] as String,
+      capabilities: Set<String>.unmodifiable(
+        (result['capabilities'] as List).whereType<String>(),
+      ),
+      startedAt: startedAt,
+    );
+    final name = result['hostName'];
+    return name is String && name.isNotEmpty ? name : null;
+  }
+
+  Future<void> attachPreauthenticatedSession({
+    required String sessionId,
+    required String sessionToken,
+    required Set<String> capabilities,
+    DateTime? startedAt,
+  }) async {
+    _sessionToken = sessionToken;
+    this.sessionId = sessionId;
+    this.capabilities = Set<String>.unmodifiable(capabilities);
     ConnectionDiagnostics.shared.record(
       component: 'V2Client',
       operation: 'create_session',
       code: 'ok',
-      durationMs: now().difference(startedAt).inMilliseconds,
+      durationMs: startedAt == null
+          ? 0
+          : now().difference(startedAt).inMilliseconds,
       fromState: 'pairing',
       toState: 'session_created',
     );
@@ -1076,6 +1559,11 @@ class V2Client extends LiteClient {
     if (_closed) return;
     _closed = true;
     _cancelled = true;
+    final trust = _pairedTrust;
+    if (trust != null) {
+      trust.deviceToken.fillRange(0, trust.deviceToken.length, 0);
+      _pairedTrust = null;
+    }
     events?.close();
     _sessionToken = null;
     super.close();

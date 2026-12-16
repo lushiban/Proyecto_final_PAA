@@ -124,6 +124,37 @@ class _DevicesPageState extends State<DevicesPage> {
     await c.stopHost(interrupt: interrupt);
   }
 
+  Future<void> _forgetDevice(String deviceId, String deviceName) async {
+    var interrupt = false;
+    final activeForDevice =
+        c.host?.v2?.sessions.current?.trustedDeviceId == deviceId;
+    if (activeForDevice && c.hostBusy) {
+      interrupt =
+          await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('Hay una transferencia activa'),
+              content: Text(
+                'Olvidar "$deviceName" revocará su acceso e interrumpirá la operación en curso.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('Volver'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: const Text('Interrumpir y olvidar'),
+                ),
+              ],
+            ),
+          ) ??
+          false;
+      if (!interrupt) return;
+    }
+    await c.forgetTrustedDevice(deviceId, interrupt: interrupt);
+  }
+
   Future<void> _resetPairing() async {
     var interrupt = false;
     if (c.hostBusy) {
@@ -179,6 +210,107 @@ class _DevicesPageState extends State<DevicesPage> {
     subtitle:
         'Comparte de forma privada entre tus equipos, en la misma red local.',
     children: [
+      if (c.isWindows && c.pendingPairRequest != null)
+        SectionCard(
+          children: [
+            Icon(
+              Icons.verified_user_rounded,
+              size: 40,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            Text(
+              'Verificar solicitud de conexión',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            Text(
+              '"${c.pendingPairRequest!.deviceName}" quiere conectarse a este equipo. Confirma únicamente si este código de 6 dígitos coincide exactamente con el que ves en tu teléfono:',
+            ),
+            Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 14,
+                ),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: SelectableText(
+                  c.pendingPairRequest!.verificationCode,
+                  style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 6,
+                    color: Theme.of(context).colorScheme.onPrimaryContainer,
+                  ),
+                ),
+              ),
+            ),
+            const Text(
+              'Al confirmar, este teléfono quedará recordado para futuras conexiones sin pedir código ni QR.',
+            ),
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              children: [
+                FilledButton.icon(
+                  onPressed: () =>
+                      userAction(context, () => c.decidePairRequest(true)),
+                  icon: const Icon(Icons.check_rounded),
+                  label: const Text('Confirmar y recordar'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () =>
+                      userAction(context, () => c.decidePairRequest(false)),
+                  icon: const Icon(Icons.close_rounded),
+                  label: const Text('Rechazar'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      if (!c.isWindows && c.pendingClientPairing != null)
+        SectionCard(
+          children: [
+            Icon(
+              Icons.verified_user_rounded,
+              size: 40,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            Text(
+              'Verifica el código en tu PC',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            Text(
+              'Confirma en "${c.pendingClientPairing!.hostName}" (${c.pendingClientPairing!.host}) que aparece exactamente este código de 6 dígitos:',
+            ),
+            Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 14,
+                ),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: SelectableText(
+                  c.pendingClientPairing!.verificationCode,
+                  style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 6,
+                    color: Theme.of(context).colorScheme.onPrimaryContainer,
+                  ),
+                ),
+              ),
+            ),
+            const LinearProgressIndicator(),
+            const Text('Esperando confirmación en Windows...'),
+            OutlinedButton(
+              onPressed: () => userAction(context, c.cancelInteractivePairing),
+              child: const Text('Cancelar'),
+            ),
+          ],
+        ),
       SectionCard(
         children: [
           Icon(
@@ -284,7 +416,7 @@ class _DevicesPageState extends State<DevicesPage> {
           if (!c.isWindows && !c.paired) ...[
             if (Platform.isAndroid)
               FilledButton.icon(
-                onPressed: c.connecting
+                onPressed: c.connecting || c.pendingClientPairing != null
                     ? null
                     : () => userAction(context, _scan),
                 icon: const Icon(Icons.qr_code_scanner),
@@ -307,6 +439,73 @@ class _DevicesPageState extends State<DevicesPage> {
             ),
         ],
       ),
+      if (c.isWindows && c.trustedDevices.isNotEmpty)
+        SectionCard(
+          children: [
+            Text(
+              'Equipos verificados',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const Text(
+              'Estos dispositivos ya fueron verificados y pueden reconectarse directamente al tocar tu PC.',
+            ),
+            for (final device in c.trustedDevices)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  Icons.verified_user_outlined,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                title: Text(device.deviceName),
+                subtitle: const Text('Verificado · reconexión directa'),
+                trailing: TextButton(
+                  onPressed: () => userAction(
+                    context,
+                    () => _forgetDevice(device.deviceId, device.deviceName),
+                  ),
+                  child: const Text('Olvidar'),
+                ),
+              ),
+          ],
+        ),
+      if (!c.isWindows && !c.paired && c.trustedHosts.isNotEmpty)
+        SectionCard(
+          children: [
+            Text(
+              'Equipos verificados',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const Text(
+              'Toca un equipo para reconectarte directamente sin volver a verificar ni escanear QR.',
+            ),
+            for (final saved in c.trustedHosts)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  Icons.verified_rounded,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                title: Text(saved.hostName),
+                subtitle: Text(
+                  '${saved.lastIp}:${saved.lastPort} · verificado',
+                ),
+                trailing: IconButton(
+                  tooltip: 'Olvidar equipo',
+                  onPressed: () => userAction(
+                    context,
+                    () => c.forgetTrustedHost(saved.hostFingerprint),
+                  ),
+                  icon: const Icon(Icons.delete_outline_rounded),
+                ),
+                onTap: c.connecting || c.pendingClientPairing != null
+                    ? null
+                    : () => userAction(
+                        context,
+                        () => c.connectTrustedHost(saved),
+                      ),
+              ),
+          ],
+        ),
       if (c.discovery.platform == DiscoveryPlatform.android && !c.paired)
         SectionCard(
           children: [
@@ -315,7 +514,7 @@ class _DevicesPageState extends State<DevicesPage> {
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const Text(
-              'Encontrar un equipo no verifica su identidad. Confírmala antes de conectar.',
+              'Toca tu PC para verificarlo con un código de 6 dígitos y recordarlo, o reconectarte al instante si ya es de confianza.',
             ),
             if (c.discovery.status == DiscoveryStatus.searching)
               const LinearProgressIndicator(),
@@ -327,25 +526,50 @@ class _DevicesPageState extends State<DevicesPage> {
               const Text(
                 'Permite el acceso a la red local en Ajustes. También es necesario para conectar con QR.',
               ),
-            for (final device in c.discovery.hosts)
-              ListTile(
-                title: Text(device.name),
-                subtitle: Text(
-                  '${device.ip}:${device.port} · identidad sin verificar',
-                ),
-                leading: const Icon(Icons.computer),
-                onTap: c.connecting
-                    ? null
-                    : () {
-                        c.selectDiscovered(device);
-                        setState(() {
-                          ip.text = device.ip;
-                          port.text = '${device.port}';
-                          token.clear();
-                          manualExpanded = true;
-                        });
-                      },
+            for (final device in c.discovery.hosts) ...[
+              Builder(
+                builder: (context) {
+                  final trusted = c.matchedTrustedHost(device);
+                  return ListTile(
+                    title: Text(device.name),
+                    subtitle: Text(
+                      trusted != null
+                          ? '${device.ip}:${device.port} · verificado · toca para conectar'
+                          : '${device.ip}:${device.port} · toca para verificar con código',
+                    ),
+                    leading: Icon(
+                      trusted != null ? Icons.verified_rounded : Icons.computer,
+                      color: trusted != null
+                          ? Theme.of(context).colorScheme.primary
+                          : null,
+                    ),
+                    trailing: Icon(
+                      trusted != null
+                          ? Icons.bolt_rounded
+                          : Icons.chevron_right_rounded,
+                    ),
+                    onTap: c.connecting || c.pendingClientPairing != null
+                        ? null
+                        : () {
+                            if (c.compatibilityMode) {
+                              c.selectDiscovered(device);
+                              setState(() {
+                                ip.text = device.ip;
+                                port.text = '${device.port}';
+                                token.clear();
+                                manualExpanded = true;
+                              });
+                            } else {
+                              userAction(
+                                context,
+                                () => c.connectToDiscovered(device),
+                              );
+                            }
+                          },
+                  );
+                },
               ),
+            ],
             OutlinedButton(
               onPressed: () => userAction(context, c.discovery.start),
               child: const Text('Buscar de nuevo'),

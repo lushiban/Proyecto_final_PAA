@@ -19,6 +19,7 @@ import 'infrastructure/secure_recovery_store.dart';
 import 'infrastructure/selection_inbox.dart';
 import 'infrastructure/storage_budget.dart';
 import 'infrastructure/transfer_queue.dart';
+import 'infrastructure/trusted_device_store.dart';
 import 'infrastructure/v2_client.dart';
 import 'presentation/controllers/connection_controller.dart';
 import 'presentation/controllers/history_controller.dart';
@@ -35,6 +36,7 @@ class AppRuntime {
     this.secrets,
     this.chunkStore,
     this.recovery,
+    this.trustedDevices,
     this._dbPath,
   );
   final ConnectionController connection;
@@ -46,6 +48,7 @@ class AppRuntime {
   final SecureRecoveryStore secrets;
   final ChunkStore chunkStore;
   final RecoveryService recovery;
+  final TrustedDeviceStore trustedDevices;
   final String _dbPath;
 
   static Future<AppRuntime> open({
@@ -75,6 +78,7 @@ class AppRuntime {
     await store.initialize();
     final operations = OperationStore(dbPath);
     final secrets = SecureRecoveryStore(directory, channel: storageChannel);
+    final trustedDevices = TrustedDeviceStore(dbPath, secrets: secrets);
     final storage = ManagedStorage(directory, operations, secrets);
     final budget = StorageBudget(
       operations,
@@ -110,6 +114,7 @@ class AppRuntime {
       history: store,
       now: now,
       isWindows: isWindows ?? Platform.isWindows,
+      trustedStore: trustedDevices,
       discovery:
           discovery ??
           DiscoveryService(
@@ -138,6 +143,7 @@ class AppRuntime {
             now: clock,
             operationStore: operations,
             budget: budget,
+            trustedDevices: trustedDevices,
             chunkStore: chunkStore,
             recovery: recovery,
           )),
@@ -198,6 +204,7 @@ class AppRuntime {
         secrets,
         chunkStore,
         recovery,
+        trustedDevices,
         dbPath,
       );
     } catch (_) {

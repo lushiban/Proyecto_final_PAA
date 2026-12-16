@@ -19,12 +19,18 @@ bool constantTimeEqual(String a, String b) {
 }
 
 class Session {
-  Session(this.id, this.token, this.deviceName, this.created)
-    : lastActivity = created;
+  Session(
+    this.id,
+    this.token,
+    this.deviceName,
+    this.created, {
+    this.trustedDeviceId,
+  }) : lastActivity = created;
   final String id;
   final String token;
   final String deviceName;
   final DateTime created;
+  String? trustedDeviceId;
   DateTime lastActivity;
 }
 
@@ -51,7 +57,16 @@ class SessionService {
     return session;
   }
 
-  Session exchange(String supplied, String name) {
+  static void _validateName(String name) {
+    if (name.isEmpty ||
+        name.length > 64 ||
+        name.trim() != name ||
+        name.codeUnits.any((n) => n < 32 || n == 127)) {
+      throw const ProtocolError(400, 'invalid_request');
+    }
+  }
+
+  Session exchange(String supplied, String name, {String? trustedDeviceId}) {
     if (_consumed ||
         _failures >= 20 ||
         !now().isBefore(pairExpires) ||
@@ -59,12 +74,7 @@ class SessionService {
       _failures++;
       throw const ProtocolError(401, 'unauthorized');
     }
-    if (name.isEmpty ||
-        name.length > 64 ||
-        name.trim() != name ||
-        name.codeUnits.any((n) => n < 32 || n == 127)) {
-      throw const ProtocolError(400, 'invalid_request');
-    }
+    _validateName(name);
     // No await between validation and consumption: atomic within the host isolate.
     _consumed = true;
     return _session = Session(
@@ -72,6 +82,21 @@ class SessionService {
       randomHex(32),
       name,
       now().toUtc(),
+      trustedDeviceId: trustedDeviceId,
+    );
+  }
+
+  /// Issues a fresh session after explicit out-of-band SAS approval or verified
+  /// trusted-device credential check.
+  Session issueVerified({required String deviceName, String? trustedDeviceId}) {
+    _validateName(deviceName);
+    _consumed = true;
+    return _session = Session(
+      randomHex(16),
+      randomHex(32),
+      deviceName,
+      now().toUtc(),
+      trustedDeviceId: trustedDeviceId,
     );
   }
 

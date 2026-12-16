@@ -67,7 +67,7 @@ void main() {
         expect((await history.recent()).single.name, 'a.bin');
         final rows = await DatabaseWorker.forPath(dbPath)
             .query('PRAGMA user_version');
-        expect(rows.single['user_version'], 2);
+        expect(rows.single['user_version'], 3);
       } finally {
         await DatabaseWorker.closePath(dbPath);
         await root.delete(recursive: true);

@@ -111,6 +111,7 @@ class _ShellState extends State<_Shell> {
   void initState() {
     super.initState();
     widget.runtime.transfers.addListener(_changed);
+    widget.runtime.connection.addListener(_changed);
   }
 
   void _changed() {
@@ -120,6 +121,7 @@ class _ShellState extends State<_Shell> {
   @override
   void dispose() {
     widget.runtime.transfers.removeListener(_changed);
+    widget.runtime.connection.removeListener(_changed);
     super.dispose();
   }
 
@@ -152,6 +154,20 @@ class _ShellState extends State<_Shell> {
         body: SafeArea(
           child: Column(
             children: [
+              if (widget.runtime.connection.pendingPairRequest != null &&
+                  index != 0)
+                MaterialBanner(
+                  forceActionsBelow: true,
+                  content: Text(
+                    '"${widget.runtime.connection.pendingPairRequest!.deviceName}" solicita conectarse con código de verificación.',
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => select(0),
+                      child: const Text('Ver código'),
+                    ),
+                  ],
+                ),
               if (incoming && index != 1)
                 MaterialBanner(
                   forceActionsBelow: true,

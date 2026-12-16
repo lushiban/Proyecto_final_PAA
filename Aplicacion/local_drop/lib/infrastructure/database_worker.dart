@@ -200,7 +200,7 @@ class DatabaseWorker {
 
   static void _migrate(Database db, String id) {
     final version = db.select('PRAGMA user_version').single.columnAt(0) as int;
-    if (version > 2) throw const DatabaseFailure(null);
+    if (version > 3) throw const DatabaseFailure(null);
     db.execute('BEGIN IMMEDIATE');
     if (version < 1) {
       db.execute(
@@ -239,6 +239,18 @@ class DatabaseWorker {
         kind TEXT NOT NULL,created_at INTEGER NOT NULL,bytes INTEGER NOT NULL DEFAULT 0)''',
       );
       db.execute('PRAGMA user_version=2');
+    }
+    if (version < 3) {
+      db.execute('''CREATE TABLE trusted_devices(device_id TEXT PRIMARY KEY,
+        device_name TEXT NOT NULL,token_hash TEXT NOT NULL,
+        created_at INTEGER NOT NULL,last_seen_at INTEGER NOT NULL)''');
+      db.execute(
+        '''CREATE TABLE trusted_hosts(host_fingerprint TEXT PRIMARY KEY,
+        device_id TEXT NOT NULL,host_name TEXT NOT NULL,
+        certificate_der BLOB NOT NULL,last_ip TEXT NOT NULL,
+        last_port INTEGER NOT NULL,updated_at INTEGER NOT NULL)''',
+      );
+      db.execute('PRAGMA user_version=3');
     }
     db.execute(
       'INSERT OR IGNORE INTO settings(id,installation_id,display_name) VALUES(1,?,?)',

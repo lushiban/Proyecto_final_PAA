@@ -13,8 +13,11 @@ import '../../infrastructure/discovery_service.dart';
 import '../../infrastructure/history_store.dart';
 import '../../infrastructure/lite_client.dart';
 import '../../infrastructure/lite_host.dart';
+import '../../infrastructure/trusted_device_store.dart';
 import '../../infrastructure/v2_client.dart';
+import '../../infrastructure/v2_host.dart';
 import '../../infrastructure/windows_pairing.dart';
+import '../../protocol/v2/protocol_error.dart';
 
 typedef ClientFactory = LiteClient Function(
   String host,
@@ -53,11 +56,13 @@ class ConnectionController extends ChangeNotifier {
     required this.onTransferChanged,
     required this.isWindows,
     required this.discovery,
+    this.trustedStore,
     this.v1ProbeInterval = const Duration(seconds: 5),
     this.v1ProbeTimeout = const Duration(seconds: 4),
     this.listAddresses,
   });
   final DiscoveryService discovery;
+  final TrustedDeviceStore? trustedStore;
   final Duration v1ProbeInterval;
   final Duration v1ProbeTimeout;
   final Future<List<InternetAddress>> Function()? listAddresses;
@@ -118,6 +123,11 @@ class ConnectionController extends ChangeNotifier {
   bool changingHost = false;
   bool connecting = false;
   bool _disposed = false;
+  List<TrustedDevice> trustedDevices = [];
+  List<TrustedHost> trustedHosts = [];
+  InteractivePairingHandle? pendingClientPairing;
+  bool _cancellingClientPairing = false;
+  PendingPairRequest? get pendingPairRequest => host?.v2?.pendingPairRequest;
   String? hostCertificatePath;
   String? hostKeyPath;
   List<int>? trustedCertificate;
@@ -245,13 +255,293 @@ class ConnectionController extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
+  Future<void> refreshTrustedPeers() async {
+    final store = trustedStore;
+    if (store == null || _disposed) return;
+    if (isWindows) {
+      trustedDevices = await store.listTrustedDevices();
+    } else {
+      trustedHosts = await store.listTrustedHosts();
+    }
+    _emit();
+  }
+
   Future<void> initialize() async {
     discovery.addListener(_emit);
     settings = await history.settings();
     if (isWindows) await refreshAddresses();
+    await refreshTrustedPeers();
     status = 'Listo para conectar';
     if (!_disposed) _emit();
     unawaited(discovery.start());
+  }
+
+  TrustedHost? matchedTrustedHost(DiscoveredHost device) {
+    for (final item in trustedHosts) {
+      if (item.lastIp == device.ip && item.lastPort == device.port) {
+        return item;
+      }
+    }
+    final lower = device.name.toLowerCase();
+    for (final item in trustedHosts) {
+      if (item.hostName.toLowerCase() == lower) {
+        return item;
+      }
+    }
+    return null;
+  }
+
+  Future<void> connectToDiscovered(DiscoveredHost device) async {
+    if (paired || connecting || pendingClientPairing != null || _disposed) {
+      return;
+    }
+    if (compatibilityMode) {
+      selectDiscovered(device);
+      return;
+    }
+    final matched = matchedTrustedHost(device);
+    if (matched != null) {
+      try {
+        await connectTrustedHost(
+          matched,
+          overrideIp: device.ip,
+          overridePort: device.port,
+          overrideName: device.name,
+        );
+        return;
+      } on ProtocolError catch (error) {
+        if (error.status != 401) rethrow;
+        // Host revoked this phone; drop local trust entry and start fresh SAS verification.
+        await trustedStore?.removeTrustedHost(matched.hostFingerprint);
+        await refreshTrustedPeers();
+      }
+    }
+    await startInteractivePairing(
+      device.ip,
+      device.port,
+      fallbackName: device.name,
+    );
+  }
+
+  Future<void> startInteractivePairing(
+    String ip,
+    int port, {
+    String? fallbackName,
+  }) async {
+    if (connecting || pendingClientPairing != null || _disposed) return;
+    if (client != null) {
+      if (paired) return;
+      disconnect();
+    }
+    if (settings == null) throw StateError('LocalDrop aún no está listo');
+    InteractivePairingHandle? handle;
+    _cancellingClientPairing = false;
+    connecting = true;
+    status = 'Conectando con ${fallbackName ?? ip}...';
+    _emit();
+    try {
+      await discovery.ensurePermission();
+      if (_disposed) return;
+      handle = await V2Client.startInteractivePairing(
+        host: ip,
+        port: port,
+        deviceName: settings!.displayName,
+        clock: now,
+      );
+      if (_disposed) {
+        handle.close();
+        return;
+      }
+      pendingClientPairing = handle;
+      connecting = false;
+      status =
+          'Confirma el código ${handle.verificationCode} en ${handle.hostName}';
+      _emit();
+      final result = await handle.waitForApproval();
+      try {
+        if (_disposed) return;
+        pendingClientPairing = null;
+        connecting = true;
+        status = 'Identidad verificada · conectando...';
+        _emit();
+        final store = trustedStore;
+        if (store != null &&
+            result.deviceId != null &&
+            result.deviceToken != null) {
+          await store.saveTrustedHost(
+            certificateDer: result.certificateDer,
+            deviceId: result.deviceId!,
+            deviceToken: result.deviceToken!,
+            hostName: result.hostName,
+            ip: result.host,
+            port: result.port,
+            now: now(),
+          );
+          await refreshTrustedPeers();
+        }
+        final connection = v2ClientFactory(
+          result.host,
+          result.port,
+          pairing.pemCertificate(result.certificateDer),
+          'v2-preauthenticated-session',
+          files,
+          history,
+          settings!.displayName,
+          now,
+        );
+        try {
+          await connection.attachPreauthenticatedSession(
+            sessionId: result.sessionId,
+            sessionToken: result.sessionToken,
+            capabilities: result.capabilities,
+          );
+          if (_disposed) {
+            connection.close();
+            return;
+          }
+          _attachClient(connection);
+        } catch (_) {
+          connection.close();
+          rethrow;
+        }
+      } finally {
+        result.clearSecrets();
+      }
+    } on AppFailure catch (failure) {
+      if (failure.code == 'pair_cancelled' && _cancellingClientPairing) {
+        status = 'Verificación cancelada';
+        return;
+      }
+      status = failure.message;
+      rethrow;
+    } finally {
+      if (pendingClientPairing == handle) {
+        pendingClientPairing = null;
+      }
+      _cancellingClientPairing = false;
+      connecting = false;
+      if (!_disposed) _emit();
+    }
+  }
+
+  Future<void> cancelInteractivePairing() async {
+    final handle = pendingClientPairing;
+    if (handle == null) return;
+    _cancellingClientPairing = true;
+    pendingClientPairing = null;
+    status = 'Verificación cancelada';
+    _emit();
+    await handle.cancel();
+  }
+
+  Future<void> connectTrustedHost(
+    TrustedHost hostEntry, {
+    String? overrideIp,
+    int? overridePort,
+    String? overrideName,
+  }) async {
+    if (connecting || pendingClientPairing != null || _disposed) return;
+    if (client != null) {
+      if (paired) return;
+      disconnect();
+    }
+    if (settings == null || trustedStore == null) {
+      throw const AppFailure('not_ready', 'LocalDrop aún no está listo.');
+    }
+    final tokenBytes = await trustedStore!.readDeviceToken(hostEntry.deviceId);
+    if (tokenBytes == null) {
+      await trustedStore!.removeTrustedHost(hostEntry.hostFingerprint);
+      await refreshTrustedPeers();
+      throw AppFailure(
+        'credential_unavailable',
+        'No se encontró la credencial protegida para ${hostEntry.hostName}. Toca el dispositivo para verificarlo de nuevo.',
+      );
+    }
+    final targetIp = overrideIp ?? hostEntry.lastIp;
+    final targetPort = overridePort ?? hostEntry.lastPort;
+    V2Client? connection;
+    connecting = true;
+    status = 'Conectando con ${overrideName ?? hostEntry.hostName}...';
+    _emit();
+    try {
+      await discovery.ensurePermission();
+      if (_disposed) return;
+      connection = v2ClientFactory(
+        targetIp,
+        targetPort,
+        pairing.pemCertificate(hostEntry.certificateDer),
+        'v2-trusted-handshake',
+        files,
+        history,
+        settings!.displayName,
+        now,
+      );
+      final remoteName = await connection.authenticateTrusted(
+        deviceId: hostEntry.deviceId,
+        deviceToken: tokenBytes,
+      );
+      if (_disposed) {
+        connection.close();
+        return;
+      }
+      await trustedStore!.updateHostEndpoint(
+        hostFingerprint: hostEntry.hostFingerprint,
+        ip: targetIp,
+        port: targetPort,
+        hostName: remoteName ?? overrideName,
+        now: now(),
+      );
+      await refreshTrustedPeers();
+      _attachClient(connection);
+    } catch (_) {
+      connection?.close();
+      rethrow;
+    } finally {
+      tokenBytes.fillRange(0, tokenBytes.length, 0);
+      connecting = false;
+      if (!_disposed) _emit();
+    }
+  }
+
+  Future<void> decidePairRequest(bool approve) async {
+    final v2 = host?.v2;
+    if (v2 == null || _disposed) return;
+    await v2.decidePairRequest(approve);
+    await refreshTrustedPeers();
+    _emit();
+  }
+
+  Future<void> forgetTrustedDevice(
+    String deviceId, {
+    bool interrupt = false,
+  }) async {
+    if (_disposed) return;
+    final activeForDevice =
+        host?.v2?.sessions.current?.trustedDeviceId == deviceId;
+    if (activeForDevice && hostBusy && !interrupt) {
+      throw const AppFailure(
+        'host_busy',
+        'Hay una transferencia en curso con este dispositivo. Confirma si deseas interrumpirla antes de olvidarlo.',
+      );
+    }
+    if (host?.v2 != null) {
+      await host!.v2!.revokeTrustedDevice(deviceId);
+    } else {
+      await trustedStore?.removeTrustedDevice(deviceId);
+    }
+    await refreshTrustedPeers();
+    _emit();
+  }
+
+  Future<void> forgetTrustedHost(String hostFingerprint) async {
+    if (_disposed) return;
+    final active = client;
+    if (active is V2Client && active.peerFingerprint == hostFingerprint) {
+      disconnect();
+    }
+    await trustedStore?.removeTrustedHost(hostFingerprint);
+    await refreshTrustedPeers();
+    _emit();
   }
 
   void selectDiscovered(DiscoveredHost device) {
@@ -397,6 +687,8 @@ class ConnectionController extends ChangeNotifier {
         port: port,
         context: identity.context,
         hostFingerprint: fingerprint,
+        hostCertificateDer: identity.certificateDer,
+        hostDisplayName: () => settings?.displayName ?? 'LocalDrop',
       );
       if (_disposed) {
         await service.stop();
@@ -409,8 +701,14 @@ class ConnectionController extends ChangeNotifier {
       hostNetworkChanged = false;
       certificateFingerprint = fingerprint;
       service.v2?.hostFingerprint = fingerprint;
+      var lastSeenSessionId = service.v2?.sessions.current?.id;
       _hostEvents = service.changes.listen((_) {
         if (_disposed || host != service) return;
+        final currentSessionId = service.v2?.sessions.current?.id;
+        if (currentSessionId != lastSeenSessionId) {
+          lastSeenSessionId = currentSessionId;
+          unawaited(refreshTrustedPeers());
+        }
         _emit();
         if (hostState == TransferState.completed ||
             hostState == TransferState.unconfirmed) {
@@ -628,39 +926,74 @@ class ConnectionController extends ChangeNotifier {
               now,
             )
           : clientFactory(ip, port, certificate, token, files, history, pin);
-      await connection.checkSession();
+      if (connection is V2Client) {
+        await connection.checkSession(remember: trustedStore != null);
+      } else {
+        await connection.checkSession();
+      }
       if (_disposed) {
         connection.close();
         return;
       }
-      client = connection;
-      compatibilityMode = connection is! V2Client;
-      _v1SessionExpired = false;
-      if (connection is V2Client) {
-        _v1Connected = false;
-        final eventConnection = connection;
-        var historyRevision = connection.historyRevision;
-        _clientEvents = eventConnection.changes.listen((_) {
-          if (_disposed || client != eventConnection) return;
-          status = _v2Status(eventConnection);
-          _emit();
-          if (historyRevision != eventConnection.historyRevision) {
-            historyRevision = eventConnection.historyRevision;
-            onTransferChanged();
+      if (connection is V2Client && trustedStore != null) {
+        final trust = connection.consumePairedTrust();
+        if (trust != null) {
+          try {
+            final certDer = pin ?? pairing.publicCertificateDer(certificate);
+            await trustedStore!.saveTrustedHost(
+              certificateDer: Uint8List.fromList(certDer),
+              deviceId: trust.deviceId,
+              deviceToken: trust.deviceToken,
+              hostName: trust.hostName,
+              ip: ip,
+              port: port,
+              now: now(),
+            );
+            await refreshTrustedPeers();
+          } catch (error) {
+            // Keep the active QR-verified session even if secure storage is unavailable.
+            ConnectionDiagnostics.shared.record(
+              component: 'ConnectionController',
+              operation: 'save_trusted_host',
+              code: AppFailure.from(error).code,
+            );
+          } finally {
+            trust.deviceToken.fillRange(0, trust.deviceToken.length, 0);
           }
-        });
-        status = _v2Status(eventConnection);
-      } else {
-        _v1Connected = true;
-        status = 'Conectado en modo compatible';
-        _startV1Probe(connection);
+        }
       }
+      _attachClient(connection);
     } catch (_) {
       connection?.close();
       rethrow;
     } finally {
       connecting = false;
       if (!_disposed) _emit();
+    }
+  }
+
+  void _attachClient(LiteClient connection) {
+    client = connection;
+    compatibilityMode = connection is! V2Client;
+    _v1SessionExpired = false;
+    if (connection is V2Client) {
+      _v1Connected = false;
+      final eventConnection = connection;
+      var historyRevision = connection.historyRevision;
+      _clientEvents = eventConnection.changes.listen((_) {
+        if (_disposed || client != eventConnection) return;
+        status = _v2Status(eventConnection);
+        _emit();
+        if (historyRevision != eventConnection.historyRevision) {
+          historyRevision = eventConnection.historyRevision;
+          onTransferChanged();
+        }
+      });
+      status = _v2Status(eventConnection);
+    } else {
+      _v1Connected = true;
+      status = 'Conectado en modo compatible';
+      _startV1Probe(connection);
     }
   }
 
@@ -772,6 +1105,8 @@ class ConnectionController extends ChangeNotifier {
   Future<void> close() async {
     _disposed = true;
     discovery.removeListener(_emit);
+    pendingClientPairing?.close();
+    pendingClientPairing = null;
     _networkTimer?.cancel();
     _v1ProbeTimer?.cancel();
     await _hostEvents?.cancel();
@@ -791,6 +1126,8 @@ class ConnectionController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     discovery.removeListener(_emit);
+    pendingClientPairing?.close();
+    pendingClientPairing = null;
     unawaited(discovery.withdraw());
     discovery.dispose();
     _networkTimer?.cancel();
