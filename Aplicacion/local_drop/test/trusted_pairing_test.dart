@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:local_drop/domain/app_failure.dart';
 import 'package:local_drop/domain/pairing_code.dart' as pairing;
+import 'package:local_drop/domain/transfer.dart';
 import 'package:local_drop/infrastructure/database_worker.dart';
 import 'package:local_drop/infrastructure/discovery_service.dart';
 import 'package:local_drop/infrastructure/file_store.dart';
@@ -16,6 +17,7 @@ import 'package:local_drop/infrastructure/trusted_device_store.dart';
 import 'package:local_drop/infrastructure/v2_client.dart';
 import 'package:local_drop/presentation/controllers/connection_controller.dart';
 import 'package:local_drop/protocol/v2/protocol_error.dart';
+import 'package:local_drop/protocol/v2/v2_transfer.dart';
 
 import 'support/tls_fixtures.dart';
 
@@ -590,6 +592,160 @@ void main() {
         await clientEnv.controller.close();
         clientEnv.controller.dispose();
         await DatabaseWorker.closePath(clientEnv.dbPath);
+        await root.delete(recursive: true);
+      }
+    }, _RealLoopbackHttp());
+  });
+
+  test('Same trusted device can reconnect while its own chunked transfer is transferring (marks interrupted) while another trusted device gets 409 busy', () async {
+    await HttpOverrides.runWithHttpOverrides(() async {
+      final root = await Directory.systemTemp.createTemp('localdrop-reconn-');
+      final hostDir = await Directory('${root.path}/host').create();
+      final client1Dir = await Directory('${root.path}/client1').create();
+      final client2Dir = await Directory('${root.path}/client2').create();
+      final fixture = generateSelfSignedLoopbackFixture();
+      _mockWindowsPairing(fixture);
+      _mockSecureStorage();
+
+      var clockNow = DateTime.utc(2026, 12, 16, 12, 0, 0);
+      final hostEnv = await _openController(
+        root: hostDir,
+        isWindows: true,
+        name: 'PC-BusyTest',
+        clock: () => clockNow,
+      );
+      final client1Env = await _openController(
+        root: client1Dir,
+        isWindows: false,
+        name: 'Phone-1',
+        clock: () => clockNow,
+      );
+      final client2Env = await _openController(
+        root: client2Dir,
+        isWindows: false,
+        name: 'Phone-2',
+        clock: () => clockNow,
+      );
+
+      try {
+        final port = await _pickFreeLoopbackPort();
+        await hostEnv.controller.startHost(port);
+        final discovered = DiscoveredHost(
+          'host-busy',
+          'PC-BusyTest',
+          '127.0.0.1',
+          port,
+          const ['content50', 'events', 'chunks2', 'recovery'],
+        );
+
+        // Pair Phone-1 via SAS so it is trusted and connected.
+        final p1 = client1Env.controller.connectToDiscovered(discovered);
+        await _waitFor(() => hostEnv.controller.pendingPairRequest != null);
+        await hostEnv.controller.decidePairRequest(true);
+        await p1;
+        await _waitFor(
+          () =>
+              client1Env.controller.connected &&
+              hostEnv.controller.peerConnected,
+        );
+
+        // Provision a second trusted device directly on host + client2.
+        final dev2 = await hostEnv.trust.createTrustedDevice(
+          deviceName: 'Phone-2',
+          now: clockNow,
+        );
+        final savedHostForClient2 = await client2Env.trust.saveTrustedHost(
+          certificateDer: pairing.publicCertificateDer(fixture.certificatePem),
+          deviceId: dev2.deviceId,
+          deviceToken: dev2.tokenBytes,
+          hostName: 'PC-BusyTest',
+          ip: '127.0.0.1',
+          port: port,
+          now: clockNow,
+        );
+        dev2.tokenBytes.fillRange(0, dev2.tokenBytes.length, 0);
+
+        // Simulate a stalled chunked transfer owned by Phone-1's active session.
+        final v2 = hostEnv.controller.host!.v2!;
+        final activeSessionId = v2.sessions.current!.id;
+        final stalledOp = V2Transfer(
+          id: '0123456789abcdef0123456789abcdef',
+          sessionId: activeSessionId,
+          direction: TransferDirection.androidToWindows,
+          metadata: TransferMetadata(
+            name: 'big70mb.bin',
+            size: 70 * 1024 * 1024,
+            sha256: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+            maxBytes: maximumV2FileBytes,
+          ),
+          created: clockNow,
+          manifestDigest: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+          blockSize: 2 * 1024 * 1024,
+          blockCount: 35,
+        )..state = TransferState.transferring;
+        stalledOp.changed = clockNow;
+        v2.operations[stalledOp.id] = stalledOp;
+        v2.current = stalledOp;
+        expect(v2.busy, isTrue);
+
+        // A DIFFERENT trusted device (Phone-2) MUST still be rejected with 409 busy.
+        await expectLater(
+          client2Env.controller.connectTrustedHost(savedHostForClient2),
+          throwsA(
+            isA<ProtocolError>()
+                .having((e) => e.status, 'status', 409)
+                .having((e) => e.code, 'code', 'busy'),
+          ),
+        );
+        expect(stalledOp.state, TransferState.transferring);
+
+        // The SAME trusted device (Phone-1) reconnecting after a Wi-Fi cut
+        // MUST succeed, transitioning its own stalled chunked op to interrupted.
+        client1Env.controller.disconnect();
+        await client1Env.controller.connectToDiscovered(discovered);
+        await _waitFor(
+          () =>
+              client1Env.controller.connected &&
+              hostEnv.controller.peerConnected,
+        );
+        expect(stalledOp.state, TransferState.interrupted);
+        expect(v2.busy, isFalse);
+
+        // Also verify 30-second chunked transferring inactivity timeout in V2Host.sweep().
+        final stalledOp2 = V2Transfer(
+          id: 'fedcba9876543210fedcba9876543210',
+          sessionId: v2.sessions.current!.id,
+          direction: TransferDirection.androidToWindows,
+          metadata: TransferMetadata(
+            name: 'big70mb-2.bin',
+            size: 70 * 1024 * 1024,
+            sha256: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc',
+            maxBytes: maximumV2FileBytes,
+          ),
+          created: clockNow,
+          manifestDigest: 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
+          blockSize: 2 * 1024 * 1024,
+          blockCount: 35,
+        )..state = TransferState.transferring;
+        stalledOp2.changed = clockNow;
+        v2.operations[stalledOp2.id] = stalledOp2;
+        v2.current = stalledOp2;
+        expect(v2.busy, isTrue);
+
+        clockNow = clockNow.add(const Duration(seconds: 31));
+        await v2.sweep();
+        expect(stalledOp2.state, TransferState.interrupted);
+        expect(v2.busy, isFalse);
+      } finally {
+        await client2Env.controller.close();
+        client2Env.controller.dispose();
+        await client1Env.controller.close();
+        client1Env.controller.dispose();
+        await hostEnv.controller.close();
+        hostEnv.controller.dispose();
+        await DatabaseWorker.closePath(hostEnv.dbPath);
+        await DatabaseWorker.closePath(client1Env.dbPath);
+        await DatabaseWorker.closePath(client2Env.dbPath);
         await root.delete(recursive: true);
       }
     }, _RealLoopbackHttp());

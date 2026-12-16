@@ -70,6 +70,7 @@ class TransferController extends ChangeNotifier {
   String? _activeQueueId;
   Future<void>? _refreshingOps;
   Future<void>? _refreshingQueue;
+  (String?, TransferState?)? _lastHostOpSnapshot;
 
   bool get queueNeedsConfirmation => queueItems.any((e) => e.needsConfirmation);
 
@@ -96,6 +97,13 @@ class TransferController extends ChangeNotifier {
     final client = connection.client;
     if (client is V2Client) remoteOffer = client.offeredDownload;
     if (client == null) remoteOffer = null;
+    if (connection.isWindows && !_disposed) {
+      final snapshot = (connection.host?.v2?.current?.id, connection.hostState);
+      if (snapshot != _lastHostOpSnapshot) {
+        _lastHostOpSnapshot = snapshot;
+        unawaited(refreshManagedOperations());
+      }
+    }
     if (!_disposed) notifyListeners();
   }
 
@@ -415,6 +423,23 @@ class TransferController extends ChangeNotifier {
         'operation_expired',
         'La operación ya no está disponible para reanudarse.',
       );
+    }
+    if (!connection.isWindows && connection.paired && !connection.connected) {
+      // Session is still valid; force an immediate channel reconnect instead
+      // of waiting for the backoff timer or asking the user to re-pair.
+      connection.retryConnection();
+      final deadline = DateTime.now().add(const Duration(seconds: 4));
+      while (connection.paired &&
+          !connection.connected &&
+          DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+      if (connection.paired && !connection.connected) {
+        throw const AppFailure(
+          'network_unavailable',
+          'Reconectando con Windows. Espera unos segundos a que vuelva la conexión e intenta reanudar de nuevo.',
+        );
+      }
     }
     final paired = connection.isWindows
         ? connection.host != null &&
