@@ -154,7 +154,13 @@ struct WindowsDiscovery::Impl {
     const ULONG interface_index = InterfaceFor(address);
     if (!interface_index) { result->Error("network", "Selected interface is unavailable"); return; }
     const auto service = Wide("LocalDrop-" + id + "._localdrop._tcp.local");
-    const auto host = Wide("localdrop-" + id + ".local");
+    wchar_t computer_name[256]{};
+    DWORD computer_len = sizeof(computer_name) / sizeof(computer_name[0]);
+    const std::wstring host =
+        (GetComputerNameExW(ComputerNameDnsHostname, computer_name, &computer_len) &&
+         computer_len > 0)
+            ? (std::wstring(computer_name, computer_len) + L".local")
+            : Wide("localdrop-" + id + ".local");
     const auto wide_id = Wide(id);
     PCWSTR keys[] = {L"v", L"id", L"name", L"caps"};
     PCWSTR values[] = {L"2", wide_id.c_str(), wide_name.c_str(), wide_caps.c_str()};

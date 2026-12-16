@@ -32,7 +32,10 @@ class NsdBridge(private val activity: FlutterActivity, messenger: BinaryMessenge
     private var permissionReply: MethodChannel.Result? = null
     private var listener: NsdManager.DiscoveryListener? = null
     private var generation = 0
+    private var resolutionToken = 0
     private var resolving = false
+    private var resolvingName: String? = null
+    private var activeResolver: NsdManager.ResolveListener? = null
     private var resolutionTimeout: Runnable? = null
     private var wanted = false
     private var closed = false
@@ -94,7 +97,7 @@ class NsdBridge(private val activity: FlutterActivity, messenger: BinaryMessenge
             } }
             override fun onStopDiscoveryFailed(type: String, error: Int) {}
             override fun onServiceFound(info: NsdServiceInfo) { main.post {
-                if (epoch != generation || info.serviceType.trimEnd('.') != SERVICE.trimEnd('.') ||
+                if (epoch != generation || info.serviceType.trim('.') != SERVICE.trim('.') ||
                     info.serviceName.length > 255 || known.size + queue.size >= 100 || !queued.add(info.serviceName)) return@post
                 queue.add(info); resolveNext(epoch)
             } }
@@ -102,32 +105,61 @@ class NsdBridge(private val activity: FlutterActivity, messenger: BinaryMessenge
                 if (epoch != generation) return@post
                 queued.remove(info.serviceName); queue.removeAll { it.serviceName == info.serviceName }
                 known.remove(info.serviceName)?.let { emit(mapOf("type" to "lost", "id" to it)) }
+                if (resolving && resolvingName == info.serviceName) {
+                    cancelActiveResolution()
+                    resolveNext(epoch)
+                }
             } }
         }
         listener = discovery
         try { nsd.discoverServices(SERVICE, NsdManager.PROTOCOL_DNS_SD, discovery) }
         catch (_: RuntimeException) { listener = null; emit(mapOf("type" to "error", "code" to if (granted()) "unavailable" else "permission")) }
     }
+    private fun cancelActiveResolution() {
+        resolutionToken++
+        resolving = false
+        resolvingName = null
+        resolutionTimeout?.let { main.removeCallbacks(it) }
+        resolutionTimeout = null
+        val active = activeResolver
+        activeResolver = null
+        if (Build.VERSION.SDK_INT >= 34 && active != null) {
+            try { nsd.stopServiceResolution(active) } catch (_: RuntimeException) {}
+        }
+    }
     @Suppress("DEPRECATION")
     private fun resolveNext(epoch: Int) {
         // Android 10's resolver can reject concurrent resolutions. One worker is
         // within the four-resolution ceiling and works across the supported SDKs.
         if (resolving || queue.isEmpty() || epoch != generation || closed) return
-        val service = queue.removeFirst(); resolving = true
+        val service = queue.removeFirst()
+        val token = ++resolutionToken
+        resolving = true
+        resolvingName = service.serviceName
         val timeout = Runnable {
-            if (epoch == generation) emit(mapOf("type" to "error", "code" to "unavailable"))
-            // Android 10 cannot cancel a resolution. Keep this slot occupied
-            // until its callback, rather than creating unbounded native work.
+            if (token != resolutionToken) return@Runnable
+            cancelActiveResolution()
+            if (epoch == generation) {
+                queued.remove(service.serviceName)
+                if (known.isEmpty() && queue.isEmpty()) {
+                    emit(mapOf("type" to "error", "code" to "unavailable"))
+                }
+                resolveNext(epoch)
+            }
         }
         resolutionTimeout = timeout; main.postDelayed(timeout, 10000)
         val resolver = object : NsdManager.ResolveListener {
             override fun onResolveFailed(info: NsdServiceInfo, error: Int) { main.post {
-                main.removeCallbacks(timeout); resolving = false
+                if (token != resolutionToken) return@post
+                main.removeCallbacks(timeout); resolutionTimeout = null
+                resolving = false; resolvingName = null; activeResolver = null
                 if (epoch == generation) queued.remove(service.serviceName)
                 resolveNext(generation)
             } }
             override fun onServiceResolved(info: NsdServiceInfo) { main.post {
-                main.removeCallbacks(timeout); resolving = false
+                if (token != resolutionToken) return@post
+                main.removeCallbacks(timeout); resolutionTimeout = null
+                resolving = false; resolvingName = null; activeResolver = null
                 if (epoch != generation) { resolveNext(generation); return@post }
                 if (queued.contains(service.serviceName)) {
                     val address = if (Build.VERSION.SDK_INT >= 34) info.hostAddresses.filterIsInstance<Inet4Address>().firstOrNull()
@@ -149,14 +181,21 @@ class NsdBridge(private val activity: FlutterActivity, messenger: BinaryMessenge
                 resolveNext(epoch)
             } }
         }
+        activeResolver = resolver
         try { nsd.resolveService(service, resolver) }
-        catch (_: RuntimeException) { main.removeCallbacks(timeout); resolving = false; queued.remove(service.serviceName); resolveNext(epoch) }
+        catch (_: RuntimeException) {
+            if (token == resolutionToken) {
+                cancelActiveResolution()
+                queued.remove(service.serviceName)
+                resolveNext(epoch)
+            }
+        }
     }
     private fun stopDiscovery() {
         generation++; main.removeCallbacks(restart)
+        cancelActiveResolution()
         listener?.let { try { nsd.stopServiceDiscovery(it) } catch (_: RuntimeException) {} }
         listener = null; queue.clear(); known.clear(); queued.clear()
-        resolutionTimeout?.let { main.removeCallbacks(it) }; resolutionTimeout = null
     }
     fun close() {
         closed = true; wanted = false; stopDiscovery()
