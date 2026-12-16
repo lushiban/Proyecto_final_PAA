@@ -196,7 +196,9 @@ class _DevicesPageState extends State<DevicesPage> {
           ),
           Semantics(liveRegion: true, child: Text(c.status)),
           if (c.changingHost || c.connecting) const LinearProgressIndicator(),
-          if (c.isWindows && c.host == null)
+          if (c.isWindows && c.host == null) ...[
+            if (c.selectedAddressLabel != null)
+              Text('Red local seleccionada: ${c.selectedAddressLabel}'),
             FilledButton.icon(
               onPressed: c.changingHost
                   ? null
@@ -207,7 +209,11 @@ class _DevicesPageState extends State<DevicesPage> {
               icon: const Icon(Icons.power_settings_new),
               label: const Text('Iniciar anfitrión'),
             ),
+          ],
           if (c.isWindows && c.host != null) ...[
+            Text(
+              'Escuchando en ${c.selectedAddressLabel ?? c.host!.address!.address}:${c.host!.port}',
+            ),
             Text(
               c.discovery.published ? 'Visible para dispositivos de la red' : 'El descubrimiento no está disponible. Puedes conectar por QR o manualmente.',
             ),
@@ -394,7 +400,11 @@ class _DevicesPageState extends State<DevicesPage> {
                     .map(
                       (address) => DropdownMenuItem(
                         value: address,
-                        child: Text(address.address),
+                        child: Text(
+                          c.addressNames[address.address] != null
+                              ? '${address.address} (${c.addressNames[address.address]})'
+                              : address.address,
+                        ),
                       ),
                     )
                     .toList(),

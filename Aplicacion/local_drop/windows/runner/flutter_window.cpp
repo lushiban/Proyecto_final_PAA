@@ -27,7 +27,7 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
-  RegisterWindowsPairing(flutter_controller_->engine()->messenger());
+  pairing_ = RegisterWindowsPairing(flutter_controller_->engine()->messenger());
   storage_ = RegisterWindowsStorage(flutter_controller_->engine()->messenger());
   discovery_ = std::make_unique<WindowsDiscovery>(flutter_controller_->engine()->messenger(), GetHandle());
   shell_ = std::make_unique<WindowsShellIntegration>(
@@ -47,6 +47,8 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  if (pairing_) pairing_->SetMethodCallHandler(nullptr);
+  pairing_.reset();
   if (storage_) storage_->SetMethodCallHandler(nullptr);
   storage_.reset();
   shell_.reset();

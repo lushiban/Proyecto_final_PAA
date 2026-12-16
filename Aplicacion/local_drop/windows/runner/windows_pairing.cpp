@@ -1,9 +1,13 @@
 #include "windows_pairing.h"
 
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#include <iphlpapi.h>
 #include <windows.h>
 #include <dpapi.h>
 #include <ncrypt.h>
 #include <netlistmgr.h>
+#include <objbase.h>
 #include <wincrypt.h>
 #include <wrl/client.h>
 
@@ -235,25 +239,99 @@ EncodableValue ReadOrCreateIdentity(Bytes ipv4) {
   return Identity(public_cert, std::move(private_key), *expiry);
 }
 
-Bytes ConnectedProfiles() {
+std::optional<GUID> AdapterGuidForIpv4(const Bytes& ipv4) {
+  if (ipv4.size() != 4) return {};
+  ULONG length = 16 * 1024;
+  std::vector<unsigned char> buffer(length);
+  ULONG status = GetAdaptersAddresses(
+      AF_INET,
+      GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_MULTICAST | GAA_FLAG_SKIP_DNS_SERVER,
+      nullptr,
+      reinterpret_cast<IP_ADAPTER_ADDRESSES*>(buffer.data()),
+      &length);
+  if (status == ERROR_BUFFER_OVERFLOW && length <= 1024 * 1024) {
+    buffer.resize(length);
+    status = GetAdaptersAddresses(
+        AF_INET,
+        GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_MULTICAST | GAA_FLAG_SKIP_DNS_SERVER,
+        nullptr,
+        reinterpret_cast<IP_ADAPTER_ADDRESSES*>(buffer.data()),
+        &length);
+  }
+  if (status != NO_ERROR) return {};
+  for (auto* adapter = reinterpret_cast<IP_ADAPTER_ADDRESSES*>(buffer.data());
+       adapter; adapter = adapter->Next) {
+    if (adapter->OperStatus != IfOperStatusUp || !adapter->AdapterName) continue;
+    for (auto* ip = adapter->FirstUnicastAddress; ip; ip = ip->Next) {
+      if (ip->Address.lpSockaddr &&
+          ip->Address.lpSockaddr->sa_family == AF_INET) {
+        const auto* addr =
+            reinterpret_cast<const sockaddr_in*>(ip->Address.lpSockaddr);
+        const auto* bytes = reinterpret_cast<const uint8_t*>(&addr->sin_addr);
+        if (std::equal(ipv4.begin(), ipv4.end(), bytes)) {
+          const int wide_len = MultiByteToWideChar(
+              CP_UTF8, 0, adapter->AdapterName, -1, nullptr, 0);
+          if (wide_len <= 0) return {};
+          std::wstring wide(static_cast<size_t>(wide_len), L'\0');
+          MultiByteToWideChar(CP_UTF8, 0, adapter->AdapterName, -1,
+                              wide.data(), wide_len);
+          GUID guid{};
+          if (SUCCEEDED(CLSIDFromString(wide.c_str(), &guid))) {
+            return guid;
+          }
+          return {};
+        }
+      }
+    }
+  }
+  return {};
+}
+
+Bytes ConnectedProfiles(const std::optional<Bytes>& target_ipv4) {
   ComPtr<INetworkListManager> manager;
   Require(SUCCEEDED(CoCreateInstance(CLSID_NetworkListManager, nullptr,
                                      CLSCTX_ALL, IID_PPV_ARGS(&manager))));
-  ComPtr<IEnumNetworks> networks;
-  Require(SUCCEEDED(manager->GetNetworks(NLM_ENUM_NETWORK_CONNECTED, &networks)));
   std::vector<std::array<uint8_t, sizeof(GUID)>> profiles;
-  for (;;) {
-    ComPtr<INetwork> network;
-    const HRESULT next = networks->Next(1, &network, nullptr);
-    if (next == S_FALSE) break;
-    Require(next == S_OK);
-    GUID id{};
-    Require(SUCCEEDED(network->GetNetworkId(&id)));
-    std::array<uint8_t, sizeof(GUID)> bytes{};
-    std::memcpy(bytes.data(), &id, bytes.size());
-    profiles.push_back(bytes);
+  if (target_ipv4.has_value()) {
+    const auto adapter_guid = AdapterGuidForIpv4(*target_ipv4);
+    if (!adapter_guid.has_value()) return {};
+    ComPtr<IEnumNetworkConnections> connections;
+    Require(SUCCEEDED(manager->GetNetworkConnections(&connections)));
+    for (;;) {
+      ComPtr<INetworkConnection> conn;
+      const HRESULT next = connections->Next(1, &conn, nullptr);
+      if (next == S_FALSE) break;
+      Require(next == S_OK);
+      GUID conn_adapter{};
+      if (FAILED(conn->GetAdapterId(&conn_adapter)) ||
+          !IsEqualGUID(conn_adapter, *adapter_guid)) {
+        continue;
+      }
+      ComPtr<INetwork> network;
+      if (FAILED(conn->GetNetwork(&network)) || !network) continue;
+      GUID id{};
+      if (FAILED(network->GetNetworkId(&id))) continue;
+      std::array<uint8_t, sizeof(GUID)> bytes{};
+      std::memcpy(bytes.data(), &id, bytes.size());
+      profiles.push_back(bytes);
+    }
+  } else {
+    ComPtr<IEnumNetworks> networks;
+    Require(SUCCEEDED(manager->GetNetworks(NLM_ENUM_NETWORK_CONNECTED, &networks)));
+    for (;;) {
+      ComPtr<INetwork> network;
+      const HRESULT next = networks->Next(1, &network, nullptr);
+      if (next == S_FALSE) break;
+      Require(next == S_OK);
+      GUID id{};
+      Require(SUCCEEDED(network->GetNetworkId(&id)));
+      std::array<uint8_t, sizeof(GUID)> bytes{};
+      std::memcpy(bytes.data(), &id, bytes.size());
+      profiles.push_back(bytes);
+    }
   }
   std::sort(profiles.begin(), profiles.end());
+  profiles.erase(std::unique(profiles.begin(), profiles.end()), profiles.end());
   Bytes joined;
   for (const auto& profile : profiles) {
     joined.insert(joined.end(), profile.begin(), profile.end());
@@ -263,13 +341,22 @@ Bytes ConnectedProfiles() {
 
 }  // namespace
 
-void RegisterWindowsPairing(flutter::BinaryMessenger* messenger) {
-  flutter::MethodChannel<EncodableValue> channel(
-      messenger, "localdrop/windows_pairing", &flutter::StandardMethodCodec::GetInstance());
-  channel.SetMethodCallHandler([](const auto& call, auto result) {
+std::unique_ptr<flutter::MethodChannel<EncodableValue>>
+RegisterWindowsPairing(flutter::BinaryMessenger* messenger) {
+  auto channel = std::make_unique<flutter::MethodChannel<EncodableValue>>(
+      messenger, "localdrop/windows_pairing",
+      &flutter::StandardMethodCodec::GetInstance());
+  channel->SetMethodCallHandler([](const auto& call, auto result) {
     try {
       if (call.method_name() == "connectedProfiles") {
-        result->Success(EncodableValue(ConnectedProfiles()));
+        std::optional<Bytes> ipv4;
+        if (call.arguments()) {
+          if (const auto* bytes = std::get_if<Bytes>(call.arguments())) {
+            Require(bytes->size() == 4);
+            ipv4 = *bytes;
+          }
+        }
+        result->Success(EncodableValue(ConnectedProfiles(ipv4)));
       } else if (call.method_name() == "hostIdentity") {
         const auto* address = std::get_if<Bytes>(call.arguments());
         Require(address && address->size() == 4);
@@ -290,4 +377,5 @@ void RegisterWindowsPairing(flutter::BinaryMessenger* messenger) {
       result->Error("windows_pairing", "Windows no pudo preparar el emparejamiento.");
     }
   });
+  return channel;
 }

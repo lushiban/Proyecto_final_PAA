@@ -15,28 +15,44 @@ class LocalDropApp extends StatefulWidget {
   State<LocalDropApp> createState() => _LocalDropAppState();
 }
 
-class _LocalDropAppState extends State<LocalDropApp> {
+class _LocalDropAppState extends State<LocalDropApp>
+    with WidgetsBindingObserver {
   late Future<AppRuntime> _opening;
   AppRuntime? _owned;
+  AppRuntime? _active;
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _opening = _open();
   }
 
   Future<AppRuntime> _open() async {
-    if (widget.runtime != null) return widget.runtime!;
+    if (widget.runtime != null) {
+      _active = widget.runtime;
+      return widget.runtime!;
+    }
     final runtime = await AppRuntime.open();
     if (!mounted) {
       runtime.dispose();
     } else {
       _owned = runtime;
+      _active = runtime;
     }
     return runtime;
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _active?.connection.onAppResumed();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _active = null;
     _owned?.dispose();
     super.dispose();
   }

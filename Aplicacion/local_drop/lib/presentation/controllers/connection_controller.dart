@@ -71,7 +71,17 @@ class ConnectionController extends ChangeNotifier {
   LocalSettings? settings;
 
   List<InternetAddress> addresses = [];
+  Map<String, String> addressNames = {};
   InternetAddress? selectedAddress;
+  String? get selectedAddressLabel {
+    final address = selectedAddress;
+    if (address == null) return null;
+    final name = addressNames[address.address];
+    return name == null || name.isEmpty
+        ? address.address
+        : '${address.address} ($name)';
+  }
+
   LiteHost? host;
   LiteClient? client;
 
@@ -137,25 +147,93 @@ class ConnectionController extends ChangeNotifier {
       !hostNetworkChanged &&
       _hostCertificateExpiry?.isAfter(now()) == true;
 
+  static int _interfaceScore(String name, InternetAddress address) {
+    final raw = address.rawAddress;
+    final b0 = raw[0];
+    final b1 = raw[1];
+    final b2 = raw[2];
+    final lower = name.toLowerCase();
+    final isRfc1918 =
+        (b0 == 192 && b1 == 168) ||
+        b0 == 10 ||
+        (b0 == 172 && b1 >= 16 && b1 <= 31);
+    final isCgnat = b0 == 100 && b1 >= 64 && b1 <= 127;
+    final isVirtualBoxDefault = b0 == 192 && b1 == 168 && b2 == 56;
+    const virtualKeywords = [
+      'vethernet',
+      'wsl',
+      'hyper-v',
+      'virtualbox',
+      'vmware',
+      'docker',
+      'tailscale',
+      'zerotier',
+      'wireguard',
+      'tap',
+      'tun',
+      'bluetooth',
+      'loopback',
+      'vpn',
+    ];
+    final isVirtual =
+        isVirtualBoxDefault || isCgnat || virtualKeywords.any(lower.contains);
+    var score = 0;
+    if (isRfc1918) score += 100;
+    if (!isVirtual) score += 200;
+    if (lower.contains('wi-fi') ||
+        lower.contains('wifi') ||
+        lower.contains('wlan')) {
+      score += 40;
+    } else if (lower.contains('ethernet')) {
+      score += 30;
+    }
+    return score;
+  }
+
+  static List<({String name, InternetAddress address})> prioritizeInterfaces(
+    List<({String name, InternetAddress address})> entries,
+  ) {
+    final indexed = entries.indexed.toList();
+    indexed.sort((a, b) {
+      final scoreDiff = _interfaceScore(
+        b.$2.name,
+        b.$2.address,
+      ).compareTo(_interfaceScore(a.$2.name, a.$2.address));
+      return scoreDiff != 0 ? scoreDiff : a.$1.compareTo(b.$1);
+    });
+    return indexed.map((entry) => entry.$2).toList();
+  }
+
   Future<void> refreshAddresses() async {
-    final List<InternetAddress> found;
+    final List<({String name, InternetAddress address})> found;
     if (listAddresses != null) {
-      found = await listAddresses!();
+      found = [
+        for (final address in await listAddresses!())
+          (name: '', address: address),
+      ];
     } else {
       final interfaces = await NetworkInterface.list(
         type: InternetAddressType.IPv4,
         includeLoopback: false,
         includeLinkLocal: false,
       );
-      found = [
+      found = prioritizeInterfaces([
         for (final interface in interfaces)
-          for (final address in interface.addresses) address,
-      ];
+          for (final address in interface.addresses)
+            (name: interface.name, address: address),
+      ]);
     }
     if (_disposed) return;
     final previous = selectedAddress?.address;
-    addresses = {for (final address in found) address.address: address}.values
-        .toList();
+    final unique = <String, ({String name, InternetAddress address})>{};
+    for (final entry in found) {
+      unique.putIfAbsent(entry.address.address, () => entry);
+    }
+    addresses = unique.values.map((entry) => entry.address).toList();
+    addressNames = {
+      for (final entry in unique.values)
+        if (entry.name.isNotEmpty) entry.address.address: entry.name,
+    };
     selectedAddress =
         addresses.where((ip) => ip.address == previous).firstOrNull ??
         addresses.firstOrNull;
@@ -293,7 +371,7 @@ class ConnectionController extends ChangeNotifier {
           'La dirección IPv4 cambió. Revisa la selección e inicia de nuevo.',
         );
       }
-      final profiles = await WindowsPairing.connectedProfiles();
+      final profiles = await WindowsPairing.connectedProfiles(address: address);
       final HostIdentity identity;
       if (manual) {
         identity = await _manualIdentity(address);
@@ -383,7 +461,9 @@ class ConnectionController extends ChangeNotifier {
     final String? profiles;
     try {
       await refreshAddresses();
-      profiles = await WindowsPairing.connectedProfiles();
+      profiles = await WindowsPairing.connectedProfiles(
+        address: service.address,
+      );
     } on SocketException {
       if (!_disposed && host == service) _invalidateHostNetwork(service);
       return;
@@ -603,6 +683,29 @@ class ConnectionController extends ChangeNotifier {
       current.events?.poke();
     } else if (!_probingV1 && !_v1SessionExpired) {
       _runV1ProbeOnce(current);
+    }
+  }
+
+  /// Called when the Flutter app returns to foreground (AppLifecycleState.resumed).
+  void onAppResumed() {
+    if (_disposed) return;
+    ConnectionDiagnostics.shared.record(
+      component: 'ConnectionController',
+      operation: 'app_resumed',
+      code: 'ok',
+      fromState: isWindows
+          ? (host != null ? 'host_active' : 'host_idle')
+          : (paired ? (connected ? 'online' : 'offline') : 'unpaired'),
+    );
+    if (isWindows) {
+      if (host != null) unawaited(checkHostNetwork());
+      return;
+    }
+    if (paired) {
+      retryConnection();
+    } else if (discovery.platform == DiscoveryPlatform.android &&
+        discovery.status != DiscoveryStatus.searching) {
+      unawaited(discovery.start());
     }
   }
 

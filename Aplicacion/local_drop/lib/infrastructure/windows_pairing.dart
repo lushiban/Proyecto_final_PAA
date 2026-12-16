@@ -60,9 +60,12 @@ class WindowsPairing {
     }
   }
 
-  static Future<String?> connectedProfiles() async {
+  static Future<String?> connectedProfiles({InternetAddress? address}) async {
     try {
-      final ids = await _channel.invokeMethod<Uint8List>('connectedProfiles');
+      final ids = await _channel.invokeMethod<Uint8List>(
+        'connectedProfiles',
+        address?.rawAddress,
+      );
       return ids == null ? null : base64.encode(ids);
     } on PlatformException {
       return null;

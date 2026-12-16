@@ -764,4 +764,101 @@ void main() {
       }
     }, _RealLoopbackHttp());
   });
+
+  test('Interface prioritization prefers physical Wi-Fi/Ethernet LAN over virtual/VPN adapters', () {
+    final ordered = ConnectionController.prioritizeInterfaces([
+      (name: 'vEthernet (WSL)', address: InternetAddress('172.24.16.1')),
+      (
+        name: 'VirtualBox Host-Only Network',
+        address: InternetAddress('192.168.56.1'),
+      ),
+      (name: 'Tailscale', address: InternetAddress('100.80.1.5')),
+      (name: 'Wi-Fi', address: InternetAddress('192.168.100.34')),
+    ]);
+    expect(ordered.first.address.address, '192.168.100.34');
+    expect(ordered.first.name, 'Wi-Fi');
+    expect(ordered, hasLength(4));
+  });
+
+  test('onAppResumed triggers immediate reconnect when Android returns from background', () async {
+    await HttpOverrides.runWithHttpOverrides(() async {
+      final root = await Directory.systemTemp.createTemp('localdrop-resume-');
+      final hostRoot = await Directory('${root.path}/host').create();
+      final clientRoot = await Directory('${root.path}/client').create();
+      final hostDb = '${hostRoot.path}/host.db';
+      final clientDb = '${clientRoot.path}/client.db';
+      await HistoryStore(hostDb).initialize();
+      await HistoryStore(clientDb).initialize();
+      final fixture = generateSelfSignedLoopbackFixture();
+      final identity = fixture.writeTo(root);
+      _mockWindowsPairing(fixture);
+
+      final winCtrl = ConnectionController(
+        files: LocalFileStore(hostRoot),
+        history: HistoryStore(hostDb),
+        now: DateTime.now,
+        isWindows: true,
+        discovery: DiscoveryService(platform: DiscoveryPlatform.unsupported),
+        listAddresses: () async => [InternetAddress.loopbackIPv4],
+        clientFactory: (_, _, _, _, _, _, _) => throw UnimplementedError(),
+        hostFactory: (f, h, c) => LiteHost(f, h, now: c),
+        v2ClientFactory: (_, _, _, _, _, _, _, _) => throw UnimplementedError(),
+        onTransferChanged: () {},
+      );
+      final androidCtrl = ConnectionController(
+        files: LocalFileStore(clientRoot),
+        history: HistoryStore(clientDb),
+        now: DateTime.now,
+        isWindows: false,
+        discovery: DiscoveryService(platform: DiscoveryPlatform.unsupported),
+        clientFactory: (_, _, _, _, _, _, _) => throw UnimplementedError(),
+        hostFactory: (f, h, c) => LiteHost(f, h, now: c),
+        v2ClientFactory: (ip, port, cert, token, files, hist, name, clock) =>
+            V2Client(
+              host: ip,
+              port: port,
+              trustedCertificate: cert,
+              token: token,
+              files: files,
+              history: hist,
+              deviceName: name,
+              clock: clock,
+              // Long backoff proves recovery comes from onAppResumed(), not timer.
+              initialRetryDelay: const Duration(seconds: 30),
+              maxRetryDelay: const Duration(seconds: 30),
+            ),
+        onTransferChanged: () {},
+      );
+
+      try {
+        await winCtrl.initialize();
+        winCtrl.hostCertificatePath = identity.certificatePath;
+        winCtrl.hostKeyPath = identity.keyPath;
+        final port = await _pickFreeLoopbackPort();
+        await winCtrl.startHost(port, manual: true);
+
+        await androidCtrl.initialize();
+        androidCtrl.trustedCertificate = fixture.certificatePem;
+        androidCtrl.confirmFingerprint(true);
+        await androidCtrl.connect('127.0.0.1', port, winCtrl.token!);
+        await _waitFor(() => androidCtrl.connected && winCtrl.peerConnected);
+
+        // Drop WSS; backoff is 30 s so without onAppResumed() it would stay offline.
+        await winCtrl.host!.v2!.events.disconnect();
+        await _waitFor(() => !androidCtrl.connected);
+
+        androidCtrl.onAppResumed();
+        await _waitFor(
+          () => androidCtrl.connected && winCtrl.peerConnected,
+          timeout: const Duration(seconds: 3),
+        );
+      } finally {
+        androidCtrl.dispose();
+        winCtrl.dispose();
+        await DatabaseWorker.closePath(hostDb);
+        await DatabaseWorker.closePath(clientDb);
+        await root.delete(recursive: true);
+      }
+    }, _RealLoopbackHttp());
+  });
 }
