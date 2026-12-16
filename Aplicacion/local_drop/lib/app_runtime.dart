@@ -210,14 +210,11 @@ class AppRuntime {
   }
 
   Future<void> close() async {
-    final runningHost = connection.host;
     await transfers.close();
     transfers.dispose();
+    await connection.close();
     connection.dispose();
     history.dispose();
-    if (runningHost != null) {
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-    }
     await DatabaseWorker.closePath(_dbPath);
   }
 

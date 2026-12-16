@@ -240,7 +240,7 @@ class DiscoveryService extends ChangeNotifier {
             'port': port,
             'name': name,
             'id': randomHex(16),
-            'caps': 'content50,events,receipts',
+            'caps': 'content50,events,receipts,chunks2,recovery,queue100',
           })
           .timeout(const Duration(seconds: 20));
       published = result?['published'] == true;

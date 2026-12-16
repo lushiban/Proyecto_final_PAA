@@ -54,10 +54,12 @@ class ConnectionController extends ChangeNotifier {
     required this.isWindows,
     required this.discovery,
     this.v1ProbeInterval = const Duration(seconds: 5),
+    this.v1ProbeTimeout = const Duration(seconds: 4),
     this.listAddresses,
   });
   final DiscoveryService discovery;
   final Duration v1ProbeInterval;
+  final Duration v1ProbeTimeout;
   final Future<List<InternetAddress>> Function()? listAddresses;
   final DateTime Function() now;
   final ClientFactory clientFactory;
@@ -724,7 +726,7 @@ class ConnectionController extends ChangeNotifier {
     unawaited(
       connection
           .checkSession()
-          .timeout(const Duration(seconds: 4))
+          .timeout(v1ProbeTimeout)
           .then((_) {
             if (_disposed || client != connection) return;
             if (!_v1Connected) {
@@ -765,6 +767,24 @@ class ConnectionController extends ChangeNotifier {
 
     status = 'Desconectado';
     _emit();
+  }
+
+  Future<void> close() async {
+    _disposed = true;
+    discovery.removeListener(_emit);
+    _networkTimer?.cancel();
+    _v1ProbeTimer?.cancel();
+    await _hostEvents?.cancel();
+    await _clientEvents?.cancel();
+    final activeHost = host;
+    host = null;
+    if (activeHost != null) {
+      await activeHost.stop();
+    }
+    await discovery.withdraw();
+    await discovery.stop();
+    client?.close();
+    client = null;
   }
 
   @override

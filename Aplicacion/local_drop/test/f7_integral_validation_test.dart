@@ -23,6 +23,7 @@ import 'package:local_drop/infrastructure/recovery_service.dart';
 import 'package:local_drop/infrastructure/secure_recovery_store.dart';
 import 'package:local_drop/infrastructure/storage_budget.dart';
 import 'package:local_drop/infrastructure/v2_client.dart';
+import 'package:local_drop/protocol/v2/protocol_error.dart';
 
 import 'support/tls_fixtures.dart';
 
@@ -444,6 +445,14 @@ void main() {
           declaredSize: 4096,
         );
         final sendFuture = client.sendChunked(source, (_, _) {});
+        final sendRejected = expectLater(
+          sendFuture,
+          throwsA(
+            isA<ProtocolError>()
+                .having((e) => e.status, 'status', 409)
+                .having((e) => e.code, 'code', 'invalid_state'),
+          ),
+        );
         for (var i = 0; i < 60 && host.v2!.current == null; i++) {
           await Future<void>.delayed(const Duration(milliseconds: 10));
         }
@@ -462,7 +471,7 @@ void main() {
           ),
         );
         await host.v2!.decideUpload(false);
-        await expectLater(sendFuture, throwsA(anything));
+        await sendRejected;
         expect(await existingPublished.exists(), isTrue);
         expect(await existingPublished.readAsString(), 'no borrar');
       } finally {

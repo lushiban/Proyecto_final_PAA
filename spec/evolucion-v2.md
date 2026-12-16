@@ -8,7 +8,7 @@ Windows 11 x64 aloja HTTPS y Android 10/API 29+ inicia HTTP/WSS. Ambos envían/r
 
 Un cliente emparejado y una transferencia activa por anfitrión. Cola máxima 100 archivos; importar no autoriza envío. Selección, revisión y consentimiento por archivo. Descubrimiento `_localdrop._tcp` solo informa; QR/manual verifican certificado antes de credenciales. Cambio de red invalida anuncios y QR sin cancelar silenciosamente operaciones.
 
-Sesión aleatoria de 256 bits en memoria; token QR de un uso, 30 min de inactividad y 8 h absolutas. Transferir renueva actividad, ping no. Reiniciar invalida sesiones. WSS autorizado antes del upgrade, sin compresión, eventos ≤64 KiB, cola ≤100, progreso ≤4 Hz, heartbeat 20 s y pérdida a 60 s; reconexión 1/2/4/8/16/30 s con jitter y snapshot HTTPS. [API](../docs/api-v2.md).
+Sesión aleatoria de 256 bits en memoria; token QR de un uso, 30 min de inactividad y 8 h absolutas. Transferir renueva actividad, ping no. Reiniciar invalida sesiones; Windows ofrece desvinculación explícita segura que revoca credenciales previas y rota el token QR sin detener el anfitrión ni interrumpir silenciosamente transferencias activas. WSS autorizado antes del upgrade, sin compresión, eventos ≤64 KiB, cola ≤100, progreso ≤4 Hz, heartbeat 5 s y pérdida a 15 s; reconexión 1/2/4/8 s con jitter ±20 % y snapshot HTTPS. [API](../docs/api-v2.md).
 
 Máximo 10 GiB (10 737 418 240 bytes) inclusive v2, preparación privada inmutable, SHA-256 global y por bloques de 2 MiB (2 097 152 bytes). Cero bytes es válido, cero bloques. Un bloque activo, buffer propio ≤16 MiB; inactividad 30 s, tres reintentos transitorios y después pausa explícita. Cambiar bloque exige medición y regla F7.
 

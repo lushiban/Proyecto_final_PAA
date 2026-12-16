@@ -64,6 +64,23 @@ void Remove(const std::shared_ptr<Registration>& registration) {
   if (status != DNS_REQUEST_PENDING) Complete(status, context, nullptr);
 }
 
+bool ValidCaps(const std::string& caps) {
+  if (caps.empty() || caps.size() > 256) return false;
+  size_t start = 0;
+  while (start <= caps.size()) {
+    const size_t comma = caps.find(',', start);
+    const std::string token = comma == std::string::npos
+        ? caps.substr(start) : caps.substr(start, comma - start);
+    if (token != "content50" && token != "events" && token != "receipts" &&
+        token != "chunks2" && token != "recovery" && token != "queue100") {
+      return false;
+    }
+    if (comma == std::string::npos) break;
+    start = comma + 1;
+  }
+  return true;
+}
+
 std::string String(const Map& map, const char* key) {
   const auto it = map.find(Value(key));
   if (it == map.end()) return {};
@@ -148,7 +165,7 @@ struct WindowsDiscovery::Impl {
         id.size() != 32 || id.find_first_not_of("0123456789abcdef") != std::string::npos ||
         wide_name.empty() || wide_name.size() > 128 || name.size() > 240 ||
         std::any_of(wide_name.begin(), wide_name.end(), [](wchar_t c) { return c < 32 || c == 127; }) ||
-        caps != "content50,events,receipts") {
+        !ValidCaps(caps)) {
       result->Error("invalid", "Invalid announcement"); return;
     }
     const ULONG interface_index = InterfaceFor(address);

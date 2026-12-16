@@ -50,7 +50,8 @@ class LiteClient {
     _http = HttpClient(context: context);
     _http.findProxy = (_) => 'DIRECT';
     _http.connectionTimeout = const Duration(seconds: 5);
-    _http.maxConnectionsPerHost = 1;
+    // Allow liveness probing alongside an active v1 file transfer without pool starvation.
+    _http.maxConnectionsPerHost = 2;
     _http.autoUncompress = false;
     if (pinnedCertificateDer != null) {
       final pin = List<int>.unmodifiable(pinnedCertificateDer);

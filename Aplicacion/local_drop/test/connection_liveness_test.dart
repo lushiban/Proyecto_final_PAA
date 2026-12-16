@@ -861,4 +861,112 @@ void main() {
       }
     }, _RealLoopbackHttp());
   });
+
+  test('Compatibility mode (/lite/v1) probe does not false-offline during a slow transfer and still detects real loss', () async {
+    await HttpOverrides.runWithHttpOverrides(() async {
+      final root = await Directory.systemTemp.createTemp('localdrop-v1-slow-');
+      final hostRoot = await Directory('${root.path}/host').create();
+      final clientRoot = await Directory('${root.path}/client').create();
+      final clientDb = '${clientRoot.path}/client.db';
+      await HistoryStore(clientDb).initialize();
+      final fixture = generateSelfSignedLoopbackFixture();
+      final identity = fixture.writeTo(root);
+
+      final server = await HttpServer.bindSecure(
+        InternetAddress.loopbackIPv4,
+        0,
+        SecurityContext()
+          ..useCertificateChain(identity.certificatePath)
+          ..usePrivateKey(identity.keyPath),
+      );
+      const token =
+          '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+      var releaseSlowTransfer = Completer<void>();
+      server.listen((req) async {
+        if (req.uri.path == '/lite/v1/session') {
+          req.response.headers.contentType = ContentType.json;
+          req.response.write('{"version":1}');
+          await req.response.close();
+        } else if (req.uri.path == '/lite/v1/transfers/slow/content') {
+          req.response.headers.contentType = ContentType.binary;
+          req.response.contentLength = 4;
+          req.response.add([1, 2]);
+          await req.response.flush();
+          await releaseSlowTransfer.future;
+          req.response.add([3, 4]);
+          await req.response.close();
+        } else {
+          req.response.statusCode = 404;
+          await req.response.close();
+        }
+      });
+
+      final androidCtrl = ConnectionController(
+        files: LocalFileStore(clientRoot),
+        history: HistoryStore(clientDb),
+        now: DateTime.now,
+        isWindows: false,
+        discovery: DiscoveryService(platform: DiscoveryPlatform.unsupported),
+        v1ProbeInterval: const Duration(milliseconds: 50),
+        v1ProbeTimeout: const Duration(milliseconds: 120),
+        clientFactory: (ip, port, cert, tok, files, hist, pin) => LiteClient(
+          host: ip,
+          port: port,
+          trustedCertificate: cert,
+          token: tok,
+          files: files,
+          history: hist,
+          pinnedCertificateDer: pin,
+        ),
+        hostFactory: (f, h, c) => LiteHost(f, h, now: c),
+        v2ClientFactory: (_, _, _, _, _, _, _, _) => throw UnimplementedError(),
+        onTransferChanged: () {},
+      );
+
+      try {
+        androidCtrl.setCompatibility(true);
+        await androidCtrl.initialize();
+        androidCtrl.trustedCertificate = fixture.certificatePem;
+        androidCtrl.confirmFingerprint(true);
+        await androidCtrl.connect('127.0.0.1', server.port, token);
+        expect(androidCtrl.connected, isTrue);
+
+        var sawFalseOffline = false;
+        void monitor() {
+          if (!androidCtrl.connected) sawFalseOffline = true;
+        }
+
+        androidCtrl.addListener(monitor);
+        // Occupy one HTTP connection with a slow v1 content download (~350ms > 120ms probe timeout).
+        final slowReq = await androidCtrl.client!.openRequest(
+          'GET',
+          '/lite/v1/transfers/slow/content',
+        );
+        final slowRes = await slowReq.close();
+        final slowDone = slowRes.drain<void>();
+        await Future<void>.delayed(const Duration(milliseconds: 350));
+        releaseSlowTransfer.complete();
+        await slowDone;
+        androidCtrl.removeListener(monitor);
+
+        expect(
+          sawFalseOffline,
+          isFalse,
+          reason: 'Slow v1 transfer must not starve the liveness probe',
+        );
+        expect(androidCtrl.connected, isTrue);
+
+        // Now close the server -> real disconnect MUST still be detected.
+        await server.close(force: true);
+        await _waitFor(() => !androidCtrl.connected);
+        expect(androidCtrl.connected, isFalse);
+      } finally {
+        if (!releaseSlowTransfer.isCompleted) releaseSlowTransfer.complete();
+        androidCtrl.dispose();
+        await server.close(force: true);
+        await DatabaseWorker.closePath(clientDb);
+        await root.delete(recursive: true);
+      }
+    }, _RealLoopbackHttp());
+  });
 }
