@@ -30,15 +30,12 @@ class Session {
 
 class SessionService {
   SessionService({
-    required String pairToken,
-    required DateTime pairExpires,
+    required this.pairToken,
+    required this.pairExpires,
     required this.now,
-  }) : _pairToken = pairToken,
-       _pairExpires = pairExpires;
-  String _pairToken;
-  DateTime _pairExpires;
-  String get pairToken => _pairToken;
-  DateTime get pairExpires => _pairExpires;
+  });
+  String pairToken;
+  DateTime pairExpires;
   final DateTime Function() now;
   Session? _session;
   bool _consumed = false;
@@ -57,8 +54,8 @@ class SessionService {
   Session exchange(String supplied, String name) {
     if (_consumed ||
         _failures >= 20 ||
-        !now().isBefore(_pairExpires) ||
-        !constantTimeEqual(_pairToken, supplied)) {
+        !now().isBefore(pairExpires) ||
+        !constantTimeEqual(pairToken, supplied)) {
       _failures++;
       throw const ProtocolError(401, 'unauthorized');
     }
@@ -99,8 +96,8 @@ class SessionService {
     required DateTime pairExpires,
   }) {
     _session = null;
-    _pairToken = pairToken;
-    _pairExpires = pairExpires;
+    this.pairToken = pairToken;
+    this.pairExpires = pairExpires;
     _consumed = false;
     _failures = 0;
   }

@@ -865,7 +865,6 @@ void main() {
   test('Compatibility mode (/lite/v1) probe does not false-offline during a slow transfer and still detects real loss', () async {
     await HttpOverrides.runWithHttpOverrides(() async {
       final root = await Directory.systemTemp.createTemp('localdrop-v1-slow-');
-      final hostRoot = await Directory('${root.path}/host').create();
       final clientRoot = await Directory('${root.path}/client').create();
       final clientDb = '${clientRoot.path}/client.db';
       await HistoryStore(clientDb).initialize();
