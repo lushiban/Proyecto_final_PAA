@@ -232,7 +232,17 @@ flowchart LR
 
 ---
 
-## 21. Estado final del producto
+## 21. Estado final del producto (actualizado 16/12/2026 tras validación física)
 
-- **Código, análisis estático, pruebas automatizadas (98/98 × 3 corridas), compilación C++ Windows y pruebas nativas C++:** **VERDE Y VERIFICADO.**
-- **Validación física en dispositivos reales (`V01`–`V22`) y enlace del binario Windows final:** **PENDIENTE DE AUTORIZACIÓN E INTERACCIÓN FÍSICA DEL USUARIO.** No se declara funcional el sistema de extremo a extremo hasta completar dicha validación en hardware real sin herramientas externas.
+### Extensión autorizada: verificación interactiva de 6 dígitos (SAS) y dispositivos confiables
+- **`4e1658b`**: verificación por código visual de 6 dígitos (SAS vinculado criptográficamente al certificado X.509 DER exacto + nonces) al tocar un equipo descubierto, persistencia de equipos confiables en SQLite `user_version=3` (`trusted_devices` con hash SHA-256 en Windows; `trusted_hosts` + token sellado con Keystore/DPAPI en cliente), reconexión directa en 1 toque sin repetir código ni QR, respaldo QR/manual intacto y revocación explícita (*Olvidar*) en ambas plataformas.
+- **`28addb8`**: timeout explícito de handshake TLS en `SecureSocket.startConnect` (corrigiendo bloqueo indefinido cuando TCP conecta pero TLS no responde), botón **Cancelar conexión** con aborto inmediato (`cancelConnection()`), restablecimiento de `status` ante cualquier error, acotado de espera inicial de `EventClient.start()` a 6 s y diagnóstico sanitizado en `logcat` (`[LocalDropDiag]` / `[LocalDropError]`).
+- **`bbd2fa4`**: corrección de `UnsupportedError` al limpiar en memoria el `Uint8List` inmutable devuelto por `MethodChannel('localdrop/storage')` en Android (`SecureRecoveryStore.read` ahora devuelve copia mutable segura y limpia el buffer original cuando es mutable), verificada con regresión `asUnmodifiableView()`.
+
+### Evidencia física real observada (Windows 11 x64 `192.168.100.34:45455` ↔ Xiaomi Android 16 `6ae27ebd`, API 36, `192.168.100.6`)
+- **Compilación y pruebas automatizadas:** `dart format` limpio, `flutter analyze --no-pub` 0 incidencias, **104/104 pruebas aprobadas** (incluidas las 6 nuevas de `trusted_pairing_test.dart` y los 2 goldens visuales Windows), compilaciones `windows --debug` y `apk --debug` exitosas.
+- **Descubrimiento LAN físico (`V01`–`V03`):** `LocalDropNsd` (`sdk=36`, `ServiceInfoListener`) resolvió IPv4 puerto `45455` en **6–55 ms** en 5 búsquedas consecutivas y en **11–15 ms** en las reconexiones posteriores.
+- **Verificación de 6 dígitos y persistencia (`V05`–`V07`):** emparejamiento inicial SAS completado (`08:36:24`) y persistido en SQLite (`trusted_devices` / `trusted_hosts`) + Keystore.
+- **Transferencias bidireccionales reales por Wi-Fi (`V08`–`V10`):** verificadas en el historial SQLite del teléfono (`IMG_20261215_184342.jpg` Android → Windows y `Deber_15.tex` Windows → Android, ambas `completed` con SHA-256 verificado, además de envío adicional tras reconexión confiada).
+- **Reconexión confiada en 1 toque tras cierre completo de Android (`V15`, `V22`):** medido en `logcat` en **150–310 ms totales** (`create_session=ok` 80–169 ms, `EventClient connect=ok` 72–154 ms) sin código ni QR y sin redirecciones ADB (`adb forward --list` y `adb reverse --list` vacíos); el usuario confirmó el funcionamiento tras `bbd2fa4` y autorizó `git push` y merge a `main`.
+- **Escenarios físicos aún no ejecutados manualmente en hardware** (cubiertos por pruebas automatizadas loopback): `V11`/`V12` (corte/restauración de Wi-Fi a mitad de sesión), `V19` (MITM con certificado distinto en LAN real — cubierto en `trusted_pairing_test.dart` con 0 peticiones HTTP recibidas por servidor fraudulento), `V20`/`V21` (recuperación física de bloques interrumpidos y transferencia lenta `/lite/v1`).
