@@ -417,7 +417,9 @@ class TransferController extends ChangeNotifier {
       );
     }
     final paired = connection.isWindows
-        ? connection.host != null && connection.peerName != null
+        ? connection.host != null &&
+              connection.peerName != null &&
+              connection.peerConnected
         : connection.connected;
     if (!paired) {
       throw const AppFailure(

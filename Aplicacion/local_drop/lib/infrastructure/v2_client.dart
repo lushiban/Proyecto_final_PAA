@@ -36,6 +36,10 @@ class V2Client extends LiteClient {
     this.budget,
     this.secrets,
     this.chunkStore,
+    this.heartbeatInterval = const Duration(seconds: 5),
+    this.heartbeatTimeout = const Duration(seconds: 15),
+    this.maxRetryDelay = const Duration(seconds: 8),
+    this.initialRetryDelay = const Duration(seconds: 1),
     String? peerFingerprint,
   }) : now = clock ?? DateTime.now,
        peerFingerprint =
@@ -50,6 +54,10 @@ class V2Client extends LiteClient {
   final StorageBudget? budget;
   final SecureRecoveryStore? secrets;
   final ChunkStore? chunkStore;
+  final Duration heartbeatInterval;
+  final Duration heartbeatTimeout;
+  final Duration maxRetryDelay;
+  final Duration initialRetryDelay;
   final String peerFingerprint;
   String? _sessionToken;
   String? sessionId;
@@ -130,6 +138,10 @@ class V2Client extends LiteClient {
       refresh: refreshState,
       onConnectionChanged: _notify,
       connect: _connectEvents,
+      heartbeatInterval: heartbeatInterval,
+      heartbeatTimeout: heartbeatTimeout,
+      initialRetryDelay: initialRetryDelay,
+      maxRetryDelay: maxRetryDelay,
     );
     await events!.start();
   }
@@ -144,9 +156,14 @@ class V2Client extends LiteClient {
     req.headers.set(HttpHeaders.upgradeHeader, 'websocket');
     req.headers.set('Sec-WebSocket-Version', '13');
     req.headers.set('Sec-WebSocket-Key', key);
-    final response = await req.close().timeout(const Duration(seconds: 10));
+    final response = await req.close().timeout(const Duration(seconds: 5));
     if (response.statusCode != 101) {
-      await response.drain<void>().timeout(const Duration(seconds: 10));
+      await response.drain<void>().timeout(const Duration(seconds: 5));
+      if (response.statusCode == 401 && _sessionToken != null) {
+        sessionExpired = true;
+        events?.close();
+        _notify();
+      }
       throw ProtocolError(response.statusCode, 'events_unavailable');
     }
     final expected = base64.encode(

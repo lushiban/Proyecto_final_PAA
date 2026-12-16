@@ -9,12 +9,20 @@ class EventClient {
     required this.refresh,
     required this.now,
     required this.onConnectionChanged,
+    this.heartbeatInterval = const Duration(seconds: 5),
+    this.heartbeatTimeout = const Duration(seconds: 15),
+    this.initialRetryDelay = const Duration(seconds: 1),
+    this.maxRetryDelay = const Duration(seconds: 8),
     Random? random,
   }) : _random = random ?? Random.secure();
   final Future<WebSocket> Function() connect;
   final Future<void> Function() refresh;
   final DateTime Function() now;
   final void Function() onConnectionChanged;
+  final Duration heartbeatInterval;
+  final Duration heartbeatTimeout;
+  final Duration initialRetryDelay;
+  final Duration maxRetryDelay;
   final Random _random;
   WebSocket? _socket;
   Timer? _retry;
@@ -29,6 +37,7 @@ class EventClient {
 
   Future<void> start() async {
     if (_closed) return;
+    WebSocket? opened;
     try {
       // HTTPS is authoritative, including while WSS is unavailable.
       await _refresh();
@@ -37,7 +46,9 @@ class EventClient {
         unawaited(socket.close());
         return;
       }
+      opened = socket;
       _socket = socket;
+      _attempt = 0;
       _lastMessage = now();
       onConnectionChanged();
       socket.listen(
@@ -60,7 +71,6 @@ class EventClient {
             socket.add(jsonEncode({'type': 'ack', 'sequence': sequence}));
             if (sequence <= _sequence) return;
             _sequence = sequence;
-            _attempt = 0;
             unawaited(
               _refresh().catchError((Object _) {
                 _lost(socket);
@@ -74,14 +84,19 @@ class EventClient {
         onDone: () => _lost(socket),
       );
       _heartbeat?.cancel();
-      _heartbeat = Timer.periodic(const Duration(seconds: 20), (_) {
-        if (now().difference(_lastMessage!) >= const Duration(seconds: 60)) {
+      _heartbeat = Timer.periodic(heartbeatInterval, (_) {
+        if (_socket != socket) return;
+        if (now().difference(_lastMessage!) >= heartbeatTimeout) {
           _lost(socket);
         }
       });
       await _refresh();
     } catch (_) {
-      _schedule();
+      if (opened != null && _socket == opened) {
+        _lost(opened);
+      } else {
+        _schedule();
+      }
     }
   }
 
@@ -110,11 +125,13 @@ class EventClient {
 
   void _schedule() {
     if (_closed || _retry?.isActive == true) return;
-    final seconds = min(30, 1 << min(_attempt++, 5));
+    final baseMs = max(50, initialRetryDelay.inMilliseconds);
+    final capMs = max(baseMs, maxRetryDelay.inMilliseconds);
+    final targetMs = min(capMs, baseMs * (1 << min(_attempt++, 4)));
     final delay = Duration(
       milliseconds: min(
-        30000,
-        (seconds * 1000 * (0.8 + _random.nextDouble() * 0.4)).round(),
+        capMs,
+        max(50, (targetMs * (0.8 + _random.nextDouble() * 0.4)).round()),
       ),
     );
     _retry = Timer(delay, () {

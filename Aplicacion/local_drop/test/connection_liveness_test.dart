@@ -1,0 +1,533 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:local_drop/domain/pairing_code.dart' as pairing;
+import 'package:local_drop/infrastructure/database_worker.dart';
+import 'package:local_drop/infrastructure/discovery_service.dart';
+import 'package:local_drop/infrastructure/event_client.dart';
+import 'package:local_drop/infrastructure/event_hub.dart';
+import 'package:local_drop/infrastructure/file_store.dart';
+import 'package:local_drop/infrastructure/history_store.dart';
+import 'package:local_drop/infrastructure/lite_client.dart';
+import 'package:local_drop/infrastructure/lite_host.dart';
+import 'package:local_drop/infrastructure/v2_client.dart';
+import 'package:local_drop/presentation/controllers/connection_controller.dart';
+import 'package:local_drop/presentation/pages/devices_page.dart';
+
+import 'support/tls_fixtures.dart';
+
+class _RealLoopbackHttp extends HttpOverrides {}
+
+Future<void> _waitFor(
+  bool Function() predicate, {
+  Duration timeout = const Duration(seconds: 5),
+}) async {
+  final deadline = DateTime.now().add(timeout);
+  while (!predicate()) {
+    if (DateTime.now().isAfter(deadline)) {
+      throw TimeoutException('Condition not met within $timeout');
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 15));
+  }
+}
+
+Future<int> _pickFreeLoopbackPort() async {
+  final socket = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+  final port = socket.port;
+  await socket.close();
+  return port;
+}
+
+void _mockWindowsPairing(TestTlsFixture fixture) {
+  const channel = MethodChannel('localdrop/windows_pairing');
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(channel, (call) async {
+    if (call.method == 'connectedProfiles') {
+      return Uint8List.fromList([1, 2, 3, 4]);
+    }
+    if (call.method == 'certificateExpiry') {
+      return DateTime.now()
+          .toUtc()
+          .add(const Duration(days: 30))
+          .millisecondsSinceEpoch;
+    }
+    if (call.method == 'hostIdentity') {
+      return {
+        'certificate': pairing.publicCertificateDer(fixture.certificatePem),
+        'privateKey': fixture.privateKeyPkcs8Der,
+        'expires': DateTime.now()
+            .toUtc()
+            .add(const Duration(days: 30))
+            .millisecondsSinceEpoch,
+      };
+    }
+    return null;
+  });
+  addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('Liveness tracks disconnect, automatic recovery and host restart across both controllers', () async {
+    await HttpOverrides.runWithHttpOverrides(() async {
+      final root = await Directory.systemTemp.createTemp('localdrop-liveness-');
+      final hostRoot = await Directory('${root.path}/host').create();
+      final clientRoot = await Directory('${root.path}/client').create();
+      final hostDb = '${hostRoot.path}/host.db';
+      final clientDb = '${clientRoot.path}/client.db';
+      await HistoryStore(hostDb).initialize();
+      await HistoryStore(clientDb).initialize();
+
+      final fixture = generateSelfSignedLoopbackFixture();
+      final identity = fixture.writeTo(root);
+      _mockWindowsPairing(fixture);
+
+      final winCtrl = ConnectionController(
+        files: LocalFileStore(hostRoot),
+        history: HistoryStore(hostDb),
+        now: DateTime.now,
+        isWindows: true,
+        discovery: DiscoveryService(platform: DiscoveryPlatform.unsupported),
+        listAddresses: () async => [InternetAddress.loopbackIPv4],
+        clientFactory: (_, _, _, _, _, _, _) => throw UnimplementedError(),
+        hostFactory: (f, h, c) => LiteHost(f, h, now: c),
+        v2ClientFactory: (_, _, _, _, _, _, _, _) => throw UnimplementedError(),
+        onTransferChanged: () {},
+      );
+
+      final androidCtrl = ConnectionController(
+        files: LocalFileStore(clientRoot),
+        history: HistoryStore(clientDb),
+        now: DateTime.now,
+        isWindows: false,
+        discovery: DiscoveryService(platform: DiscoveryPlatform.unsupported),
+        clientFactory: (ip, port, cert, token, files, hist, pin) => LiteClient(
+          host: ip,
+          port: port,
+          trustedCertificate: cert,
+          token: token,
+          files: files,
+          history: hist,
+          pinnedCertificateDer: pin,
+        ),
+        hostFactory: (f, h, c) => LiteHost(f, h, now: c),
+        v2ClientFactory: (ip, port, cert, token, files, hist, name, clock) =>
+            V2Client(
+              host: ip,
+              port: port,
+              trustedCertificate: cert,
+              token: token,
+              files: files,
+              history: hist,
+              deviceName: name,
+              clock: clock,
+              heartbeatInterval: const Duration(milliseconds: 80),
+              heartbeatTimeout: const Duration(milliseconds: 240),
+              initialRetryDelay: const Duration(milliseconds: 60),
+              maxRetryDelay: const Duration(milliseconds: 200),
+            ),
+        onTransferChanged: () {},
+      );
+
+      try {
+        await winCtrl.initialize();
+        winCtrl.hostCertificatePath = identity.certificatePath;
+        winCtrl.hostKeyPath = identity.keyPath;
+        final port = await _pickFreeLoopbackPort();
+        await winCtrl.startHost(port, manual: true);
+
+        await androidCtrl.initialize();
+        await androidCtrl.rename('Celular-Test');
+        androidCtrl.trustedCertificate = fixture.certificatePem;
+        androidCtrl.confirmFingerprint(true);
+
+        // 1. Connect -> both sides show online & linked.
+        await androidCtrl.connect('127.0.0.1', port, winCtrl.token!);
+        await _waitFor(() => androidCtrl.connected && winCtrl.peerConnected);
+        expect(androidCtrl.paired, isTrue);
+        expect(androidCtrl.connected, isTrue);
+        expect(
+          androidCtrl.status,
+          'Conectado en línea · solicitudes automáticas',
+        );
+        expect(winCtrl.peerName, 'Celular-Test');
+        expect(winCtrl.peerConnected, isTrue);
+        expect(winCtrl.canOffer, isTrue);
+
+        // 2. Simulate temporary WSS network drop -> transitions offline, then recovers automatically.
+        var winSawOffline = false;
+        void trackWinOffline() {
+          if (!winCtrl.peerConnected && winCtrl.peerName == 'Celular-Test') {
+            winSawOffline = true;
+          }
+        }
+
+        winCtrl.addListener(trackWinOffline);
+        await winCtrl.host!.v2!.events.disconnect();
+        await _waitFor(() => winCtrl.peerConnected && androidCtrl.connected);
+        winCtrl.removeListener(trackWinOffline);
+        expect(winSawOffline, isTrue);
+        expect(winCtrl.canOffer, isTrue);
+        expect(
+          androidCtrl.status,
+          'Conectado en línea · solicitudes automáticas',
+        );
+
+        // 3. Simulate host stop + restart on same port -> old session becomes invalid (401).
+        await winCtrl.stopHost(interrupt: true);
+        await _waitFor(() => !androidCtrl.connected);
+        expect(androidCtrl.paired, isTrue);
+        expect(
+          androidCtrl.status,
+          'Vinculado · sin conexión con el anfitrión (reintentando...)',
+        );
+
+        await winCtrl.startHost(port, manual: true);
+        await _waitFor(() => !androidCtrl.paired);
+        expect(androidCtrl.connected, isFalse);
+        expect(
+          androidCtrl.status,
+          contains('caducó o el anfitrión se reinició'),
+        );
+
+        // User can re-pair immediately with the new host token without stale blocks.
+        await androidCtrl.connect('127.0.0.1', port, winCtrl.token!);
+        await _waitFor(() => androidCtrl.connected && winCtrl.peerConnected);
+        expect(androidCtrl.paired, isTrue);
+        expect(androidCtrl.connected, isTrue);
+      } finally {
+        winCtrl.dispose();
+        androidCtrl.dispose();
+        await DatabaseWorker.closePath(hostDb);
+        await DatabaseWorker.closePath(clientDb);
+        await root.delete(recursive: true);
+      }
+    }, _RealLoopbackHttp());
+  });
+
+  test(
+    'Heartbeat timeout detects silent peer loss on EventHub and EventClient',
+    () async {
+      await HttpOverrides.runWithHttpOverrides(() async {
+        final cert = generateSelfSignedLoopbackFixture();
+        final root = await Directory.systemTemp.createTemp('localdrop-hb-');
+        final id = cert.writeTo(root);
+        final server = await HttpServer.bindSecure(
+          InternetAddress.loopbackIPv4,
+          0,
+          SecurityContext()
+            ..useCertificateChain(id.certificatePath)
+            ..usePrivateKey(id.keyPath),
+        );
+        var authorized = true;
+        var hubChanges = 0;
+        final hub = EventHub(
+          DateTime.now,
+          () => authorized,
+          onConnectionChanged: () => hubChanges++,
+          heartbeatInterval: const Duration(milliseconds: 50),
+          heartbeatTimeout: const Duration(milliseconds: 150),
+        );
+        server.listen((req) {
+          if (req.uri.path == '/events') {
+            unawaited(hub.attach(req));
+          } else {
+            req.response.statusCode = 404;
+            unawaited(req.response.close());
+          }
+        });
+
+        final http = HttpClient(
+          context: SecurityContext(withTrustedRoots: false)
+            ..setTrustedCertificatesBytes(cert.certificatePem),
+        );
+        final silentServer = await HttpServer.bindSecure(
+          InternetAddress.loopbackIPv4,
+          0,
+          SecurityContext()
+            ..useCertificateChain(id.certificatePath)
+            ..usePrivateKey(id.keyPath),
+        );
+        final silentSockets = <WebSocket>[];
+        silentServer.listen((req) async {
+          final ws = await WebSocketTransformer.upgrade(req);
+          silentSockets.add(ws);
+        });
+
+        var clientChanges = 0;
+        late EventClient eventClient;
+        eventClient = EventClient(
+          now: DateTime.now,
+          refresh: () async {},
+          onConnectionChanged: () => clientChanges++,
+          heartbeatInterval: const Duration(milliseconds: 50),
+          heartbeatTimeout: const Duration(milliseconds: 160),
+          initialRetryDelay: const Duration(milliseconds: 80),
+          maxRetryDelay: const Duration(milliseconds: 120),
+          connect: () async {
+            final req = await http.openUrl(
+              'GET',
+              Uri.parse('https://127.0.0.1:${silentServer.port}/events'),
+            );
+            req.headers.set('Connection', 'Upgrade');
+            req.headers.set('Upgrade', 'websocket');
+            req.headers.set('Sec-WebSocket-Version', '13');
+            req.headers.set('Sec-WebSocket-Key', 'dGhlIHNhbXBsZSBub25jZQ==');
+            final res = await req.close();
+            return WebSocket.fromUpgradedSocket(
+              await res.detachSocket(),
+              serverSide: false,
+            );
+          },
+        );
+
+        try {
+          await eventClient.start();
+          expect(eventClient.connected, isTrue);
+          await _waitFor(() => !eventClient.connected);
+          expect(clientChanges, greaterThanOrEqualTo(2));
+          eventClient.close();
+
+          final req = await http.openUrl(
+            'GET',
+            Uri.parse('https://127.0.0.1:${server.port}/events'),
+          );
+          req.headers.set('Connection', 'Upgrade');
+          req.headers.set('Upgrade', 'websocket');
+          req.headers.set('Sec-WebSocket-Version', '13');
+          req.headers.set('Sec-WebSocket-Key', 'dGhlIHNhbXBsZSBub25jZQ==');
+          final res = await req.close();
+          final rawWs = WebSocket.fromUpgradedSocket(
+            await res.detachSocket(),
+            serverSide: false,
+          );
+          final rawSub = rawWs.listen((_) {});
+          await _waitFor(() => hub.peerConnected);
+          await _waitFor(() => !hub.peerConnected);
+          expect(hubChanges, greaterThanOrEqualTo(2));
+          await rawSub.cancel();
+          await rawWs.close();
+        } finally {
+          eventClient.close();
+          for (final s in silentSockets) {
+            await s.close();
+          }
+          await hub.disconnect();
+          http.close(force: true);
+          await server.close(force: true);
+          await silentServer.close(force: true);
+          await root.delete(recursive: true);
+        }
+      }, _RealLoopbackHttp());
+    },
+  );
+
+  testWidgets(
+    'DevicesPage updates Windows and Android live status automatically without manual reload',
+    (tester) async {
+      await HttpOverrides.runWithHttpOverrides(() async {
+        late Directory root;
+        late String hostDb;
+        late String clientDb;
+        late ConnectionController winCtrl;
+        late ConnectionController androidCtrl;
+        final fixture = generateSelfSignedLoopbackFixture();
+        _mockWindowsPairing(fixture);
+
+        await tester.runAsync(() async {
+          root = await Directory.systemTemp.createTemp('localdrop-live-ui-');
+          final hostRoot = await Directory('${root.path}/host').create();
+          final clientRoot = await Directory('${root.path}/client').create();
+          hostDb = '${hostRoot.path}/host.db';
+          clientDb = '${clientRoot.path}/client.db';
+          await HistoryStore(hostDb).initialize();
+          await HistoryStore(clientDb).initialize();
+          final identity = fixture.writeTo(root);
+
+          winCtrl = ConnectionController(
+            files: LocalFileStore(hostRoot),
+            history: HistoryStore(hostDb),
+            now: DateTime.now,
+            isWindows: true,
+            discovery: DiscoveryService(
+              platform: DiscoveryPlatform.unsupported,
+            ),
+            listAddresses: () async => [InternetAddress.loopbackIPv4],
+            clientFactory: (_, _, _, _, _, _, _) => throw UnimplementedError(),
+            hostFactory: (f, h, c) => LiteHost(f, h, now: c),
+            v2ClientFactory: (_, _, _, _, _, _, _, _) =>
+                throw UnimplementedError(),
+            onTransferChanged: () {},
+          );
+          await winCtrl.initialize();
+          winCtrl.hostCertificatePath = identity.certificatePath;
+          winCtrl.hostKeyPath = identity.keyPath;
+          final port = await _pickFreeLoopbackPort();
+          await winCtrl.startHost(port, manual: true);
+
+          androidCtrl = ConnectionController(
+            files: LocalFileStore(clientRoot),
+            history: HistoryStore(clientDb),
+            now: DateTime.now,
+            isWindows: false,
+            discovery: DiscoveryService(
+              platform: DiscoveryPlatform.unsupported,
+            ),
+            clientFactory: (_, _, _, _, _, _, _) => throw UnimplementedError(),
+            hostFactory: (f, h, c) => LiteHost(f, h, now: c),
+            v2ClientFactory:
+                (ip, port, cert, token, files, hist, name, clock) => V2Client(
+                  host: ip,
+                  port: port,
+                  trustedCertificate: cert,
+                  token: token,
+                  files: files,
+                  history: hist,
+                  deviceName: name,
+                  clock: clock,
+                  initialRetryDelay: const Duration(milliseconds: 60),
+                  maxRetryDelay: const Duration(milliseconds: 120),
+                ),
+            onTransferChanged: () {},
+          );
+          await androidCtrl.initialize();
+          await androidCtrl.rename('Pixel-UI');
+          androidCtrl.trustedCertificate = fixture.certificatePem;
+          androidCtrl.confirmFingerprint(true);
+          await androidCtrl.connect('127.0.0.1', port, winCtrl.token!);
+          await _waitFor(() => winCtrl.peerConnected && androidCtrl.connected);
+        });
+
+        addTearDown(() async {
+          await tester.runAsync(() async {
+            androidCtrl.dispose();
+            winCtrl.dispose();
+            await DatabaseWorker.closePath(hostDb);
+            await DatabaseWorker.closePath(clientDb);
+            await root.delete(recursive: true);
+          });
+        });
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Column(
+                children: [
+                  Expanded(child: DevicesPage(controller: winCtrl)),
+                  Expanded(child: DevicesPage(controller: androidCtrl)),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Conectado en línea: Pixel-UI'), findsOneWidget);
+        expect(
+          find.text('Conectado en línea · solicitudes automáticas'),
+          findsOneWidget,
+        );
+
+        // Client disconnects -> Windows updates automatically to linked-offline.
+        await tester.runAsync(() async {
+          androidCtrl.disconnect();
+          await _waitFor(() => !winCtrl.peerConnected);
+        });
+        await tester.pump();
+        expect(find.text('Vinculado (sin conexión): Pixel-UI'), findsOneWidget);
+        expect(find.text('Desconectado'), findsOneWidget);
+      }, _RealLoopbackHttp());
+    },
+  );
+
+  test('Compatibility mode (/lite/v1) probe detects offline host and session invalidation', () async {
+    await HttpOverrides.runWithHttpOverrides(() async {
+      final root = await Directory.systemTemp.createTemp('localdrop-v1-live-');
+      final hostRoot = await Directory('${root.path}/host').create();
+      final clientRoot = await Directory('${root.path}/client').create();
+      final hostDb = '${hostRoot.path}/host.db';
+      final clientDb = '${clientRoot.path}/client.db';
+      await HistoryStore(hostDb).initialize();
+      await HistoryStore(clientDb).initialize();
+      final fixture = generateSelfSignedLoopbackFixture();
+      final identity = fixture.writeTo(root);
+      _mockWindowsPairing(fixture);
+
+      final winCtrl = ConnectionController(
+        files: LocalFileStore(hostRoot),
+        history: HistoryStore(hostDb),
+        now: DateTime.now,
+        isWindows: true,
+        discovery: DiscoveryService(platform: DiscoveryPlatform.unsupported),
+        listAddresses: () async => [InternetAddress.loopbackIPv4],
+        clientFactory: (_, _, _, _, _, _, _) => throw UnimplementedError(),
+        hostFactory: (f, h, c) => LiteHost(f, h, now: c),
+        v2ClientFactory: (_, _, _, _, _, _, _, _) => throw UnimplementedError(),
+        onTransferChanged: () {},
+      );
+      final androidCtrl = ConnectionController(
+        files: LocalFileStore(clientRoot),
+        history: HistoryStore(clientDb),
+        now: DateTime.now,
+        isWindows: false,
+        discovery: DiscoveryService(platform: DiscoveryPlatform.unsupported),
+        v1ProbeInterval: const Duration(milliseconds: 60),
+        clientFactory: (ip, port, cert, token, files, hist, pin) => LiteClient(
+          host: ip,
+          port: port,
+          trustedCertificate: cert,
+          token: token,
+          files: files,
+          history: hist,
+          pinnedCertificateDer: pin,
+        ),
+        hostFactory: (f, h, c) => LiteHost(f, h, now: c),
+        v2ClientFactory: (_, _, _, _, _, _, _, _) => throw UnimplementedError(),
+        onTransferChanged: () {},
+      );
+
+      try {
+        winCtrl.setCompatibility(true);
+        await winCtrl.initialize();
+        winCtrl.hostCertificatePath = identity.certificatePath;
+        winCtrl.hostKeyPath = identity.keyPath;
+        final port = await _pickFreeLoopbackPort();
+        await winCtrl.startHost(port, manual: true);
+
+        androidCtrl.setCompatibility(true);
+        await androidCtrl.initialize();
+        androidCtrl.trustedCertificate = fixture.certificatePem;
+        androidCtrl.confirmFingerprint(true);
+        await androidCtrl.connect('127.0.0.1', port, winCtrl.token!);
+        expect(androidCtrl.paired, isTrue);
+        expect(androidCtrl.connected, isTrue);
+
+        await winCtrl.stopHost(interrupt: true);
+        await _waitFor(() => !androidCtrl.connected);
+        expect(androidCtrl.paired, isTrue);
+        expect(
+          androidCtrl.status,
+          'Vinculado · sin conexión con el anfitrión (reintentando...)',
+        );
+
+        await winCtrl.startHost(port, manual: true);
+        await _waitFor(() => !androidCtrl.paired);
+        expect(
+          androidCtrl.status,
+          contains('caducó o el anfitrión se reinició'),
+        );
+      } finally {
+        winCtrl.dispose();
+        androidCtrl.dispose();
+        await DatabaseWorker.closePath(hostDb);
+        await DatabaseWorker.closePath(clientDb);
+        await root.delete(recursive: true);
+      }
+    }, _RealLoopbackHttp());
+  });
+}

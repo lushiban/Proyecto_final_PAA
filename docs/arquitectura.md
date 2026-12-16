@@ -40,8 +40,8 @@ flowchart LR
    - `presentation/pages/`: `DevicesPage`, `TransfersPage`, `HistoryPage` con `LayoutBuilder` adaptativo (navegación inferior vs `NavigationRail` >= 840 dp) y escala de texto hasta 200 %.
 
 2. **Protocolo y sesiones (`lib/protocol/v2/`, `lib/infrastructure/`)**:
-   - `V2Host` + `SessionService` + `EventHub`: un cliente por sesión, token de 256 bits en memoria, `idleSeconds=1800`, `absoluteSeconds=28800`, canal `/localdrop/v2/events` por WebSocket con pinning y heartbeat de aplicación.
-   - `V2Client` + `EventClient` + `LiteClient`: verificación TLS estricta en `connectionFactory` (esquema, host, puerto, sin proxy ni redirecciones, igualdad exacta DER), capacidades declaradas (`content50`, `events`, `receipts`, `chunks2`, `recovery`, `queue100`), compatibilidad explícita `/lite/v1`.
+   - `V2Host` + `SessionService` + `EventHub`: un cliente por sesión, token de 256 bits en memoria, `idleSeconds=1800`, `absoluteSeconds=28800`, canal `/localdrop/v2/events` por WebSocket con pinning, heartbeat cada 5 s (timeout 15 s) y notificación inmediata de disponibilidad real (`peerConnected`, `Conectado en línea` vs `Vinculado (sin conexión)`).
+   - `V2Client` + `EventClient` + `LiteClient`: verificación TLS estricta en `connectionFactory` (esquema, host, puerto, sin proxy ni redirecciones, igualdad exacta DER), capacidades declaradas (`content50`, `events`, `receipts`, `chunks2`, `recovery`, `queue100`), diferenciación entre sesión vinculada (`paired`) y conexión activa en línea (`connected`, WSS en v2 o sondeo `GET /lite/v1/session` en modo compatible) e invalidación automática al recibir `401`.
 
 3. **Persistencia, bloques y recuperación**:
    - `DatabaseWorker`: un único `Isolate` propietario por ruta canónica de SQLite; cola serializada ejecutada en `Zone.root` para no quedar atrapada en zonas efímeras de tests; `PRAGMA busy_timeout=0`, `PRAGMA foreign_keys=ON`, `PRAGMA synchronous=FULL`, migración aditiva `user_version` 1 → 2 (`operations`, `chunks`, `queue`, `receipts`, `managed_assets`).

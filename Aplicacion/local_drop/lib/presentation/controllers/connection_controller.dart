@@ -51,8 +51,12 @@ class ConnectionController extends ChangeNotifier {
     required this.onTransferChanged,
     required this.isWindows,
     required this.discovery,
+    this.v1ProbeInterval = const Duration(seconds: 5),
+    this.listAddresses,
   });
   final DiscoveryService discovery;
+  final Duration v1ProbeInterval;
+  final Future<List<InternetAddress>> Function()? listAddresses;
   final DateTime Function() now;
   final ClientFactory clientFactory;
   final HostFactory hostFactory;
@@ -71,10 +75,16 @@ class ConnectionController extends ChangeNotifier {
 
   StreamSubscription<void>? _hostEvents;
   StreamSubscription<void>? _clientEvents;
+  Timer? _v1ProbeTimer;
+  bool _probingV1 = false;
+  bool _v1Connected = false;
+  bool _v1SessionExpired = false;
   bool compatibilityMode = false;
-  bool get canOffer => compatibilityMode
+  bool get peerConnected => compatibilityMode
       ? host?.canPair == true
-      : host?.v2?.sessions.current != null;
+      : (host?.v2?.sessions.current != null && host?.v2?.peerConnected == true);
+  bool get canOffer =>
+      compatibilityMode ? host?.canPair == true : peerConnected;
   bool get hostBusy => host?.busy == true;
   bool get hostManifestPending => host?.v2?.current?.manifestPending == true;
   int get hostBytes => host?.v2?.current?.bytes ?? host?.receivedBytes ?? 0;
@@ -101,9 +111,17 @@ class ConnectionController extends ChangeNotifier {
   bool fingerprintConfirmed = false;
   String status = 'Iniciando';
 
-  bool get connected =>
+  bool get paired =>
       client != null &&
-      (client is! V2Client || !(client as V2Client).sessionExpired);
+      (client is V2Client
+          ? !(client as V2Client).sessionExpired
+          : !_v1SessionExpired);
+
+  bool get connected =>
+      paired &&
+      (client is V2Client
+          ? (client as V2Client).events?.connected == true
+          : _v1Connected);
   String? get token => host?.canPair == true ? host?.token : null;
   TransferState? get hostState =>
       host?.v2?.current?.state ?? host?.coordinator.state;
@@ -118,17 +136,24 @@ class ConnectionController extends ChangeNotifier {
       _hostCertificateExpiry?.isAfter(now()) == true;
 
   Future<void> refreshAddresses() async {
-    final interfaces = await NetworkInterface.list(
-      type: InternetAddressType.IPv4,
-      includeLoopback: false,
-      includeLinkLocal: false,
-    );
+    final List<InternetAddress> found;
+    if (listAddresses != null) {
+      found = await listAddresses!();
+    } else {
+      final interfaces = await NetworkInterface.list(
+        type: InternetAddressType.IPv4,
+        includeLoopback: false,
+        includeLinkLocal: false,
+      );
+      found = [
+        for (final interface in interfaces)
+          for (final address in interface.addresses) address,
+      ];
+    }
     if (_disposed) return;
     final previous = selectedAddress?.address;
-    addresses = {
-      for (final interface in interfaces)
-        for (final address in interface.addresses) address.address: address,
-    }.values.toList();
+    addresses = {for (final address in found) address.address: address}.values
+        .toList();
     selectedAddress =
         addresses.where((ip) => ip.address == previous).firstOrNull ??
         addresses.firstOrNull;
@@ -440,7 +465,11 @@ class ConnectionController extends ChangeNotifier {
     List<int>? pin,
     bool? useV2,
   }) async {
-    if (connecting || client != null || _disposed) return;
+    if (connecting || _disposed) return;
+    if (client != null) {
+      if (paired) return;
+      disconnect();
+    }
     if (settings == null) throw StateError('LocalDrop aún no está listo');
     LiteClient? connection;
     connecting = true;
@@ -467,26 +496,26 @@ class ConnectionController extends ChangeNotifier {
       }
       client = connection;
       compatibilityMode = connection is! V2Client;
+      _v1SessionExpired = false;
       if (connection is V2Client) {
+        _v1Connected = false;
         final eventConnection = connection;
         var historyRevision = connection.historyRevision;
         _clientEvents = eventConnection.changes.listen((_) {
           if (_disposed || client != eventConnection) return;
-          status = eventConnection.sessionExpired
-              ? 'La sesión caducó. Desconecta y vuelve a emparejar.'
-              : eventConnection.events!.connected
-              ? 'Conectado · solicitudes automáticas'
-              : 'Conectado · reconectando notificaciones';
+          status = _v2Status(eventConnection);
           _emit();
           if (historyRevision != eventConnection.historyRevision) {
             historyRevision = eventConnection.historyRevision;
             onTransferChanged();
           }
         });
+        status = _v2Status(eventConnection);
+      } else {
+        _v1Connected = true;
+        status = 'Conectado en modo compatible';
+        _startV1Probe(connection);
       }
-      status = connection is V2Client
-          ? 'Conectado · solicitudes automáticas'
-          : 'Conectado en modo compatible';
     } catch (_) {
       connection?.close();
       rethrow;
@@ -496,7 +525,64 @@ class ConnectionController extends ChangeNotifier {
     }
   }
 
+  String _v2Status(V2Client eventConnection) {
+    if (eventConnection.sessionExpired) {
+      return 'La sesión caducó o el anfitrión se reinició. Desconecta y vuelve a emparejar.';
+    }
+    if (eventConnection.events?.connected == true) {
+      return 'Conectado en línea · solicitudes automáticas';
+    }
+    return 'Vinculado · sin conexión con el anfitrión (reintentando...)';
+  }
+
+  void _startV1Probe(LiteClient connection) {
+    _v1ProbeTimer?.cancel();
+    _v1ProbeTimer = Timer.periodic(v1ProbeInterval, (_) {
+      if (_disposed ||
+          client != connection ||
+          _probingV1 ||
+          _v1SessionExpired) {
+        return;
+      }
+      _probingV1 = true;
+      unawaited(
+        connection
+            .checkSession()
+            .timeout(const Duration(seconds: 4))
+            .then((_) {
+              if (_disposed || client != connection) return;
+              if (!_v1Connected) {
+                _v1Connected = true;
+                status = 'Conectado en modo compatible';
+                _emit();
+              }
+            })
+            .catchError((Object error) {
+              if (_disposed || client != connection) return;
+              final unauthorized =
+                  error is StateError && error.message.contains('(401)');
+              if (unauthorized) {
+                _v1SessionExpired = true;
+                _v1Connected = false;
+                _v1ProbeTimer?.cancel();
+                status = 'La sesión caducó o el anfitrión se reinició. Desconecta y vuelve a emparejar.';
+                _emit();
+              } else if (_v1Connected) {
+                _v1Connected = false;
+                status = 'Vinculado · sin conexión con el anfitrión (reintentando...)';
+                _emit();
+              }
+            })
+            .whenComplete(() => _probingV1 = false),
+      );
+    });
+  }
+
   void disconnect() {
+    _v1ProbeTimer?.cancel();
+    _v1ProbeTimer = null;
+    _v1Connected = false;
+    _v1SessionExpired = false;
     unawaited(_clientEvents?.cancel());
     client?.close();
     client = null;
@@ -512,6 +598,7 @@ class ConnectionController extends ChangeNotifier {
     unawaited(discovery.withdraw());
     discovery.dispose();
     _networkTimer?.cancel();
+    _v1ProbeTimer?.cancel();
     unawaited(_hostEvents?.cancel());
     unawaited(_clientEvents?.cancel());
     if (host != null) unawaited(host!.stop());

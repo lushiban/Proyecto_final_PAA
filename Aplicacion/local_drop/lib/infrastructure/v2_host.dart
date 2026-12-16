@@ -38,7 +38,11 @@ class V2Host {
     this.chunkStore,
     this.recovery,
   }) {
-    events = EventHub(now, () => sessions.current != null);
+    events = EventHub(
+      now,
+      () => sessions.current != null,
+      onConnectionChanged: onChange,
+    );
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       unawaited(
         sweep().catchError((Object _) {
@@ -68,7 +72,9 @@ class V2Host {
   final Map<String, V2Transfer> operations = {};
   final Map<String, (String, Future<JsonResponse>)> _keys = {};
   V2Transfer? current;
+  bool _hadSession = false;
   bool get busy => operations.values.any((op) => op.busy);
+  bool get peerConnected => events.peerConnected;
 
   void _changed(V2Transfer op, String type) {
     op.revision++;
@@ -185,7 +191,15 @@ class V2Host {
         }
       }
     }
-    if (sessions.current == null) await events.disconnect();
+    if (sessions.current == null) {
+      await events.disconnect();
+      if (_hadSession) {
+        _hadSession = false;
+        onChange();
+      }
+    } else {
+      _hadSession = true;
+    }
   }
 
   Future<void> stop() async {
@@ -428,6 +442,7 @@ class V2Host {
           _token(request),
           body['deviceName'] as String,
         );
+        _hadSession = true;
         onPair();
         await _reply(request, (
           201,

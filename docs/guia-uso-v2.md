@@ -12,6 +12,7 @@
 2. **QR (recomendado)**: en Windows pulsa **Mostrar QR** (visible 90 s). En Android pulsa **Escanear QR**, acepta el permiso de cámara si se solicita y verifica en el diálogo que la pantalla corresponda al PC deseado.
 3. **Alternativa manual**: exporta el certificado público PEM desde Windows, impórtalo en Android, compara la huella SHA-256 por otro medio, marca la confirmación e introduce IPv4, puerto y token.
 4. **Modo compatible `/lite/v1`**: actívalo antes de conectar solo si necesitas operar contra un binario v1 (límite 50 MiB, sin bloques ni recuperación).
+5. **Estado de conexión en tiempo real**: tras emparejar, ambas pantallas distinguen entre **Conectado en línea** (canal activo con heartbeat cada 5 s / detección en ≤15 s) y **Vinculado (sin conexión)** si se pierde temporalmente la red (recuperándose automáticamente al volver con la misma sesión). Si el anfitrión se reinicia o la sesión caduca (`401`), la aplicación avisa para volver a emparejar sin mostrar conexión falsa.
 
 ## 3. Enviar, recibir y usar la cola (Transferencias)
 

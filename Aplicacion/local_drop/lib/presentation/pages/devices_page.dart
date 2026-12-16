@@ -220,7 +220,12 @@ class _DevicesPageState extends State<DevicesPage> {
               const Text(
                 'La red cambió. Detén e inicia el anfitrión para volver a emparejar. La operación activa no se cancela automáticamente.',
               ),
-            if (c.peerName != null) Text('Cliente emparejado: ${c.peerName}'),
+            if (c.peerName != null)
+              Text(
+                c.peerConnected
+                    ? 'Conectado en línea: ${c.peerName}'
+                    : 'Vinculado (sin conexión): ${c.peerName}',
+              ),
             if (c.token == null && !c.hostNetworkChanged && c.peerName == null)
               const Text(
                 'El emparejamiento caducó. Reinicia el anfitrión cuando termine la operación activa.',
@@ -232,7 +237,7 @@ class _DevicesPageState extends State<DevicesPage> {
               child: const Text('Detener anfitrión'),
             ),
           ],
-          if (!c.isWindows && !c.connected) ...[
+          if (!c.isWindows && !c.paired) ...[
             if (Platform.isAndroid)
               FilledButton.icon(
                 onPressed: c.connecting
@@ -252,7 +257,7 @@ class _DevicesPageState extends State<DevicesPage> {
             ),
         ],
       ),
-      if (c.discovery.platform == DiscoveryPlatform.android && !c.connected)
+      if (c.discovery.platform == DiscoveryPlatform.android && !c.paired)
         SectionCard(
           children: [
             Text(
@@ -375,7 +380,7 @@ class _DevicesPageState extends State<DevicesPage> {
             const SizedBox(height: 12),
             TextField(
               controller: port,
-              enabled: c.host == null && !c.changingHost && !c.connected,
+              enabled: c.host == null && !c.changingHost && !c.paired,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(labelText: 'Puerto HTTPS'),
             ),
@@ -400,7 +405,7 @@ class _DevicesPageState extends State<DevicesPage> {
                 ),
               ],
             ],
-            if (!c.isWindows && !c.connected) ...[
+            if (!c.isWindows && !c.paired) ...[
               OutlinedButton(
                 onPressed: () =>
                     userAction(context, c.chooseTrustedCertificate),
