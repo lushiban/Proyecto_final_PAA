@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:local_drop/domain/pairing_code.dart' as pairing;
+import 'package:local_drop/infrastructure/connection_diagnostics.dart';
 import 'package:local_drop/infrastructure/database_worker.dart';
 import 'package:local_drop/infrastructure/discovery_service.dart';
 import 'package:local_drop/infrastructure/event_client.dart';
@@ -297,6 +298,7 @@ void main() {
             'GET',
             Uri.parse('https://127.0.0.1:${server.port}/events'),
           );
+          req.persistentConnection = false;
           req.headers.set('Connection', 'Upgrade');
           req.headers.set('Upgrade', 'websocket');
           req.headers.set('Sec-WebSocket-Version', '13');
@@ -526,6 +528,104 @@ void main() {
         androidCtrl.dispose();
         await DatabaseWorker.closePath(hostDb);
         await DatabaseWorker.closePath(clientDb);
+        await root.delete(recursive: true);
+      }
+    }, _RealLoopbackHttp());
+  });
+
+  test('EventClient exposes initial failure, prevents concurrent starts and recovers immediately on poke()', () async {
+    await HttpOverrides.runWithHttpOverrides(() async {
+      final cert = generateSelfSignedLoopbackFixture();
+      final root = await Directory.systemTemp.createTemp('localdrop-poke-');
+      final id = cert.writeTo(root);
+      final server = await HttpServer.bindSecure(
+        InternetAddress.loopbackIPv4,
+        0,
+        SecurityContext()
+          ..useCertificateChain(id.certificatePath)
+          ..usePrivateKey(id.keyPath),
+      );
+      final sockets = <WebSocket>[];
+      var allowUpgrade = false;
+      server.listen((req) async {
+        if (req.uri.path == '/events' && allowUpgrade) {
+          final ws = await WebSocketTransformer.upgrade(req);
+          sockets.add(ws);
+        } else {
+          req.response.statusCode = HttpStatus.serviceUnavailable;
+          await req.response.close();
+        }
+      });
+
+      final http = HttpClient(
+        context: SecurityContext(withTrustedRoots: false)
+          ..setTrustedCertificatesBytes(cert.certificatePem),
+      );
+      var connectCalls = 0;
+      final diag = ConnectionDiagnostics(platform: 'test', emitToLog: false);
+      late EventClient client;
+      client = EventClient(
+        now: DateTime.now,
+        refresh: () async {},
+        onConnectionChanged: () {},
+        diagnostics: diag,
+        initialRetryDelay: const Duration(seconds: 30),
+        maxRetryDelay: const Duration(seconds: 30),
+        connect: () async {
+          connectCalls++;
+          final req = await http.openUrl(
+            'GET',
+            Uri.parse('https://127.0.0.1:${server.port}/events'),
+          );
+          req.persistentConnection = false;
+          req.headers.set('Connection', 'Upgrade');
+          req.headers.set('Upgrade', 'websocket');
+          req.headers.set('Sec-WebSocket-Version', '13');
+          req.headers.set('Sec-WebSocket-Key', 'dGhlIHNhbXBsZSBub25jZQ==');
+          final res = await req.close();
+          if (res.statusCode != 101) {
+            await res.drain<void>();
+            throw const WebSocketException('upgrade rejected');
+          }
+          return WebSocket.fromUpgradedSocket(
+            await res.detachSocket(),
+            serverSide: false,
+          );
+        },
+      );
+
+      try {
+        // Initial start fails on WSS -> error must be visible, not silently lost.
+        await client.start();
+        expect(client.connected, isFalse);
+        expect(client.everConnected, isFalse);
+        expect(client.lastError?.code, 'websocket_failed');
+        expect(connectCalls, 1);
+
+        // Now allow upgrade and invoke poke() twice concurrently -> single connect, fast recovery.
+        allowUpgrade = true;
+        client.poke();
+        client.poke();
+        try {
+          await _waitFor(
+            () => client.connected,
+            timeout: const Duration(seconds: 2),
+          );
+        } on TimeoutException {
+          fail(
+            'Did not connect: calls=$connectCalls lastError=${client.lastError?.code} phase=${client.lastErrorPhase} diag=${diag.recent.map((e) => e.toJson()).toList()}',
+          );
+        }
+        expect(client.everConnected, isTrue);
+        expect(client.lastError, isNull);
+        expect(connectCalls, 2);
+      } finally {
+        client.close();
+        for (final s in sockets) {
+          await s.close();
+        }
+        http.close(force: true);
+        await server.close(force: true);
         await root.delete(recursive: true);
       }
     }, _RealLoopbackHttp());

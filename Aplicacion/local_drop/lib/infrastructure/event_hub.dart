@@ -3,6 +3,8 @@ import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 
+import 'connection_diagnostics.dart';
+
 /// One authenticated client; a bounded acknowledgement window prevents a slow
 /// peer from accumulating an unbounded outbound socket queue.
 class EventHub {
@@ -36,6 +38,13 @@ class EventHub {
     );
     _socket = socket;
     _lastPong = now();
+    ConnectionDiagnostics.shared.record(
+      component: 'EventHub',
+      operation: 'attach',
+      code: 'ok',
+      fromState: 'offline',
+      toState: 'online',
+    );
     onConnectionChanged?.call();
     socket.listen(
       (message) {
@@ -84,6 +93,13 @@ class EventHub {
     );
     _heartbeat = Timer.periodic(heartbeatInterval, (_) {
       if (!isAuthorized() || now().difference(_lastPong!) >= heartbeatTimeout) {
+        ConnectionDiagnostics.shared.record(
+          component: 'EventHub',
+          operation: 'heartbeat',
+          code: !isAuthorized() ? 'unauthorized' : 'timeout',
+          fromState: 'online',
+          toState: 'offline',
+        );
         unawaited(disconnect());
         return;
       }

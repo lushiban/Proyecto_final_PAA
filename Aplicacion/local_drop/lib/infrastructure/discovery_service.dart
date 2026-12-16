@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../domain/app_failure.dart';
+import 'connection_diagnostics.dart';
 import 'session_service.dart';
 
 enum DiscoveryPlatform { windows, android, unsupported }
@@ -167,21 +168,55 @@ class DiscoveryService extends ChangeNotifier {
           if (_hosts.length < 100 || _hosts.containsKey(host.id)) {
             _hosts[host.id] = host;
           }
+          final prev = status.name;
           status = DiscoveryStatus.available;
+          ConnectionDiagnostics.shared.record(
+            component: 'DiscoveryService',
+            operation: 'found',
+            code: 'ok',
+            fromState: prev,
+            toState: status.name,
+            detail: 'hosts=${_hosts.length}',
+          );
         } on FormatException {
+          ConnectionDiagnostics.shared.record(
+            component: 'DiscoveryService',
+            operation: 'found',
+            code: 'invalid_announcement',
+          );
           return;
         }
       case 'lost':
         _hosts.remove(value['id']);
         if (_hosts.isEmpty) status = DiscoveryStatus.searching;
+        ConnectionDiagnostics.shared.record(
+          component: 'DiscoveryService',
+          operation: 'lost',
+          code: 'ok',
+          toState: status.name,
+          detail: 'hosts=${_hosts.length}',
+        );
       case 'reset':
         _hosts.clear();
         status = DiscoveryStatus.searching;
+        ConnectionDiagnostics.shared.record(
+          component: 'DiscoveryService',
+          operation: 'reset',
+          code: 'ok',
+          toState: status.name,
+        );
       case 'error':
         _hosts.clear();
-        status = value['code'] == 'permission'
+        final code = value['code'];
+        status = code == 'permission'
             ? DiscoveryStatus.permissionDenied
             : DiscoveryStatus.unavailable;
+        ConnectionDiagnostics.shared.record(
+          component: 'DiscoveryService',
+          operation: 'error',
+          code: code is String ? code : 'unavailable',
+          toState: status.name,
+        );
       default:
         return;
     }

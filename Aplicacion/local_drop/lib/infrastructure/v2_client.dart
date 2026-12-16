@@ -13,6 +13,7 @@ import '../protocol/v2/protocol_error.dart';
 import '../protocol/v2/transfer_manifest.dart';
 import 'chunk_store.dart';
 import 'chunk_transfer_engine.dart';
+import 'connection_diagnostics.dart';
 import 'event_client.dart';
 import 'file_store.dart';
 import 'history_store.dart';
@@ -64,6 +65,10 @@ class V2Client extends LiteClient {
   Set<String> capabilities = const {};
   bool get supportsChunks => capabilities.contains('chunks2');
   bool get supportsRecovery => capabilities.contains('recovery');
+  AppFailure? get lastConnectionFailure => events?.lastError;
+  String? get lastConnectionFailurePhase => events?.lastErrorPhase;
+  bool get initialChannelFailed =>
+      events != null && !events!.everConnected && events!.lastError != null;
   final _changes = StreamController<void>.broadcast();
   Stream<void> get changes => _changes.stream;
   EventClient? events;
@@ -116,6 +121,7 @@ class V2Client extends LiteClient {
 
   @override
   Future<void> checkSession() async {
+    final startedAt = now();
     final result = await _json('POST', '/sessions', {
       'deviceName': deviceName,
       'version': 2,
@@ -133,6 +139,14 @@ class V2Client extends LiteClient {
     capabilities = Set<String>.unmodifiable(
       (result['capabilities'] as List).whereType<String>(),
     );
+    ConnectionDiagnostics.shared.record(
+      component: 'V2Client',
+      operation: 'create_session',
+      code: 'ok',
+      durationMs: now().difference(startedAt).inMilliseconds,
+      fromState: 'pairing',
+      toState: 'session_created',
+    );
     events = EventClient(
       now: now,
       refresh: refreshState,
@@ -144,14 +158,23 @@ class V2Client extends LiteClient {
       maxRetryDelay: maxRetryDelay,
     );
     await events!.start();
+    if (sessionExpired) {
+      throw const ProtocolError(401, 'session_expired');
+    }
   }
 
   /// Use the pinned HTTP transport and explicitly disable redirects during the
   /// upgrade. SDK WebSocket.connect uses the default request redirect policy.
   Future<WebSocket> _connectEvents() async {
-    final req = await openRequest('GET', '/localdrop/v2/events');
+    final req = await openRequest(
+      'GET',
+      '/localdrop/v2/events',
+    ).timeout(const Duration(seconds: 10));
     final random = Random.secure();
     final key = base64.encode(List.generate(16, (_) => random.nextInt(256)));
+    // Prevent HttpClient from returning the socket to the idle pool if the
+    // server rejects the upgrade (e.g. 401/503) and closes the connection.
+    req.persistentConnection = false;
     req.headers.set(HttpHeaders.connectionHeader, 'Upgrade');
     req.headers.set(HttpHeaders.upgradeHeader, 'websocket');
     req.headers.set('Sec-WebSocket-Version', '13');
