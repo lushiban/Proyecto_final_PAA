@@ -132,10 +132,18 @@ class InteractivePairingHandle {
             'El código de verificación caducó. Toca el dispositivo para intentarlo de nuevo.',
           );
         }
-        final json = await _request(
-          'GET',
-          '/localdrop/v2/pair-requests/$requestId',
-        );
+        final Map<String, dynamic> json;
+        try {
+          json = await _request(
+            'GET',
+            '/localdrop/v2/pair-requests/$requestId',
+          );
+        } catch (_) {
+          if (_cancelled) {
+            throw const AppFailure('pair_cancelled', 'Verificación cancelada.');
+          }
+          rethrow;
+        }
         final state = json['status'];
         if (state == 'pending') {
           await Future<void>.delayed(const Duration(milliseconds: 400));
@@ -296,6 +304,7 @@ class V2Client extends LiteClient {
     required int port,
     required String deviceName,
     DateTime Function()? clock,
+    void Function(VoidCallback cancel)? registerCancel,
   }) async {
     if (InternetAddress.tryParse(host)?.type != InternetAddressType.IPv4 ||
         port < 1 ||
@@ -308,18 +317,43 @@ class V2Client extends LiteClient {
     // Probe ONLY to read the peer's X.509 DER certificate; never send HTTP or
     // secrets on this unverified socket. The user verifies this exact DER via
     // the 6-digit SAS code before any session or file is authorized.
-    final probe = await SecureSocket.connect(
+    // Use startConnect + explicit Future.timeout because SecureSocket.connect's
+    // timeout only bounds TCP connect, not a stalled TLS handshake.
+    var probeCancelled = false;
+    final probeTask = await SecureSocket.startConnect(
       host,
       port,
       context: probeContext,
-      timeout: const Duration(seconds: 5),
       onBadCertificate: (cert) {
         captured = cert;
         return true;
       },
     );
+    registerCancel?.call(() {
+      probeCancelled = true;
+      probeTask.cancel();
+    });
+    final SecureSocket probe;
+    try {
+      probe = await probeTask.socket.timeout(
+        const Duration(seconds: 6),
+        onTimeout: () {
+          probeCancelled = true;
+          probeTask.cancel();
+          throw TimeoutException('TLS probe handshake timeout');
+        },
+      );
+    } catch (_) {
+      if (probeCancelled) {
+        throw const AppFailure('pair_cancelled', 'Conexión cancelada.');
+      }
+      rethrow;
+    }
     captured ??= probe.peerCertificate;
     probe.destroy();
+    if (probeCancelled) {
+      throw const AppFailure('pair_cancelled', 'Conexión cancelada.');
+    }
 
     final cert = captured;
     final currentTime = nowFn();
@@ -337,6 +371,10 @@ class V2Client extends LiteClient {
     final pinnedContext = SecurityContext(withTrustedRoots: false)
       ..setTrustedCertificatesBytes(pem);
     final http = HttpClient(context: pinnedContext);
+    registerCancel?.call(() {
+      probeCancelled = true;
+      http.close(force: true);
+    });
     http.findProxy = (_) => 'DIRECT';
     http.connectionTimeout = const Duration(seconds: 5);
     http.maxConnectionsPerHost = 1;
@@ -569,7 +607,10 @@ class V2Client extends LiteClient {
     final tokenHex = deviceToken
         .map((b) => b.toRadixString(16).padLeft(2, '0'))
         .join();
-    final req = await openRequest('POST', '/localdrop/v2/sessions/trusted');
+    final req = await openRequest(
+      'POST',
+      '/localdrop/v2/sessions/trusted',
+    ).timeout(const Duration(seconds: 8));
     // Override Bearer header strictly for this exact-DER-pinned handshake call.
     req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $tokenHex');
     req.headers.contentType = ContentType.json;
@@ -582,9 +623,9 @@ class V2Client extends LiteClient {
     );
     req.contentLength = bodyBytes.length;
     req.add(bodyBytes);
-    final response = await req.close().timeout(const Duration(seconds: 15));
+    final response = await req.close().timeout(const Duration(seconds: 10));
     final result = await readJson(response)
-        .timeout(const Duration(seconds: 15));
+        .timeout(const Duration(seconds: 10));
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw ProtocolError(
         response.statusCode,
@@ -640,7 +681,9 @@ class V2Client extends LiteClient {
       initialRetryDelay: initialRetryDelay,
       maxRetryDelay: maxRetryDelay,
     );
-    await events!.start();
+    // Bound the initial channel sync wait so UI never stays frozen while
+    // EventClient continues retrying in the background if the channel stalls.
+    await events!.start().timeout(const Duration(seconds: 6), onTimeout: () {});
     if (sessionExpired) {
       throw const ProtocolError(401, 'session_expired');
     }

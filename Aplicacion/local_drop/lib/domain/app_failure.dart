@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
+import '../infrastructure/database_worker.dart';
 import '../protocol/v2/protocol_error.dart';
 
 /// UI-safe failure. Never uses exception text, which may contain local paths.
@@ -131,9 +132,9 @@ class AppFailure implements Exception {
         'insufficient_storage',
         'No hay espacio suficiente en el disco. Libera almacenamiento e inténtalo de nuevo.',
       ),
-    FileSystemException() => const AppFailure(
+    FileSystemException() || DatabaseFailure() => const AppFailure(
       'storage_unavailable',
-      'No se pudo acceder al archivo. Comprueba el espacio y los permisos.',
+      'No se pudo acceder al almacenamiento local. Comprueba el espacio y los permisos.',
     ),
     FormatException() || ArgumentError() => const AppFailure(
       'invalid_input',

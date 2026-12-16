@@ -328,6 +328,12 @@ class _DevicesPageState extends State<DevicesPage> {
           ),
           Semantics(liveRegion: true, child: Text(c.status)),
           if (c.changingHost || c.connecting) const LinearProgressIndicator(),
+          if (!c.isWindows && c.connecting)
+            OutlinedButton.icon(
+              onPressed: () => userAction(context, c.cancelConnection),
+              icon: const Icon(Icons.close_rounded),
+              label: const Text('Cancelar conexión'),
+            ),
           if (c.isWindows && c.host == null) ...[
             if (c.selectedAddressLabel != null)
               Text('Red local seleccionada: ${c.selectedAddressLabel}'),

@@ -126,6 +126,9 @@ class ConnectionController extends ChangeNotifier {
   List<TrustedDevice> trustedDevices = [];
   List<TrustedHost> trustedHosts = [];
   InteractivePairingHandle? pendingClientPairing;
+  LiteClient? _pendingConnection;
+  VoidCallback? _cancelPendingProbe;
+  int _connectOpId = 0;
   bool _cancellingClientPairing = false;
   PendingPairRequest? get pendingPairRequest => host?.v2?.pendingPairRequest;
   String? hostCertificatePath;
@@ -334,22 +337,32 @@ class ConnectionController extends ChangeNotifier {
       disconnect();
     }
     if (settings == null) throw StateError('LocalDrop aún no está listo');
+    final opId = ++_connectOpId;
     InteractivePairingHandle? handle;
+    V2Client? connection;
     _cancellingClientPairing = false;
     connecting = true;
     status = 'Conectando con ${fallbackName ?? ip}...';
     _emit();
     try {
       await discovery.ensurePermission();
-      if (_disposed) return;
+      if (_disposed || _connectOpId != opId) return;
       handle = await V2Client.startInteractivePairing(
         host: ip,
         port: port,
         deviceName: settings!.displayName,
         clock: now,
+        registerCancel: (cancel) {
+          if (_connectOpId == opId) {
+            _cancelPendingProbe = cancel;
+          } else {
+            cancel();
+          }
+        },
       );
-      if (_disposed) {
-        handle.close();
+      _cancelPendingProbe = null;
+      if (_disposed || _connectOpId != opId) {
+        unawaited(handle.cancel());
         return;
       }
       pendingClientPairing = handle;
@@ -359,7 +372,7 @@ class ConnectionController extends ChangeNotifier {
       _emit();
       final result = await handle.waitForApproval();
       try {
-        if (_disposed) return;
+        if (_disposed || _connectOpId != opId) return;
         pendingClientPairing = null;
         connecting = true;
         status = 'Identidad verificada · conectando...';
@@ -379,7 +392,8 @@ class ConnectionController extends ChangeNotifier {
           );
           await refreshTrustedPeers();
         }
-        final connection = v2ClientFactory(
+        if (_disposed || _connectOpId != opId) return;
+        connection = v2ClientFactory(
           result.host,
           result.port,
           pairing.pemCertificate(result.certificateDer),
@@ -389,37 +403,48 @@ class ConnectionController extends ChangeNotifier {
           settings!.displayName,
           now,
         );
+        _pendingConnection = connection;
         try {
           await connection.attachPreauthenticatedSession(
             sessionId: result.sessionId,
             sessionToken: result.sessionToken,
             capabilities: result.capabilities,
           );
-          if (_disposed) {
+          if (_disposed || _connectOpId != opId) {
             connection.close();
             return;
           }
+          _pendingConnection = null;
           _attachClient(connection);
         } catch (_) {
+          if (_pendingConnection == connection) _pendingConnection = null;
           connection.close();
           rethrow;
         }
       } finally {
         result.clearSecrets();
       }
-    } on AppFailure catch (failure) {
-      if (failure.code == 'pair_cancelled' && _cancellingClientPairing) {
+    } catch (error) {
+      if (_connectOpId != opId || _cancellingClientPairing) {
         status = 'Verificación cancelada';
         return;
       }
-      status = failure.message;
+      if (error is AppFailure && error.code == 'pair_cancelled') {
+        status = 'Verificación cancelada';
+        return;
+      }
+      status = AppFailure.from(error).message;
       rethrow;
     } finally {
+      if (_connectOpId == opId) _cancelPendingProbe = null;
+      if (_pendingConnection == connection) _pendingConnection = null;
       if (pendingClientPairing == handle) {
         pendingClientPairing = null;
       }
-      _cancellingClientPairing = false;
-      connecting = false;
+      if (_connectOpId == opId) {
+        _cancellingClientPairing = false;
+        connecting = false;
+      }
       if (!_disposed) _emit();
     }
   }
@@ -427,11 +452,32 @@ class ConnectionController extends ChangeNotifier {
   Future<void> cancelInteractivePairing() async {
     final handle = pendingClientPairing;
     if (handle == null) return;
+    _connectOpId++;
     _cancellingClientPairing = true;
     pendingClientPairing = null;
+    connecting = false;
     status = 'Verificación cancelada';
     _emit();
     await handle.cancel();
+  }
+
+  Future<void> cancelConnection() async {
+    _connectOpId++;
+    final cancelProbe = _cancelPendingProbe;
+    _cancelPendingProbe = null;
+    final pendingHandle = pendingClientPairing;
+    pendingClientPairing = null;
+    _cancellingClientPairing = true;
+    final pendingConn = _pendingConnection;
+    _pendingConnection = null;
+    connecting = false;
+    status = 'Conexión cancelada';
+    _emit();
+    cancelProbe?.call();
+    pendingConn?.close();
+    if (pendingHandle != null) {
+      await pendingHandle.cancel();
+    }
   }
 
   Future<void> connectTrustedHost(
@@ -457,6 +503,7 @@ class ConnectionController extends ChangeNotifier {
         'No se encontró la credencial protegida para ${hostEntry.hostName}. Toca el dispositivo para verificarlo de nuevo.',
       );
     }
+    final opId = ++_connectOpId;
     final targetIp = overrideIp ?? hostEntry.lastIp;
     final targetPort = overridePort ?? hostEntry.lastPort;
     V2Client? connection;
@@ -465,7 +512,7 @@ class ConnectionController extends ChangeNotifier {
     _emit();
     try {
       await discovery.ensurePermission();
-      if (_disposed) return;
+      if (_disposed || _connectOpId != opId) return;
       connection = v2ClientFactory(
         targetIp,
         targetPort,
@@ -476,11 +523,12 @@ class ConnectionController extends ChangeNotifier {
         settings!.displayName,
         now,
       );
+      _pendingConnection = connection;
       final remoteName = await connection.authenticateTrusted(
         deviceId: hostEntry.deviceId,
         deviceToken: tokenBytes,
       );
-      if (_disposed) {
+      if (_disposed || _connectOpId != opId) {
         connection.close();
         return;
       }
@@ -492,13 +540,26 @@ class ConnectionController extends ChangeNotifier {
         now: now(),
       );
       await refreshTrustedPeers();
+      if (_disposed || _connectOpId != opId) {
+        connection.close();
+        return;
+      }
+      _pendingConnection = null;
       _attachClient(connection);
-    } catch (_) {
+    } catch (error) {
+      if (_pendingConnection == connection) _pendingConnection = null;
       connection?.close();
+      if (_connectOpId != opId) {
+        return;
+      }
+      status = AppFailure.from(error).message;
       rethrow;
     } finally {
       tokenBytes.fillRange(0, tokenBytes.length, 0);
-      connecting = false;
+      if (_pendingConnection == connection) _pendingConnection = null;
+      if (_connectOpId == opId) {
+        connecting = false;
+      }
       if (!_disposed) _emit();
     }
   }
@@ -908,12 +969,14 @@ class ConnectionController extends ChangeNotifier {
       disconnect();
     }
     if (settings == null) throw StateError('LocalDrop aún no está listo');
+    final opId = ++_connectOpId;
     LiteClient? connection;
     connecting = true;
+    status = 'Conectando con $ip...';
     _emit();
     try {
       await discovery.ensurePermission();
-      if (_disposed) return;
+      if (_disposed || _connectOpId != opId) return;
       connection = (useV2 ?? !compatibilityMode)
           ? v2ClientFactory(
               ip,
@@ -926,12 +989,13 @@ class ConnectionController extends ChangeNotifier {
               now,
             )
           : clientFactory(ip, port, certificate, token, files, history, pin);
+      _pendingConnection = connection;
       if (connection is V2Client) {
         await connection.checkSession(remember: trustedStore != null);
       } else {
         await connection.checkSession();
       }
-      if (_disposed) {
+      if (_disposed || _connectOpId != opId) {
         connection.close();
         return;
       }
@@ -962,12 +1026,24 @@ class ConnectionController extends ChangeNotifier {
           }
         }
       }
+      if (_disposed || _connectOpId != opId) {
+        connection.close();
+        return;
+      }
+      _pendingConnection = null;
       _attachClient(connection);
-    } catch (_) {
+    } catch (error) {
+      if (_pendingConnection == connection) _pendingConnection = null;
       connection?.close();
+      if (_connectOpId != opId) return;
+      status = AppFailure.from(error).message;
       rethrow;
     } finally {
-      connecting = false;
+      if (_connectOpId == opId) _cancelPendingProbe = null;
+      if (_pendingConnection == connection) _pendingConnection = null;
+      if (_connectOpId == opId) {
+        connecting = false;
+      }
       if (!_disposed) _emit();
     }
   }
@@ -1090,6 +1166,15 @@ class ConnectionController extends ChangeNotifier {
   }
 
   void disconnect() {
+    _connectOpId++;
+    connecting = false;
+    _cancelPendingProbe?.call();
+    _cancelPendingProbe = null;
+    _pendingConnection?.close();
+    _pendingConnection = null;
+    final pendingHandle = pendingClientPairing;
+    pendingClientPairing = null;
+    if (pendingHandle != null) unawaited(pendingHandle.cancel());
     _v1ProbeTimer?.cancel();
     _v1ProbeTimer = null;
     _v1Connected = false;
@@ -1104,7 +1189,10 @@ class ConnectionController extends ChangeNotifier {
 
   Future<void> close() async {
     _disposed = true;
+    _connectOpId++;
     discovery.removeListener(_emit);
+    _pendingConnection?.close();
+    _pendingConnection = null;
     pendingClientPairing?.close();
     pendingClientPairing = null;
     _networkTimer?.cancel();
@@ -1125,7 +1213,10 @@ class ConnectionController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _connectOpId++;
     discovery.removeListener(_emit);
+    _pendingConnection?.close();
+    _pendingConnection = null;
     pendingClientPairing?.close();
     pendingClientPairing = null;
     unawaited(discovery.withdraw());

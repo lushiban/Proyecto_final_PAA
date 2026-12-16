@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:developer' as developer;
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+
 /// Immutable, secret-free diagnostic entry for chronological correlation across
 /// Windows and Android without persisting sensitive credentials or file paths.
 class DiagnosticEvent {
@@ -130,7 +132,11 @@ class ConnectionDiagnostics {
     }
     if (maxEntries > 0) _entries.addLast(event);
     if (emitToLog) {
-      developer.log(jsonEncode(event.toJson()), name: 'localdrop.conn');
+      final line = jsonEncode(event.toJson());
+      developer.log(line, name: 'localdrop.conn');
+      if (kDebugMode && Platform.isAndroid) {
+        debugPrint('[LocalDropDiag] $line');
+      }
     }
   }
 }

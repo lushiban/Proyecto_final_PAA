@@ -1,6 +1,10 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../domain/app_failure.dart';
+import '../../infrastructure/connection_diagnostics.dart';
 
 String fileSize(int bytes) {
   if (bytes < 1024) return '$bytes B';
@@ -34,8 +38,19 @@ Future<void> userAction(
   try {
     await action();
   } catch (error) {
-    if (!context.mounted) return;
     final failure = AppFailure.from(error);
+    ConnectionDiagnostics.shared.record(
+      component: 'UI',
+      operation: 'user_action_error',
+      code: failure.code,
+      detail: 'type=${error.runtimeType}',
+    );
+    if (kDebugMode && Platform.isAndroid) {
+      debugPrint(
+        '[LocalDropError] type=${error.runtimeType} code=${failure.code}',
+      );
+    }
+    if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(failure.message),

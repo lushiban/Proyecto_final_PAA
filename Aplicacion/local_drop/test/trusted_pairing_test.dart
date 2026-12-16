@@ -553,4 +553,45 @@ void main() {
       }
     }, _RealLoopbackHttp());
   });
+
+  test('cancelConnection immediately unlocks connecting state and aborts pending handshake', () async {
+    await HttpOverrides.runWithHttpOverrides(() async {
+      final root = await Directory.systemTemp.createTemp('localdrop-cancel-');
+      final clientDir = await Directory('${root.path}/client').create();
+      final stalledServer = await ServerSocket.bind(
+        InternetAddress.loopbackIPv4,
+        0,
+      );
+      final accepted = <Socket>[];
+      stalledServer.listen(accepted.add);
+      final clientEnv = await _openController(
+        root: clientDir,
+        isWindows: false,
+        name: 'Phone-Cancel',
+      );
+      try {
+        final attempt = clientEnv.controller.startInteractivePairing(
+          '127.0.0.1',
+          stalledServer.port,
+          fallbackName: 'PC-Lenta',
+        );
+        await _waitFor(() => clientEnv.controller.connecting);
+        await clientEnv.controller.cancelConnection();
+        expect(clientEnv.controller.connecting, isFalse);
+        expect(clientEnv.controller.pendingClientPairing, isNull);
+        expect(clientEnv.controller.status, 'Conexión cancelada');
+        await attempt;
+        expect(clientEnv.controller.connecting, isFalse);
+      } finally {
+        for (final s in accepted) {
+          s.destroy();
+        }
+        await stalledServer.close();
+        await clientEnv.controller.close();
+        clientEnv.controller.dispose();
+        await DatabaseWorker.closePath(clientEnv.dbPath);
+        await root.delete(recursive: true);
+      }
+    }, _RealLoopbackHttp());
+  });
 }

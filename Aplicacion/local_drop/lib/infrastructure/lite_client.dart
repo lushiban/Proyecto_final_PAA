@@ -70,25 +70,34 @@ class LiteClient {
           context: context,
         );
         return ConnectionTask.fromSocket(
-          task.socket.then((socket) {
-            if (cancelled) {
-              socket.destroy();
-              throw const SocketException('Connection attempt cancelled');
-            }
-            final peer = socket.peerCertificate;
-            final now = DateTime.now();
-            if (peer == null ||
-                !listEquals(peer.der, pin) ||
-                now.isBefore(peer.startValidity) ||
-                !now.isBefore(peer.endValidity)) {
-              socket.destroy();
-              throw const HandshakeException(
-                'El certificado no coincide con el QR o ha caducado',
-              );
-            }
-            // Hand the verified socket to HttpClient before it can send headers.
-            return socket;
-          }),
+          task.socket
+              .timeout(
+                const Duration(seconds: 8),
+                onTimeout: () {
+                  cancelled = true;
+                  task.cancel();
+                  throw TimeoutException('TLS handshake timeout');
+                },
+              )
+              .then((socket) {
+                if (cancelled) {
+                  socket.destroy();
+                  throw const SocketException('Connection attempt cancelled');
+                }
+                final peer = socket.peerCertificate;
+                final now = DateTime.now();
+                if (peer == null ||
+                    !listEquals(peer.der, pin) ||
+                    now.isBefore(peer.startValidity) ||
+                    !now.isBefore(peer.endValidity)) {
+                  socket.destroy();
+                  throw const HandshakeException(
+                    'El certificado no coincide con el QR o ha caducado',
+                  );
+                }
+                // Hand the verified socket to HttpClient before it can send headers.
+                return socket;
+              }),
           () {
             cancelled = true;
             task.cancel();

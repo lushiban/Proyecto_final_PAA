@@ -592,7 +592,7 @@ class V2Host {
         if (isNetworkValid != null && !isNetworkValid!()) {
           throw const ProtocolError(503, 'network_changed');
         }
-        if (busy || !canAdmit() || events.peerConnected) {
+        if (busy || !canAdmit()) {
           throw const ProtocolError(409, 'busy');
         }
         if (_pendingPair != null && _pendingPair!.status == 'pending') {
