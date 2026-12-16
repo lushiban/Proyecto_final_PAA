@@ -94,7 +94,7 @@ void _mockSecureStorage() {
       }
       return Uint8List.fromList([
         for (var i = 0; i < 32; i++) data[tag.length + i] ^ 0x5a,
-      ]);
+      ]).asUnmodifiableView();
     }
     return null;
   });

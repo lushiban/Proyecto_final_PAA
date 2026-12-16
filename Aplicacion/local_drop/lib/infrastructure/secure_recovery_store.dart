@@ -73,7 +73,15 @@ class SecureRecoveryStore {
           'La credencial de recuperación no es válida o ya no está disponible.',
         );
       }
-      return data;
+      // Return a guaranteed mutable copy because Flutter's platform codec may
+      // hand back an unmodifiable Uint8List view whose fillRange() throws.
+      final mutable = Uint8List.fromList(data);
+      try {
+        data.fillRange(0, data.length, 0);
+      } on UnsupportedError {
+        // Codec returned an unmodifiable buffer.
+      }
+      return mutable;
     } on PlatformException {
       throw const AppFailure(
         'credential_unavailable',
