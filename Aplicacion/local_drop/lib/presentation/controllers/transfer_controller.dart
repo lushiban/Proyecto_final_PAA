@@ -70,6 +70,7 @@ class TransferController extends ChangeNotifier {
   String? _activeQueueId;
   Future<void>? _refreshingOps;
   Future<void>? _refreshingQueue;
+  (String?, TransferState?)? _lastHostOpSnapshot;
 
   bool get queueNeedsConfirmation => queueItems.any((e) => e.needsConfirmation);
 
@@ -96,6 +97,13 @@ class TransferController extends ChangeNotifier {
     final client = connection.client;
     if (client is V2Client) remoteOffer = client.offeredDownload;
     if (client == null) remoteOffer = null;
+    if (connection.isWindows && !_disposed) {
+      final snapshot = (connection.host?.v2?.current?.id, connection.hostState);
+      if (snapshot != _lastHostOpSnapshot) {
+        _lastHostOpSnapshot = snapshot;
+        unawaited(refreshManagedOperations());
+      }
+    }
     if (!_disposed) notifyListeners();
   }
 

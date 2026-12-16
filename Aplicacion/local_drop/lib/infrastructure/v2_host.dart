@@ -195,11 +195,11 @@ class V2Host {
     await _syncOpState(op, 'completed');
     op.remoteConfirmed = remote;
     op.state = TransferState.completed;
-    _changed(op, 'completed');
     await op.source?.dispose();
     op.source = null;
     op.chunkedSource = null;
     await chunkStore?.cleanupWork(op.id);
+    _changed(op, 'completed');
   }
 
   Future<void> sweep() =>
