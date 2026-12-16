@@ -630,4 +630,138 @@ void main() {
       }
     }, _RealLoopbackHttp());
   });
+
+  test('Windows resetPairing revokes orphaned session, rotates pairToken and re-pairs without restarting host', () async {
+    await HttpOverrides.runWithHttpOverrides(() async {
+      final root = await Directory.systemTemp.createTemp('localdrop-unlink-');
+      final hostRoot = await Directory('${root.path}/host').create();
+      final clientRoot = await Directory('${root.path}/client').create();
+      final hostDb = '${hostRoot.path}/host.db';
+      final clientDb = '${clientRoot.path}/client.db';
+      await HistoryStore(hostDb).initialize();
+      await HistoryStore(clientDb).initialize();
+
+      final fixture = generateSelfSignedLoopbackFixture();
+      final identity = fixture.writeTo(root);
+      _mockWindowsPairing(fixture);
+
+      final winCtrl = ConnectionController(
+        files: LocalFileStore(hostRoot),
+        history: HistoryStore(hostDb),
+        now: DateTime.now,
+        isWindows: true,
+        discovery: DiscoveryService(platform: DiscoveryPlatform.unsupported),
+        listAddresses: () async => [InternetAddress.loopbackIPv4],
+        clientFactory: (_, _, _, _, _, _, _) => throw UnimplementedError(),
+        hostFactory: (f, h, c) => LiteHost(f, h, now: c),
+        v2ClientFactory: (_, _, _, _, _, _, _, _) => throw UnimplementedError(),
+        onTransferChanged: () {},
+      );
+      ConnectionController makeAndroid() => ConnectionController(
+        files: LocalFileStore(clientRoot),
+        history: HistoryStore(clientDb),
+        now: DateTime.now,
+        isWindows: false,
+        discovery: DiscoveryService(platform: DiscoveryPlatform.unsupported),
+        clientFactory: (_, _, _, _, _, _, _) => throw UnimplementedError(),
+        hostFactory: (f, h, c) => LiteHost(f, h, now: c),
+        v2ClientFactory: (ip, port, cert, token, files, hist, name, clock) =>
+            V2Client(
+              host: ip,
+              port: port,
+              trustedCertificate: cert,
+              token: token,
+              files: files,
+              history: hist,
+              deviceName: name,
+              clock: clock,
+              heartbeatInterval: const Duration(milliseconds: 80),
+              heartbeatTimeout: const Duration(milliseconds: 240),
+              initialRetryDelay: const Duration(milliseconds: 60),
+              maxRetryDelay: const Duration(milliseconds: 120),
+            ),
+        onTransferChanged: () {},
+      );
+      final android1 = makeAndroid();
+      final android2 = makeAndroid();
+
+      try {
+        await winCtrl.initialize();
+        winCtrl.hostCertificatePath = identity.certificatePath;
+        winCtrl.hostKeyPath = identity.keyPath;
+        final port = await _pickFreeLoopbackPort();
+        await winCtrl.startHost(port, manual: true);
+        final oldPairToken = winCtrl.token!;
+
+        await android1.initialize();
+        await android1.rename('Android-1');
+        android1.trustedCertificate = fixture.certificatePem;
+        android1.confirmFingerprint(true);
+        await android1.connect('127.0.0.1', port, oldPairToken);
+        await _waitFor(() => android1.connected && winCtrl.peerConnected);
+        final oldSessionToken =
+            (android1.client as V2Client).authorizationToken;
+
+        // Simulate Android app killed (loses RAM session); Windows retains orphan.
+        android1.dispose();
+        await _waitFor(() => !winCtrl.peerConnected);
+        expect(winCtrl.peerName, 'Android-1');
+        expect(winCtrl.canShowHostQr, isFalse);
+
+        // Unlink safely without stopping HttpServer.
+        await winCtrl.resetPairing();
+        expect(winCtrl.host!.running, isTrue);
+        expect(winCtrl.host!.port, port);
+        expect(winCtrl.peerName, isNull);
+        expect(winCtrl.canShowHostQr, isTrue);
+        expect(winCtrl.token, isNot(oldPairToken));
+
+        // Both old session token and old pairToken must be rejected with 401.
+        final probe = HttpClient(
+          context: SecurityContext(withTrustedRoots: false)
+            ..setTrustedCertificatesBytes(fixture.certificatePem),
+        );
+        try {
+          final r1 = await probe.openUrl(
+            'GET',
+            Uri.parse('https://127.0.0.1:$port/localdrop/v2/state'),
+          );
+          r1.headers.set('Authorization', 'Bearer $oldSessionToken');
+          final res1 = await r1.close();
+          await res1.drain<void>();
+          expect(res1.statusCode, 401);
+
+          final r2 = await probe.openUrl(
+            'POST',
+            Uri.parse('https://127.0.0.1:$port/localdrop/v2/sessions'),
+          );
+          r2.headers.set('Authorization', 'Bearer $oldPairToken');
+          r2.headers.contentType = ContentType.json;
+          const body = '{"deviceName":"Replay","version":2}';
+          r2.contentLength = body.length;
+          r2.write(body);
+          final res2 = await r2.close();
+          await res2.drain<void>();
+          expect(res2.statusCode, 401);
+        } finally {
+          probe.close(force: true);
+        }
+
+        // New client pairs cleanly with the rotated token on the same host.
+        await android2.initialize();
+        await android2.rename('Android-2');
+        android2.trustedCertificate = fixture.certificatePem;
+        android2.confirmFingerprint(true);
+        await android2.connect('127.0.0.1', port, winCtrl.token!);
+        await _waitFor(() => android2.connected && winCtrl.peerConnected);
+        expect(winCtrl.peerName, 'Android-2');
+      } finally {
+        android2.dispose();
+        winCtrl.dispose();
+        await DatabaseWorker.closePath(hostDb);
+        await DatabaseWorker.closePath(clientDb);
+        await root.delete(recursive: true);
+      }
+    }, _RealLoopbackHttp());
+  });
 }

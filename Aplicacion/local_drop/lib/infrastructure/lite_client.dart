@@ -62,6 +62,7 @@ class LiteClient {
             proxyPort != null) {
           throw const HandshakeException('Destino distinto al QR');
         }
+        var cancelled = false;
         final task = await SecureSocket.startConnect(
           host,
           port,
@@ -69,6 +70,10 @@ class LiteClient {
         );
         return ConnectionTask.fromSocket(
           task.socket.then((socket) {
+            if (cancelled) {
+              socket.destroy();
+              throw const SocketException('Connection attempt cancelled');
+            }
             final peer = socket.peerCertificate;
             final now = DateTime.now();
             if (peer == null ||
@@ -83,7 +88,10 @@ class LiteClient {
             // Hand the verified socket to HttpClient before it can send headers.
             return socket;
           }),
-          task.cancel,
+          () {
+            cancelled = true;
+            task.cancel();
+          },
         );
       };
     }

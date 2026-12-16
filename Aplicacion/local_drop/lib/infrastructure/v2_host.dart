@@ -202,6 +202,31 @@ class V2Host {
     }
   }
 
+  Future<void> resetForNewPairing({
+    required String pairToken,
+    required DateTime pairExpires,
+  }) async {
+    sessions.invalidate();
+    await events.disconnect(code: 1001);
+    try {
+      await _sweeping;
+      await sweep();
+    } finally {
+      for (final op in operations.values) {
+        _clearCredential(op);
+        await op.source?.dispose();
+        op.source = null;
+        op.chunkedSource = null;
+      }
+      operations.clear();
+      _keys.clear();
+      current = null;
+      _hadSession = false;
+      sessions.rotatePairing(pairToken: pairToken, pairExpires: pairExpires);
+      onChange();
+    }
+  }
+
   Future<void> stop() async {
     _timer?.cancel();
     sessions.invalidate();

@@ -3,8 +3,10 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import '../domain/app_failure.dart';
 import '../domain/transfer.dart';
 import 'chunk_store.dart';
+import 'connection_diagnostics.dart';
 import 'file_store.dart';
 import 'history_store.dart';
 import 'operation_store.dart';
@@ -101,6 +103,7 @@ class LiteHost {
     required InternetAddress address,
     required int port,
     required SecurityContext context,
+    String? hostFingerprint,
   }) async {
     if (_server != null) throw StateError('Host already running');
     final server = await HttpServer.bindSecure(address, port, context);
@@ -129,7 +132,7 @@ class LiteHost {
       onChange: () => _changes.add(null),
       operationStore: operationStore,
       budget: budget,
-      hostFingerprint: hostFingerprint,
+      hostFingerprint: hostFingerprint ?? this.hostFingerprint,
       chunkStore: chunkStore,
       recovery: recovery,
     );
@@ -142,6 +145,45 @@ class LiteHost {
         }),
       );
     });
+    _changes.add(null);
+  }
+
+  /// Safely revokes the active session/client and rotates a fresh single-use
+  /// pairing token without stopping the HTTPS listener or losing persisted data.
+  Future<void> resetPairing({bool interrupt = false}) async {
+    if (!running) {
+      throw const AppFailure(
+        'host_stopped',
+        'Inicia el anfitrión antes de generar un nuevo emparejamiento.',
+      );
+    }
+    if (busy && !interrupt) {
+      throw const AppFailure(
+        'host_busy',
+        'Hay una transferencia en curso. Confirma si deseas interrumpirla antes de desvincular.',
+      );
+    }
+    final nextToken = _randomHex(32);
+    final nextExpires = _now().toUtc().add(const Duration(minutes: 10));
+    await v2?.resetForNewPairing(
+      pairToken: nextToken,
+      pairExpires: nextExpires,
+    );
+    if (coordinator.busy) coordinator.interrupt(coordinator.id!);
+    await _offeredSource?.dispose();
+    _offeredSource = null;
+    _token = nextToken;
+    _expires = nextExpires;
+    _failedAuth = 0;
+    _pairingSuspended = false;
+    _v2Paired = false;
+    ConnectionDiagnostics.shared.record(
+      component: 'LiteHost',
+      operation: 'reset_pairing',
+      code: 'ok',
+      fromState: 'paired',
+      toState: 'awaiting_pair',
+    );
     _changes.add(null);
   }
 

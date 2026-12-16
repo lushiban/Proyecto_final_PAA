@@ -30,12 +30,15 @@ class Session {
 
 class SessionService {
   SessionService({
-    required this.pairToken,
-    required this.pairExpires,
+    required String pairToken,
+    required DateTime pairExpires,
     required this.now,
-  });
-  final String pairToken;
-  final DateTime pairExpires;
+  }) : _pairToken = pairToken,
+       _pairExpires = pairExpires;
+  String _pairToken;
+  DateTime _pairExpires;
+  String get pairToken => _pairToken;
+  DateTime get pairExpires => _pairExpires;
   final DateTime Function() now;
   Session? _session;
   bool _consumed = false;
@@ -54,8 +57,8 @@ class SessionService {
   Session exchange(String supplied, String name) {
     if (_consumed ||
         _failures >= 20 ||
-        !now().isBefore(pairExpires) ||
-        !constantTimeEqual(pairToken, supplied)) {
+        !now().isBefore(_pairExpires) ||
+        !constantTimeEqual(_pairToken, supplied)) {
       _failures++;
       throw const ProtocolError(401, 'unauthorized');
     }
@@ -87,5 +90,18 @@ class SessionService {
   void invalidate() {
     _session = null;
     _consumed = true;
+  }
+
+  /// Atomically revokes any active session and arms a fresh single-use pairing
+  /// token on the same SessionService instance (preserving EventHub/V2Host refs).
+  void rotatePairing({
+    required String pairToken,
+    required DateTime pairExpires,
+  }) {
+    _session = null;
+    _pairToken = pairToken;
+    _pairExpires = pairExpires;
+    _consumed = false;
+    _failures = 0;
   }
 }

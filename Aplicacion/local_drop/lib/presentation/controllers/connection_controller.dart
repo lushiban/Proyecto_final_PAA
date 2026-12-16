@@ -4,8 +4,10 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../domain/app_failure.dart';
 import '../../domain/pairing_code.dart' as pairing;
 import '../../domain/transfer.dart';
+import '../../infrastructure/connection_diagnostics.dart';
 import '../../infrastructure/file_store.dart';
 import '../../infrastructure/discovery_service.dart';
 import '../../infrastructure/history_store.dart';
@@ -264,18 +266,31 @@ class ConnectionController extends ChangeNotifier {
 
   Future<void> startHost(int port, {bool manual = false}) async {
     if (changingHost || host != null || _disposed) return;
-    if (settings == null) throw StateError('LocalDrop aún no está listo');
-    if (port < 1 || port > 65535) throw StateError('Puerto HTTPS inválido');
+    if (settings == null) {
+      throw const AppFailure('not_ready', 'LocalDrop aún no está listo.');
+    }
+    if (port < 1 || port > 65535) {
+      throw const AppFailure(
+        'invalid_port',
+        'El puerto HTTPS debe ser un número entre 1 y 65535.',
+      );
+    }
     final requestedIp = selectedAddress?.address;
     changingHost = true;
     _emit();
     try {
       await refreshAddresses();
       final address = selectedAddress;
-      if (address == null) throw StateError('No hay una IPv4 LAN disponible');
+      if (address == null) {
+        throw const AppFailure(
+          'no_lan_ip',
+          'No hay una dirección IPv4 de red local disponible. Conecta tu PC a Wi-Fi o Ethernet.',
+        );
+      }
       if (requestedIp != null && requestedIp != address.address) {
-        throw StateError(
-          'La IPv4 cambió. Revisa la selección e inicia de nuevo.',
+        throw const AppFailure(
+          'ip_changed',
+          'La dirección IPv4 cambió. Revisa la selección e inicia de nuevo.',
         );
       }
       final profiles = await WindowsPairing.connectedProfiles();
@@ -286,17 +301,22 @@ class ConnectionController extends ChangeNotifier {
         try {
           identity = await WindowsPairing.autoIdentity(address);
         } catch (_) {
-          throw StateError(
-            'Windows no pudo preparar el certificado. Puedes usar la configuración manual.',
+          throw const AppFailure(
+            'cert_prepare_failed',
+            'Windows no pudo preparar el certificado automático. Puedes usar la identidad PEM manual.',
           );
         }
       }
       if (_disposed) return;
+      final fingerprint = pairing.certificateFingerprint(
+        identity.certificateDer,
+      );
       final service = hostFactory(files, history, now);
       await service.startWithContext(
         address: address,
         port: port,
         context: identity.context,
+        hostFingerprint: fingerprint,
       );
       if (_disposed) {
         await service.stop();
@@ -307,10 +327,8 @@ class ConnectionController extends ChangeNotifier {
       _hostCertificate = identity.certificateDer;
       _hostCertificateExpiry = identity.expires;
       hostNetworkChanged = false;
-      certificateFingerprint = pairing.certificateFingerprint(
-        identity.certificateDer,
-      );
-      service.v2?.hostFingerprint = certificateFingerprint;
+      certificateFingerprint = fingerprint;
+      service.v2?.hostFingerprint = fingerprint;
       _hostEvents = service.changes.listen((_) {
         if (_disposed || host != service) return;
         _emit();
@@ -320,6 +338,14 @@ class ConnectionController extends ChangeNotifier {
         }
       });
       status = 'Anfitrión HTTPS activo';
+      ConnectionDiagnostics.shared.record(
+        component: 'ConnectionController',
+        operation: 'start_host',
+        code: 'ok',
+        fromState: 'stopped',
+        toState: 'host_active',
+        detail: 'port=${service.port}',
+      );
       _networkTimer = Timer.periodic(const Duration(seconds: 2), (_) {
         unawaited(checkHostNetwork());
       });
@@ -383,8 +409,9 @@ class ConnectionController extends ChangeNotifier {
     final service = host;
     await checkHostNetwork();
     if (service == null || host != service || !canShowHostQr) {
-      throw StateError(
-        'El QR no está disponible. Revisa la red y reinicia el anfitrión o usa la conexión manual.',
+      throw const AppFailure(
+        'qr_unavailable',
+        'El QR no está disponible. Genera un nuevo emparejamiento, revisa la red o reinicia el anfitrión.',
       );
     }
     final tokenExpiry = service.expires!;
@@ -410,11 +437,34 @@ class ConnectionController extends ChangeNotifier {
     );
   }
 
+  Future<void> resetPairing({bool interrupt = false}) async {
+    final service = host;
+    if (service == null || changingHost || _disposed) return;
+    if (hostNetworkChanged) {
+      throw const AppFailure(
+        'network_changed',
+        'La red del anfitrión cambió. Detén e inicia el anfitrión para actualizar su dirección.',
+      );
+    }
+    changingHost = true;
+    _emit();
+    try {
+      await service.resetPairing(interrupt: interrupt);
+      status = 'Anfitrión HTTPS activo · listo para nuevo emparejamiento';
+    } finally {
+      changingHost = false;
+      if (!_disposed) _emit();
+    }
+  }
+
   Future<void> stopHost({bool interrupt = false}) async {
     final service = host;
     if (service == null || changingHost) return;
     if (service.busy && !interrupt) {
-      throw StateError('Hay una transferencia en curso');
+      throw const AppFailure(
+        'host_busy',
+        'Hay una transferencia en curso. Confirma si deseas interrumpirla antes de detener el anfitrión.',
+      );
     }
     changingHost = true;
     service.suspendPairing();
@@ -439,15 +489,19 @@ class ConnectionController extends ChangeNotifier {
 
   Future<void> connect(String ip, int port, String token) async {
     if (trustedCertificate == null || !fingerprintConfirmed) {
-      throw StateError('Importa y comprueba la huella pública primero');
+      throw const AppFailure(
+        'fingerprint_required',
+        'Importa el certificado público y confirma su huella antes de conectar.',
+      );
     }
     await _connect(ip, port, token, trustedCertificate!);
   }
 
   Future<void> connectWithQr(pairing.PairingCode code) async {
     if (!now().isBefore(code.expires)) {
-      throw const FormatException(
-        'El QR ha caducado. Escanea un código vigente.',
+      throw const AppFailure(
+        'qr_expired',
+        'El código QR ha caducado. Genera y escanea un QR vigente en Windows.',
       );
     }
     await _connect(
@@ -535,50 +589,66 @@ class ConnectionController extends ChangeNotifier {
     if (eventConnection.events?.connected == true) {
       return 'Conectado en línea · solicitudes automáticas';
     }
+    if (eventConnection.initialChannelFailed) {
+      final code = eventConnection.lastConnectionFailure?.code ?? 'unavailable';
+      return 'Sesión creada, pero falló el canal de eventos ($code). Reintentando...';
+    }
     return 'Vinculado · sin conexión con el anfitrión (reintentando...)';
+  }
+
+  void retryConnection() {
+    final current = client;
+    if (_disposed || current == null || !paired) return;
+    if (current is V2Client) {
+      current.events?.poke();
+    } else if (!_probingV1 && !_v1SessionExpired) {
+      _runV1ProbeOnce(current);
+    }
   }
 
   void _startV1Probe(LiteClient connection) {
     _v1ProbeTimer?.cancel();
     _v1ProbeTimer = Timer.periodic(v1ProbeInterval, (_) {
-      if (_disposed ||
-          client != connection ||
-          _probingV1 ||
-          _v1SessionExpired) {
-        return;
-      }
-      _probingV1 = true;
-      unawaited(
-        connection
-            .checkSession()
-            .timeout(const Duration(seconds: 4))
-            .then((_) {
-              if (_disposed || client != connection) return;
-              if (!_v1Connected) {
-                _v1Connected = true;
-                status = 'Conectado en modo compatible';
-                _emit();
-              }
-            })
-            .catchError((Object error) {
-              if (_disposed || client != connection) return;
-              final unauthorized =
-                  error is StateError && error.message.contains('(401)');
-              if (unauthorized) {
-                _v1SessionExpired = true;
-                _v1Connected = false;
-                _v1ProbeTimer?.cancel();
-                status = 'La sesión caducó o el anfitrión se reinició. Desconecta y vuelve a emparejar.';
-                _emit();
-              } else if (_v1Connected) {
-                _v1Connected = false;
-                status = 'Vinculado · sin conexión con el anfitrión (reintentando...)';
-                _emit();
-              }
-            })
-            .whenComplete(() => _probingV1 = false),
-      );
+      _runV1ProbeOnce(connection);
     });
+  }
+
+  void _runV1ProbeOnce(LiteClient connection) {
+    if (_disposed || client != connection || _probingV1 || _v1SessionExpired) {
+      return;
+    }
+    _probingV1 = true;
+    unawaited(
+      connection
+          .checkSession()
+          .timeout(const Duration(seconds: 4))
+          .then((_) {
+            if (_disposed || client != connection) return;
+            if (!_v1Connected) {
+              _v1Connected = true;
+              status = 'Conectado en modo compatible';
+              _emit();
+            }
+          })
+          .catchError((Object error) {
+            if (_disposed || client != connection) return;
+            final unauthorized =
+                error is StateError && error.message.contains('(401)');
+            if (unauthorized) {
+              _v1SessionExpired = true;
+              _v1Connected = false;
+              _v1ProbeTimer?.cancel();
+              status = 'La sesión caducó o el anfitrión se reinició. Desconecta y vuelve a emparejar.';
+              _emit();
+            } else if (_v1Connected) {
+              _v1Connected = false;
+              status =
+                  'Vinculado · sin conexión con el anfitrión (reintentando...)';
+              _emit();
+            }
+          })
+          .whenComplete(() => _probingV1 = false),
+    );
   }
 
   void disconnect() {

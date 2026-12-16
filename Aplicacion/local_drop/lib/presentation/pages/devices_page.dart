@@ -124,6 +124,35 @@ class _DevicesPageState extends State<DevicesPage> {
     await c.stopHost(interrupt: interrupt);
   }
 
+  Future<void> _resetPairing() async {
+    var interrupt = false;
+    if (c.hostBusy) {
+      interrupt =
+          await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('Hay una transferencia activa'),
+              content: const Text(
+                'Desvincular y generar un nuevo emparejamiento interrumpe la operación en curso. Los archivos ya guardados se conservan.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('Volver'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: const Text('Interrumpir y desvincular'),
+                ),
+              ],
+            ),
+          ) ??
+          false;
+      if (!interrupt) return;
+    }
+    await c.resetPairing(interrupt: interrupt);
+  }
+
   void _reveal() {
     setState(() => showToken = true);
     _hideToken?.cancel();
@@ -228,7 +257,16 @@ class _DevicesPageState extends State<DevicesPage> {
               ),
             if (c.token == null && !c.hostNetworkChanged && c.peerName == null)
               const Text(
-                'El emparejamiento caducó. Reinicia el anfitrión cuando termine la operación activa.',
+                'El emparejamiento caducó. Genera un nuevo emparejamiento o reinicia el anfitrión.',
+              ),
+            if (!c.hostNetworkChanged &&
+                (!c.canShowHostQr || c.peerName != null))
+              OutlinedButton.icon(
+                onPressed: c.changingHost
+                    ? null
+                    : () => userAction(context, _resetPairing),
+                icon: const Icon(Icons.link_off_rounded),
+                label: const Text('Desvincular y generar nuevo QR'),
               ),
             OutlinedButton(
               onPressed: c.changingHost
@@ -250,6 +288,12 @@ class _DevicesPageState extends State<DevicesPage> {
               'Abre LocalDrop en Windows e inicia el anfitrión. También puedes conectar manualmente en las opciones avanzadas.',
             ),
           ],
+          if (c.paired && !c.connected)
+            TextButton.icon(
+              onPressed: c.retryConnection,
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Reintentar conexión ahora'),
+            ),
           if (c.client != null)
             OutlinedButton(
               onPressed: c.disconnect,
